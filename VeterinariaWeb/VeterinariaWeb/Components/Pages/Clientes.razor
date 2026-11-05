@@ -1,0 +1,783 @@
+﻿@page "/admin/clientes"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@attribute [Authorize(Roles = "Recepcionista, Empleado, Administrador")]
+@using VeterinariaWeb.Models.Cliente
+@using VeterinariaWeb.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@using VeterinariaWeb.Models.Usuario
+@inject ClienteService ClienteService
+@inject UsuarioAdminService UsuarioAdminService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Clientes | Tramana</PageTitle>
+
+<div class="vet-page-heading">
+    <div class="vet-eyebrow">GESTIÓN</div>
+    <h1 class="vet-page-title">Clientes</h1>
+    <p class="vet-page-description">
+        Administrá los datos de las personas que confían en nuestra veterinaria.
+    </p>
+</div>
+
+<div class="vet-client-toolbar">
+    <div class="vet-client-search">
+        <span>⌕</span>
+        <input class="form-control"
+               placeholder="Buscar por nombre, documento o teléfono..."
+               @bind="busqueda"
+               @bind:event="oninput" />
+    </div>
+
+    <div class="vet-client-sort">
+        <label for="ordenClientes" class="form-label mb-0">Ordenar</label>
+        <select id="ordenClientes"
+                class="form-select"
+                @bind="ordenClientes">
+            <option value="nombre-asc">A-Z</option>
+            <option value="nombre-desc">Z-A</option>
+        </select>
+    </div>
+
+    <button class="btn vet-btn-primary"
+            @onclick="MostrarFormulario">
+        + Nuevo cliente
+    </button>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(mensaje))
+{
+    <div class="alert @(esError ? "alert-danger" : "alert-success")" role="alert">
+        @mensaje
+    </div>
+}
+
+@if (cargando)
+{
+    <div class="vet-card">
+        <p>Cargando clientes...</p>
+    </div>
+}
+else
+{
+    <div class="vet-card vet-client-table-card">
+        <div class="vet-client-table-header">
+            <div>
+                <h2>Listado de clientes</h2>
+                <p>@ClientesFiltrados.Count() clientes encontrados</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-vcenter">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Documento</th>
+                        <th>Teléfono</th>
+                        <th>Correo</th>
+                        <th>Puntos</th>
+                        <AuthorizeView Roles="Administrador">
+                            <th>Cuenta web</th>
+                        </AuthorizeView>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!ClientesFiltrados.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4">
+                                No se encontraron clientes.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var cliente in ClientesFiltrados)
+                        {
+                            <tr @key="cliente.IdCliente">
+                                <td>
+                                    <div class="vet-client-name">
+                                        @cliente.Nombre @cliente.Apellido
+                                    </div>
+                                    <div class="text-secondary small">
+                                        Cliente #@cliente.IdCliente
+                                    </div>
+                                </td>
+                                <td>@(cliente.Documento ?? "—")</td>
+                                <td>@cliente.Telefono</td>
+                                <td>@(cliente.Mail ?? "—")</td>
+                                <td>
+                                    <span class="vet-points">
+                                        ♡ @cliente.Puntos
+                                    </span>
+                                </td>
+                                <AuthorizeView Roles="Administrador">
+
+                                <td>
+
+                                    @if (TieneCuentaVinculada(cliente.IdCliente))
+                                    {
+                                        <span class="badge bg-success-lt text-success">
+                                            Vinculada
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-lt text-secondary">
+                                            Sin cuenta
+                                        </span>
+                                    }
+                                        @if (!TieneCuentaVinculada(cliente.IdCliente))
+                                        {
+                                            <div class="mt-2">
+                                                <button type="button"
+                                                        class="btn btn-sm vet-btn-outline"
+                                                        @onclick="() => AbrirVinculacion(cliente)">
+                                                    Vincular cuenta
+                                                </button>
+                                            </div>
+                                        }
+                                </td>
+                                    </AuthorizeView>
+
+                                <td class="text-end">
+                                    @if (idConfirmarEliminar == cliente.IdCliente)
+                                    {
+                                        <div class="vet-actions">
+                                            <button class="btn btn-sm btn-danger"
+                                                    @onclick="() => Eliminar(cliente.IdCliente)">
+                                                Confirmar
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-secondary"
+                                                    @onclick="CancelarEliminar">
+                                                Cancelar
+                                            </button>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="vet-actions">
+                                            <button class="btn btn-sm vet-btn-outline"
+                                                    @onclick="() => Editar(cliente)">
+                                                Editar
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger"
+                                                    @onclick="() => PreguntarEliminar(cliente.IdCliente)">
+                                                Eliminar
+                                            </button>
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (mostrarFormulario)
+{
+    <div class="vet-modal-backdrop">
+        <div class="vet-modal">
+            <div class="vet-modal-header">
+                <div>
+                    <div class="vet-eyebrow">DATOS PERSONALES</div>
+                    <h2>@(modoEdicion ? "Editar cliente" : "Nuevo cliente")</h2>
+                    <p>Completá la información del cliente.</p>
+                </div>
+                <button class="vet-modal-close"
+                        type="button"
+                        @onclick="CerrarFormulario">
+                    ×
+                </button>
+            </div>
+
+            @if (modoEdicion)
+            {
+                <EditForm Model="formEditar" OnValidSubmit="GuardarEdicion">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="vet-form-grid">
+                        <div>
+                            <label class="form-label">Nombre *</label>
+                            <InputText class="form-control"
+                                       @bind-Value="formEditar.Nombre" />
+                            <ValidationMessage For="@(() => formEditar.Nombre)" />
+                        </div>
+                        <div>
+                            <label class="form-label">Segundo nombre</label>
+                            <InputText class="form-control"
+                                       @bind-Value="formEditar.SegundoNombre" />
+                        </div>
+                        <div>
+                            <label class="form-label">Primer apellido *</label>
+                            <InputText class="form-control"
+                                       @bind-Value="formEditar.Apellido" />
+                            <ValidationMessage For="@(() => formEditar.Apellido)" />
+                        </div>
+                        <div>
+                            <label class="form-label">Segundo apellido</label>
+                            <InputText class="form-control"
+                                       @bind-Value="formEditar.SegundoApellido" />
+                        </div>
+                        <div>
+                            <label class="form-label">Documento</label>
+                            <InputText class="form-control"
+                                       @bind-Value="formEditar.Documento" />
+                            <ValidationMessage For="@(() => formEditar.Documento)" />
+                        </div>
+                        <div>
+                            <label class="form-label">Teléfono *</label>
+                            <InputText class="form-control"
+                                       @bind-Value="formEditar.Telefono" />
+                            <ValidationMessage For="@(() => formEditar.Telefono)" />
+                        </div>
+                        <div>
+                            <label class="form-label">Correo electrónico</label>
+                            <InputText class="form-control"
+                                       @bind-Value="formEditar.Mail" />
+                            <ValidationMessage For="@(() => formEditar.Mail)" />
+                        </div>
+                        <div>
+                            <label class="form-label">Dirección</label>
+                            <InputText class="form-control"
+                                       @bind-Value="formEditar.Direccion" />
+                            <ValidationMessage For="@(() => formEditar.Direccion)" />
+                        </div>
+                    </div>
+
+                    <div class="vet-modal-actions">
+                        <button type="button"
+                                class="btn vet-btn-outline"
+                                @onclick="CerrarFormulario">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn vet-btn-primary"
+                                disabled="@guardando">
+                            @(guardando ? "Guardando..." : "Guardar cambios")
+                        </button>
+                    </div>
+                </EditForm>
+            }
+            else
+            {
+                <EditForm Model="formCrear" OnValidSubmit="GuardarNuevo">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="vet-form-grid">
+                        <div>
+                            <label class="form-label">Nombre *</label>
+                            <InputText class="form-control"
+                                       @bind-Value="formCrear.Nombre" />
+                            <ValidationMessage For="@(() => formCrear.Nombre)" />
+                        </div>
+                        <div>
+                            <label class="form-label">Segundo nombre</label>
+                            <InputText class="form-control"
+                                       @bind-Value="formCrear.SegundoNombre" />
+                        </div>
+                        <div>
+                            <label class="form-label">Apellido *</label>
+                            <InputText class="form-control"
+                                       @bind-Value="formCrear.Apellido" />
+                            <ValidationMessage For="@(() => formCrear.Apellido)" />
+                        </div>
+                        <div>
+                            <label class="form-label">Segundo apellido</label>
+                            <InputText class="form-control"
+                                       @bind-Value="formCrear.SegundoApellido" />
+                        </div>
+                        <div>
+                            <label class="form-label">Documento</label>
+                            <InputText class="form-control"
+                                       @bind-Value="formCrear.Documento" />
+                            <ValidationMessage For="@(() => formCrear.Documento)" />
+                        </div>
+                        <div>
+                            <label class="form-label">Teléfono *</label>
+                            <InputText class="form-control"
+                                       @bind-Value="formCrear.Telefono" />
+                            <ValidationMessage For="@(() => formCrear.Telefono)" />
+                        </div>
+                        <div>
+                            <label class="form-label">Correo electrónico</label>
+                            <InputText class="form-control"
+                                       @bind-Value="formCrear.Mail" />
+                            <ValidationMessage For="@(() => formCrear.Mail)" />
+                        </div>
+                        <div>
+                            <label class="form-label">Dirección</label>
+                            <InputText class="form-control"
+                                       @bind-Value="formCrear.Direccion" />
+                            <ValidationMessage For="@(() => formCrear.Direccion)" />
+                        </div>
+                    </div>
+
+                    <div class="vet-modal-actions">
+                        <button type="button"
+                                class="btn vet-btn-outline"
+                                @onclick="CerrarFormulario">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn vet-btn-primary"
+                                disabled="@guardando">
+                            @(guardando ? "Guardando..." : "Registrar cliente")
+                        </button>
+                    </div>
+                </EditForm>
+            }
+        </div>
+    </div>
+}
+@if (mostrarVinculacion)
+{
+    <div class="vet-modal-backdrop">
+        <div class="vet-modal">
+
+            <div class="vet-modal-header">
+                <div>
+                    <div class="vet-eyebrow">CUENTA WEB</div>
+                    <h2>Vincular cuenta de usuario</h2>
+                    <p>
+                        Seleccioná la cuenta que corresponde a este cliente.
+                    </p>
+                </div>
+
+                <button type="button"
+                        class="vet-modal-close"
+                        @onclick="CerrarVinculacion">
+                    ×
+                </button>
+            </div>
+
+            @if (clienteVinculacion != null)
+            {
+                <div class="alert alert-light">
+                    <strong>Cliente:</strong>
+                    @clienteVinculacion.Nombre
+                    @clienteVinculacion.Apellido
+
+                    <br />
+
+                    <strong>Documento:</strong>
+                    @(clienteVinculacion.Documento ?? "No especificado")
+
+                    <br />
+
+                    <strong>Correo:</strong>
+                    @(clienteVinculacion.Mail ?? "No especificado")
+                </div>
+            }
+
+            @if (cargandoUsuarios)
+            {
+                <p>Cargando cuentas disponibles...</p>
+            }
+            else if (!usuariosDisponibles.Any())
+            {
+                <div class="alert alert-warning">
+                    No hay cuentas de usuario disponibles para vincular.
+                </div>
+            }
+            else
+            {
+                <div class="mb-3">
+                    <label class="form-label">
+                        Cuenta de usuario
+                    </label>
+
+                    <select class="form-select"
+                            @bind="idUsuarioSeleccionado">
+                        <option value="">Seleccioná una cuenta</option>
+
+                        @foreach (var usuario in usuariosDisponibles)
+                        {
+                            <option value="@usuario.IdUsuario">
+                                @usuario.NombreUsuario
+                            </option>
+                        }
+                    </select>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(mensajeVinculacion))
+            {
+                <div class="alert alert-danger">
+                    @mensajeVinculacion
+                </div>
+            }
+
+            <div class="vet-modal-actions">
+                <button type="button"
+                        class="btn vet-btn-outline"
+                        @onclick="CerrarVinculacion"
+                        disabled="@vinculando">
+                    Cancelar
+                </button>
+
+                <button type="button"
+                        class="btn vet-btn-primary"
+                        @onclick="ConfirmarVinculacion"
+                        disabled="@(vinculando || cargandoUsuarios || !usuariosDisponibles.Any() || !idUsuarioSeleccionado.HasValue)">
+                    @(vinculando ? "Vinculando..." : "Confirmar vinculación")
+                </button>
+            </div>
+
+        </div>
+    </div>
+}
+@code {
+    private List<ClienteResponseDTO> clientes = new();
+
+    private ClienteCreateDTO formCrear = new();
+    private ClienteUpdateDTO formEditar = new();
+
+    private bool cargando = true;
+    private bool guardando;
+    private bool mostrarFormulario;
+    private bool modoEdicion;
+    private bool esError;
+
+    private int idEditando;
+    private int? idConfirmarEliminar;
+
+    private string busqueda = string.Empty;
+    private string mensaje = string.Empty;
+    private string ordenClientes = "nombre-asc";
+
+    private List<UsuarioResponseDTO> usuarios = new();
+    private List<UsuarioResponseDTO> usuariosDisponibles = new();
+
+    private bool esAdministrador;
+    private bool mostrarVinculacion;
+    private bool cargandoUsuarios;
+    private bool vinculando;
+
+    private ClienteResponseDTO? clienteVinculacion;
+    private int? idUsuarioSeleccionado;
+
+    private string mensajeVinculacion = string.Empty;
+
+    private IEnumerable<ClienteResponseDTO> ClientesFiltrados
+    {
+        get
+        {
+            var clientesFiltrados = clientes.Where(cliente =>
+                string.IsNullOrWhiteSpace(busqueda)
+                || $"{cliente.Nombre} {cliente.Apellido}".Contains(busqueda, StringComparison.OrdinalIgnoreCase)
+                || (cliente.Documento?.Contains(busqueda, StringComparison.OrdinalIgnoreCase) ?? false)
+                || cliente.Telefono.Contains(busqueda, StringComparison.OrdinalIgnoreCase));
+
+            return ordenClientes == "nombre-desc"
+                ? clientesFiltrados
+                    .OrderByDescending(cliente => cliente.Nombre)
+                    .ThenByDescending(cliente => cliente.Apellido)
+                : clientesFiltrados
+                    .OrderBy(cliente => cliente.Nombre)
+                    .ThenBy(cliente => cliente.Apellido);
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var estado = await AuthenticationStateProvider
+            .GetAuthenticationStateAsync();
+
+        esAdministrador = estado.User.IsInRole("Administrador");
+
+        await CargarClientes();
+
+        if (esAdministrador)
+        {
+            await CargarUsuarios();
+        }
+    }
+
+    private async Task CargarClientes()
+    {
+        cargando = true;
+        mensaje = string.Empty;
+
+        try
+        {
+            clientes = await ClienteService.GetAll();
+        }
+        catch (HttpRequestException)
+        {
+            esError = true;
+            mensaje = "No se pudo conectar con la API. Verificá que esté ejecutándose y que la URL sea correcta.";
+        }
+        catch (Exception)
+        {
+            esError = true;
+            mensaje = "Ocurrió un error al cargar los clientes.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task CargarUsuarios()
+    {
+        if (!esAdministrador)
+            return;
+
+        try
+        {
+            usuarios = await UsuarioAdminService.GetAll();
+        }
+        catch (Exception)
+        {
+            esError = true;
+            mensaje = "No se pudieron cargar las cuentas de usuario.";
+        }
+    }
+
+    private bool TieneCuentaVinculada(int idCliente)
+    {
+        return usuarios.Any(u => u.IdCliente == idCliente);
+    }
+
+    private async Task AbrirVinculacion(ClienteResponseDTO cliente)
+    {
+        if (!esAdministrador)
+            return;
+
+        LimpiarMensaje();
+
+        clienteVinculacion = cliente;
+        idUsuarioSeleccionado = null;
+        mensajeVinculacion = string.Empty;
+        usuariosDisponibles.Clear();
+
+        mostrarVinculacion = true;
+        cargandoUsuarios = true;
+
+        try
+        {
+            await CargarUsuarios();
+
+            usuariosDisponibles = usuarios
+                .Where(u =>
+                    u.Rol == "Cliente" &&
+                    u.Activo &&
+                    !u.IdCliente.HasValue)
+                .OrderBy(u => u.NombreUsuario)
+                .ToList();
+        }
+        catch (Exception)
+        {
+            mensajeVinculacion =
+                "No se pudieron cargar las cuentas disponibles.";
+        }
+        finally
+        {
+            cargandoUsuarios = false;
+        }
+    }
+
+    private async Task ConfirmarVinculacion()
+    {
+        if (!esAdministrador ||
+            clienteVinculacion == null ||
+            !idUsuarioSeleccionado.HasValue)
+        {
+            mensajeVinculacion =
+                "Seleccioná una cuenta de usuario.";
+            return;
+        }
+
+        vinculando = true;
+        mensajeVinculacion = string.Empty;
+
+        try
+        {
+            await UsuarioAdminService.VincularCliente(
+                idUsuarioSeleccionado.Value,
+                clienteVinculacion.IdCliente);
+
+            mostrarVinculacion = false;
+
+            esError = false;
+            mensaje =
+                "La cuenta se vinculó correctamente con el cliente.";
+
+            await CargarUsuarios();
+        }
+        catch (HttpRequestException ex)
+        {
+            mensajeVinculacion =
+                $"No se pudo vincular la cuenta. {ex.Message}";
+        }
+        catch (Exception)
+        {
+            mensajeVinculacion =
+                "Ocurrió un error al vincular la cuenta.";
+        }
+        finally
+        {
+            vinculando = false;
+        }
+    }
+
+    private void CerrarVinculacion()
+    {
+        mostrarVinculacion = false;
+        clienteVinculacion = null;
+        idUsuarioSeleccionado = null;
+        mensajeVinculacion = string.Empty;
+    }
+
+    private void MostrarFormulario()
+    {
+        LimpiarMensaje();
+        modoEdicion = false;
+        formCrear = new ClienteCreateDTO();
+        mostrarFormulario = true;
+    }
+
+    private void Editar(ClienteResponseDTO cliente)
+    {
+        LimpiarMensaje();
+
+        idEditando = cliente.IdCliente;
+
+        formEditar = new ClienteUpdateDTO
+        {
+            Nombre = cliente.Nombre,
+            SegundoNombre = cliente.SegundoNombre,
+            Apellido = cliente.Apellido,
+            SegundoApellido = cliente.SegundoApellido,
+            Documento = cliente.Documento,
+            Telefono = cliente.Telefono,
+            Mail = cliente.Mail,
+            Direccion = cliente.Direccion
+        };
+
+        modoEdicion = true;
+        mostrarFormulario = true;
+    }
+
+    private async Task GuardarNuevo()
+    {
+        guardando = true;
+        LimpiarMensaje();
+
+        try
+        {
+            await ClienteService.Crear(formCrear);
+            mostrarFormulario = false;
+            mensaje = "El cliente se registró correctamente.";
+            esError = false;
+            await CargarClientes();
+        }
+        catch (HttpRequestException)
+        {
+            esError = true;
+            mensaje = "No se pudo registrar el cliente. Verificá los datos y la conexión con la API.";
+        }
+        catch (Exception)
+        {
+            esError = true;
+            mensaje = "Ocurrió un error al registrar el cliente.";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private async Task GuardarEdicion()
+    {
+        guardando = true;
+        LimpiarMensaje();
+
+        try
+        {
+            await ClienteService.Actualizar(idEditando, formEditar);
+            mostrarFormulario = false;
+            mensaje = "Los datos del cliente se actualizaron correctamente.";
+            esError = false;
+            await CargarClientes();
+        }
+        catch (HttpRequestException ex)
+        {
+            esError = true;
+            mensaje = $"Error al actualizar: {ex.Message}";
+        }
+        catch (Exception)
+        {
+            esError = true;
+            mensaje = "Ocurrió un error al actualizar el cliente.";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void PreguntarEliminar(int id)
+    {
+        LimpiarMensaje();
+        idConfirmarEliminar = id;
+    }
+
+    private void CancelarEliminar()
+{
+    idConfirmarEliminar = null;
+    LimpiarMensaje();
+}
+
+    
+private async Task Eliminar(int id)
+{
+    LimpiarMensaje();
+
+    try
+    {
+        await ClienteService.Eliminar(id);
+
+        idConfirmarEliminar = null;
+        esError = false;
+        mensaje = "El cliente se eliminó correctamente.";
+
+        await CargarClientes();
+    }
+    catch (HttpRequestException ex)
+        when (ex.StatusCode == System.Net.HttpStatusCode.Conflict)
+    {
+        idConfirmarEliminar = null;
+        esError = true;
+        mensaje = "No se puede eliminar este cliente porque tiene mascotas u otros registros asociados.";
+    }    
+        catch (HttpRequestException ex)
+        {
+            idConfirmarEliminar = null;
+            esError = true;
+            mensaje = $"Error al eliminar: {ex.Message}";
+        }
+    catch (Exception)
+    {
+        idConfirmarEliminar = null;
+        esError = true;
+        mensaje = "Ocurrió un error al intentar eliminar el cliente.";
+    }
+}
+
+    private void CerrarFormulario()
+    {
+        mostrarFormulario = false;
+    }
+
+    private void LimpiarMensaje()
+    {
+        mensaje = string.Empty;
+        esError = false;
+    }
+}

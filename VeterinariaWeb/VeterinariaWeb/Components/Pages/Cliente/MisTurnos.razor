@@ -1,0 +1,109 @@
+﻿@page "/cliente/turnos"
+
+@layout Layout.ClienteLayout
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Cliente")]
+
+<PageTitle>Mis turnos | Tramana</PageTitle>
+
+<div class="turnos-pagina">
+
+    <section class="turnos-encabezado">
+        <span class="turnos-etiqueta">TRAMANA · MI ESPACIO</span>
+
+        <h1>Mis turnos 📅</h1>
+
+        <p>
+            Organizá las visitas a la clínica y consultá
+            la información de tus próximos turnos.
+        </p>
+    </section>
+
+    <section class="turnos-vacio">
+        <div class="turnos-icono">🐾</div>
+
+        <h2>Tu espacio de turnos</h2>
+
+        <p>
+            Estamos preparando esta sección para que puedas
+            consultar tus turnos asociados a tus mascotas.
+        </p>
+
+        <span class="turnos-estado">
+            Próximamente disponible
+        </span>
+    </section>
+
+</div>
+
+<style>
+    .turnos-pagina {
+        max-width: 1150px;
+        margin: 0 auto;
+        padding: 42px 24px 60px;
+        color: #283b35;
+    }
+
+    .turnos-encabezado {
+        margin-bottom: 32px;
+    }
+
+    .turnos-etiqueta {
+        color: #54836d;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    .turnos-encabezado h1 {
+        margin: 12px 0;
+        font-size: clamp(30px, 5vw, 42px);
+        font-weight: 750;
+    }
+
+    .turnos-encabezado p {
+        max-width: 650px;
+        color: #6d7d75;
+        line-height: 1.7;
+    }
+
+    .turnos-vacio {
+        padding: 55px 25px;
+        text-align: center;
+        background: #fff;
+        border: 1px solid #e5ece7;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(40, 59, 53, .05);
+    }
+
+    .turnos-icono {
+        font-size: 52px;
+        margin-bottom: 15px;
+    }
+
+    .turnos-vacio h2 {
+        font-size: 24px;
+    }
+
+    .turnos-vacio p {
+        max-width: 550px;
+        margin: 12px auto 20px;
+        color: #6d7d75;
+        line-height: 1.7;
+    }
+
+    .turnos-estado {
+        display: inline-block;
+        padding: 9px 15px;
+        color: #426d58;
+        background: #edf5ef;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    @@media (max-width: 600px) {
+        .turnos-pagina {
+            padding: 28px 16px 40px;
+        }
+    }
+</style>

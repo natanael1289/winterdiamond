@@ -1,0 +1,358 @@
+﻿@page "/cliente/mis-mascotas"
+@rendermode InteractiveServer
+@using System.Net.Http.Headers
+@using System.Net.Http.Json
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using VeterinariaWeb.Services
+@using VeterinariaWeb.Models.Mascota
+
+@layout PublicLayout
+@* @layout Layout.ClienteLayout *@
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Cliente")]
+
+@inject AuthenticatedApiClient ApiClient
+
+<PageTitle>Mis mascotas | Tramana</PageTitle>
+
+<div class="mascotas-pagina">
+
+    <section class="mascotas-encabezado">
+        <div>
+            <span class="mascotas-etiqueta">TRAMANA · MI ESPACIO</span>
+            <h1>Mis mascotas 🐾</h1>
+            <p>
+                Cada mascota es parte de tu familia.
+                Aquí podés consultar sus datos y conocer mejor su historial.
+            </p>
+            <button type="button"
+                    class="btn vet-btn-primary"
+                    @onclick="MostrarFormulario">
+                + Agregar mascota
+            </button>
+        </div>
+    </section>
+
+    @if (cargando)
+    {
+        <div class="mascotas-mensaje">
+            <p>Estamos buscando a tus compañeros de cuatro patas...</p>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(error))
+    {
+        <div class="mascotas-error" role="alert">
+            <strong>No pudimos cargar tus mascotas.</strong>
+            <p>@error</p>
+            <button class="mascotas-boton" @onclick="CargarMascotas">
+                Intentar nuevamente
+            </button>
+        </div>
+    }
+    else if (mascotas.Count == 0)
+    {
+        <section class="mascotas-vacio">
+            <div class="mascotas-vacio-icono">🐶</div>
+            <h2>Todavía no hay mascotas para mostrar</h2>
+            <p>
+                Cuando haya mascotas asociadas a tu perfil,
+                aparecerán aquí.
+            </p>            
+        </section>
+    }
+    else
+    {
+        <div class="mascotas-resumen">
+            <span>🐾</span>
+            <div>
+                <strong>@mascotas.Count @(mascotas.Count == 1 ? "mascota registrada" : "mascotas registradas")</strong>
+                <p>Estas son las mascotas asociadas a tu perfil.</p>
+            </div>
+        </div>
+
+        <section class="mascotas-grid">
+            @foreach (var mascota in mascotas)
+            {
+                <article class="mascota-tarjeta" @key="mascota.IdMascota">
+
+                    <div class="mascota-tarjeta-superior">
+                        <div class="mascota-avatar">
+                            @(mascota.Especie.Contains("perro", StringComparison.OrdinalIgnoreCase) ? "🐶" :
+                              mascota.Especie.Contains("gato", StringComparison.OrdinalIgnoreCase) ? "🐱" : "🐾")
+                        </div>
+
+                        <span class="mascota-especie">@mascota.Especie</span>
+                    </div>
+
+                    <div class="mascota-tarjeta-contenido">
+                        <h2>@mascota.Nombre</h2>
+
+                        @if (!string.IsNullOrWhiteSpace(mascota.Raza))
+                        {
+                            <p class="mascota-raza">@mascota.Raza</p>
+                        }
+
+                        <div class="mascota-datos">
+                            @if (!string.IsNullOrWhiteSpace(mascota.Sexo))
+                            {
+                                <div>
+                                    <span>Sexo</span>
+                                    <strong>@mascota.Sexo</strong>
+                                </div>
+                            }
+
+                            @if (mascota.FechaNacimiento.HasValue)
+                            {
+                                <div>
+                                    <span>Fecha de nacimiento</span>
+                                    <strong>@mascota.FechaNacimiento.Value.ToString("dd/MM/yyyy")</strong>
+                                </div>
+                            }
+
+                            @if (mascota.Peso.HasValue)
+                            {
+                                <div>
+                                    <span>Peso</span>
+                                    <strong>@mascota.Peso.Value.ToString("0.##") kg</strong>
+                                </div>
+                            }
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(mascota.Observaciones))
+                        {
+                            <div class="mascota-observaciones">
+                                <span>Observaciones</span>
+                                <p>@mascota.Observaciones</p>
+                            </div>
+                        }
+                        </div>                        
+                </article>
+            }
+        </section>
+    }
+    @if (mostrarFormulario)
+    {
+        <div class="vet-modal-backdrop">
+            <div class="vet-modal">
+
+                <div class="vet-modal-header">
+                    <div>
+                        <div class="vet-eyebrow">TRAMANA · MI ESPACIO</div>
+                        <h2>Agregar mascota</h2>
+                        <p>Completá los datos de tu compañero.</p>
+                    </div>
+
+                    <button type="button"
+                            class="vet-modal-close"
+                            @onclick="CerrarFormulario">
+                        ×
+                    </button>
+                </div>
+
+                <EditForm Model="formMascota"
+                          OnValidSubmit="GuardarMascota"
+                          FormName="formMascota">
+
+                    <DataAnnotationsValidator />
+
+                    <div class="mb-3">
+                        <label class="form-label">Nombre *</label>
+                        <InputText class="form-control"
+                                   @bind-Value="formMascota.Nombre" />
+                        <ValidationMessage For="@(() => formMascota.Nombre)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Especie *</label>
+                        <InputSelect class="form-select"
+                                     @bind-Value="formMascota.Especie">
+                            <option value="">Seleccioná una especie</option>
+                            <option value="Perro">Perro</option>
+                            <option value="Gato">Gato</option>
+                            <option value="Ave">Ave</option>
+                            <option value="Conejo">Conejo</option>
+                            <option value="Otro">Otro</option>
+                        </InputSelect>
+                        <ValidationMessage For="@(() => formMascota.Especie)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Raza</label>
+                        <InputText class="form-control"
+                                   @bind-Value="formMascota.Raza" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Sexo</label>
+                        <InputSelect class="form-select"
+                                     @bind-Value="formMascota.Sexo">
+                            <option value="">Sin especificar</option>
+                            <option value="Macho">Macho</option>
+                            <option value="Hembra">Hembra</option>
+                        </InputSelect>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Fecha de nacimiento</label>
+                        <InputDate class="form-control"
+                                   @bind-Value="formMascota.FechaNacimiento" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Peso (kg)</label>
+                        <InputNumber class="form-control"
+                                     @bind-Value="formMascota.Peso"
+                                     step="0.01"
+                                     min="0.01" />
+                        <ValidationMessage For="@(() => formMascota.Peso)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Observaciones</label>
+                        <InputTextArea class="form-control"
+                                       @bind-Value="formMascota.Observaciones"
+                                       rows="3" />
+                        <ValidationMessage For="@(() => formMascota.Observaciones)" />
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(errorFormulario))
+                    {
+                        <div class="alert alert-danger">
+                            @errorFormulario
+                        </div>
+                    }
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                @onclick="CerrarFormulario"
+                                disabled="@guardando">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn vet-btn-primary"
+                                disabled="@guardando">
+                            @(guardando ? "Guardando..." : "Registrar mascota")
+                        </button>
+                    </div>
+
+                </EditForm>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<MascotaResponseDTO> mascotas = new();
+    private bool cargando = true;
+    private string? error;
+    private bool mostrarFormulario;
+    private bool guardando;
+    private string? errorFormulario;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarMascotas();
+    }   
+
+    private async Task CargarMascotas()
+    {
+        cargando = true;
+        error = null;
+
+        try
+        {
+            // Consulta las mascotas del usuario autenticado.
+            var respuesta = await ApiClient.GetAsync("api/Mascota/mis-mascotas");
+
+            if (respuesta.IsSuccessStatusCode)
+            {
+                mascotas = await respuesta.Content.ReadFromJsonAsync<List<MascotaResponseDTO>>()
+           ?? new List<MascotaResponseDTO>();
+            }
+            else if (respuesta.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                mascotas = new List<MascotaResponseDTO>();
+                error = "No encontramos un perfil de cliente asociado a tu usuario. Revisá primero la sección Mi espacio.";
+            }
+            else if (respuesta.StatusCode == System.Net.HttpStatusCode.Unauthorized ||
+                     respuesta.StatusCode == System.Net.HttpStatusCode.Forbidden)
+            {
+                error = "Tu sesión no tiene autorización para consultar estas mascotas. Iniciá sesión nuevamente o verificá tu rol.";
+            }
+            else
+            {
+                error = $"El servidor respondió con el código {(int)respuesta.StatusCode}.";
+            }
+        }
+        catch (Exception)
+        {
+            error = "No pudimos comunicarnos con la API. Verificá que VeterinariaAPI esté ejecutándose.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }    
+
+    private MascotaClienteCreateDTO formMascota = new();
+
+    private void MostrarFormulario()
+    {
+        formMascota = new MascotaClienteCreateDTO();
+        errorFormulario = null;
+        mostrarFormulario = true;
+    }
+
+    private void CerrarFormulario()
+    {
+        if (guardando)
+            return;
+
+        mostrarFormulario = false;
+        errorFormulario = null;
+    }
+
+    private async Task GuardarMascota()
+    {
+        guardando = true;
+        errorFormulario = null;
+
+        try
+        {
+            var respuesta = await ApiClient.PostAsJsonAsync(
+                "api/Mascota/mi-mascota",
+                formMascota
+            );
+
+            if (respuesta.IsSuccessStatusCode)
+            {
+                mostrarFormulario = false;
+                formMascota = new MascotaClienteCreateDTO();
+
+                await CargarMascotas();
+            }
+            else
+            {
+                var mensaje = await respuesta.Content.ReadAsStringAsync();
+
+                errorFormulario = string.IsNullOrWhiteSpace(mensaje)
+                    ? "No se pudo registrar la mascota."
+                    : $"No se pudo registrar la mascota: {mensaje}";
+            }
+        }
+        catch
+        {
+            errorFormulario =
+                "No pudimos comunicarnos con el servidor. Intentá nuevamente.";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    
+}

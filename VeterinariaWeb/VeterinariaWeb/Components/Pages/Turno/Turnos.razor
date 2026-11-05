@@ -1,0 +1,436 @@
+﻿@page "/admin/turnos"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Veterinario,Recepcionista,Administrador")]
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components
+@using VeterinariaWeb.Models.Turno
+@using VeterinariaWeb.Services
+
+@inject TurnoService TurnoService
+@inject NavigationManager Navigation
+
+<PageTitle>Turnos | Tramana</PageTitle>
+
+<div class="container-xl">
+
+    <div class="page-header d-print-none mb-4">
+        <div class="row align-items-center">
+            <div class="col">
+                <div class="page-pretitle">GESTIÓN</div>
+                <h2 class="page-title">Turnos</h2>
+                <div class="text-secondary mt-1">
+                    Administrá los turnos de la clínica veterinaria.
+                </div>
+            </div>
+
+            @if (PuedeGestionar)
+            {
+                <div class="col-auto ms-auto">
+                    <button class="btn btn-primary"
+                            @onclick="CrearTurno">
+                        <i class="ti ti-plus me-1"></i>
+                        Nuevo turno
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(mensaje))
+    {
+        <div class="alert alert-danger alert-dismissible mb-3">
+            @mensaje
+            <button type="button" class="btn-close"
+                    @onclick="() => mensaje = null"></button>
+        </div>
+    }
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div class="col-md-5">
+                    <label class="form-label">Buscar</label>
+                    <div class="input-icon">
+                        <span class="input-icon-addon">
+                            <i class="ti ti-search"></i>
+                        </span>
+                        <input class="form-control"
+                               placeholder="Mascota, cliente o veterinario..."
+                               @bind="busqueda"
+                               @bind:event="oninput" />
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Estado</label>
+                    <select class="form-select" @bind="filtroEstado">
+                        <option value="">Todos los estados</option>
+                        @foreach (var estado in Estados)
+                        {
+                            <option value="@estado">@estado</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Tipo de turno</label>
+                    <select class="form-select" @bind="filtroTipo">
+                        <option value="">Todos los tipos</option>
+                        <option value="Consulta">Consulta</option>
+                        <option value="Servicio">Servicio</option>
+                    </select>
+                </div>
+
+                <div class="col-md-1 d-flex align-items-end">
+                    <button type="button"
+                            class="btn btn-outline-secondary w-100"
+                            @onclick="LimpiarFiltros">
+                        Limpiar
+                    </button>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Fecha</label>
+                    <input type="date" class="form-control"
+                           @bind="filtroFecha"
+                           @bind:format="yyyy-MM-dd" />
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                Turnos registrados
+                <span class="badge bg-purple-lt ms-2">
+                    @TurnosFiltrados.Count
+                </span>
+            </h3>
+        </div>
+
+        @if (cargando)
+        {
+            <div class="card-body text-center py-5">
+                <div class="spinner-border text-primary"></div>
+                <div class="text-secondary mt-2">Cargando turnos...</div>
+            </div>
+        }
+        else if (TurnosFiltrados.Count == 0)
+        {
+            <div class="card-body text-center py-5">
+                <i class="ti ti-calendar-off text-secondary"
+                   style="font-size: 42px;"></i>
+                <h3 class="mt-3">No hay turnos para mostrar</h3>
+                <p class="text-secondary">
+                    No se encontraron turnos con los filtros seleccionados.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>Mascota</th>
+                            <th>Cliente</th>
+                            <th>Tipo</th>
+                            <th>Servicio / Veterinario</th>
+                            <th>Fecha y hora</th>
+                            <th>Estado</th>
+                            @if (PuedeGestionar)
+                            {
+                                <th class="text-end">Acciones</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var turno in TurnosFiltrados)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">
+                                        @turno.NombreMascota
+                                    </div>
+                                </td>
+
+                                <td>
+                                    @turno.NombreCliente
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-azure-lt">
+                                        @turno.TipoTurno
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @if (turno.TipoTurno == "Consulta")
+                                    {
+                                        <div>@(turno.NombreVeterinario ?? "Sin asignar")</div>
+                                        <div class="text-secondary small">Veterinario</div>
+                                    }
+                                    else
+                                    {
+                                        <div>@(turno.NombreServicio ?? "Sin servicio")</div>
+                                        <div class="text-secondary small">Servicio</div>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div>@turno.Fecha.ToString("dd/MM/yyyy")</div>
+                                    <div class="text-secondary small">
+                                        @(turno.Hora?.ToString("HH:mm") ?? "--:--")
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="@ObtenerClaseEstado(turno.Estado)">
+                                        @turno.Estado
+                                    </span>
+                                </td>
+
+                                @if (PuedeGestionar)
+                                {
+                                    <div class="btn-list justify-content-end">
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-primary"
+                                                @onclick="() => EditarTurno(turno.IdTurno)">
+                                            Editar
+                                        </button>
+
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger"
+                                                @onclick="() => SolicitarEliminar(turno)">
+                                            Eliminar
+                                        </button>
+                                    </div>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+</div>
+
+@if (turnoAEliminar != null)
+{
+    <div class="vet-modal-backdrop">
+        <div class="vet-modal">
+            <div class="card">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        <span class="avatar avatar-xl bg-danger-lt">
+                            <i class="ti ti-alert-triangle"
+                               style="font-size: 30px;"></i>
+                        </span>
+                    </div>
+
+                    <h3>¿Eliminar turno?</h3>
+
+                    <p class="text-secondary">
+                        ¿Estás seguro de que querés eliminar el turno de
+                        <strong>@turnoAEliminar.NombreMascota</strong>
+                        del @turnoAEliminar.Fecha.ToString("dd/MM/yyyy")?
+                    </p>
+
+                    <p class="text-secondary small">
+                        Si el turno tiene una consulta asociada, la API no permitirá eliminarlo.
+                    </p>
+
+                    <div class="d-flex justify-content-center gap-2">
+                        <button class="btn btn-outline-secondary"
+                                @onclick="CancelarEliminar">
+                            Cancelar
+                        </button>
+
+                        <button class="btn btn-danger"
+                                disabled="@eliminando"
+                                @onclick="ConfirmarEliminar">
+                            @if (eliminando)
+                            {
+                                <span class="spinner-border spinner-border-sm me-1"></span>
+                                <span>Eliminando...</span>
+                            }
+                            else
+                            {
+                                <i class="ti ti-trash me-1"></i>
+                                <span>Eliminar</span>
+                            }
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<TurnoResponseDTO> turnos = new();
+
+    private string busqueda = string.Empty;
+    private string filtroEstado = string.Empty;
+    private string filtroTipo = string.Empty;
+    private DateTime? filtroFecha;
+
+    private bool cargando = true;
+    private bool eliminando = false;
+
+    private string? mensaje;
+    private TurnoResponseDTO? turnoAEliminar;
+
+    private bool PuedeGestionar =>
+        usuarioActual?.IsInRole("Recepcionista") == true ||
+        usuarioActual?.IsInRole("Administrador") == true;
+
+    private System.Security.Claims.ClaimsPrincipal? usuarioActual;
+
+    private readonly string[] Estados =
+    {
+        "Pendiente",
+        "Confirmado",
+        "Atendido",
+        "Cancelado"
+    };
+
+    private List<TurnoResponseDTO> TurnosFiltrados =>
+        turnos
+            .Where(t =>
+                string.IsNullOrWhiteSpace(busqueda) ||
+                (t.NombreMascota ?? "").Contains(busqueda, StringComparison.OrdinalIgnoreCase) ||
+                (t.NombreCliente ?? "").Contains(busqueda, StringComparison.OrdinalIgnoreCase) ||
+                (t.NombreVeterinario ?? "").Contains(busqueda, StringComparison.OrdinalIgnoreCase) ||
+                (t.NombreServicio ?? "").Contains(busqueda, StringComparison.OrdinalIgnoreCase))
+            .Where(t =>
+                string.IsNullOrWhiteSpace(filtroEstado) ||
+                t.Estado == filtroEstado)
+            .Where(t =>
+                string.IsNullOrWhiteSpace(filtroTipo) ||
+                t.TipoTurno == filtroTipo)
+            .Where(t =>
+    !filtroFecha.HasValue ||
+    t.Fecha.Date == filtroFecha.Value.Date)
+            .OrderBy(t => t.Fecha)
+            .ThenBy(t => t.Hora)
+            .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            usuarioActual = authState.User;
+
+            await CargarTurnos();
+        }
+        catch (Exception ex)
+        {
+            mensaje = $"No se pudieron cargar los turnos: {ex.Message}";
+            cargando = false;
+        }
+    }
+
+    [Inject]
+    private AuthenticationStateProvider AuthenticationStateProvider { get; set; } = default!;
+
+    private async Task CargarTurnos()
+    {
+        cargando = true;
+        mensaje = null;
+
+        try
+        {
+            turnos = await TurnoService.GetAll();
+        }
+        catch (Exception ex)
+        {
+            mensaje = $"Error al cargar los turnos: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void CrearTurno()
+    {
+        Navigation.NavigateTo("/admin/turnos/crear");
+    }
+
+    private void EditarTurno(int id)
+    {
+        Navigation.NavigateTo($"/admin/turnos/editar/{id}");
+    }
+
+    private void SolicitarEliminar(TurnoResponseDTO turno)
+    {
+        turnoAEliminar = turno;
+    }
+
+    private void CancelarEliminar()
+    {
+        turnoAEliminar = null;
+    }
+
+    private async Task ConfirmarEliminar()
+    {
+        if (turnoAEliminar == null)
+            return;
+
+        eliminando = true;
+        mensaje = null;
+
+        try
+        {
+            using var respuesta = await TurnoService.Eliminar(turnoAEliminar.IdTurno);
+
+            if (respuesta.IsSuccessStatusCode)
+            {
+                turnos.RemoveAll(t => t.IdTurno == turnoAEliminar.IdTurno);
+                turnoAEliminar = null;
+            }
+            else
+            {
+                var detalle = await respuesta.Content.ReadAsStringAsync();
+                mensaje = $"No se pudo eliminar el turno: {detalle}";
+                turnoAEliminar = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            mensaje = $"Ocurrió un error: {ex.Message}";
+        }
+        finally
+        {
+            eliminando = false;
+        }
+    }
+
+    private void LimpiarFiltros()
+    {
+        busqueda = string.Empty;
+        filtroEstado = string.Empty;
+        filtroTipo = string.Empty;
+        filtroFecha = null;
+    }
+
+    private string ObtenerClaseEstado(string estado)
+    {
+        return estado switch
+        {
+            "Pendiente" => "badge bg-yellow-lt",
+            "Confirmado" => "badge bg-blue-lt",
+            "Atendido" => "badge bg-green-lt",
+            "Cancelado" => "badge bg-red-lt",
+            _ => "badge bg-secondary-lt"
+        };
+    }
+}

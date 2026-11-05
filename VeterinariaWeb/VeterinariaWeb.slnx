@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../VeterinariaAPI/VeterinariaAPI/VeterinariaAPI.csproj" />
+  <Project Path="VeterinariaWeb/VeterinariaWeb.csproj" />
+</Solution>

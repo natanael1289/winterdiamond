@@ -1,0 +1,43 @@
+﻿using VeterinariaAPI.DTOs.TipoConsulta;
+using VeterinariaAPI.Repositories;
+
+namespace VeterinariaAPI.Services
+{
+    public class TipoConsultaService
+    {
+        private readonly TipoConsultaRepository _repository;
+
+        public TipoConsultaService(TipoConsultaRepository repository)
+        {
+            _repository = repository;
+        }
+
+        public async Task<List<TipoConsultaResponseDTO>> GetAll()
+        {
+            return await _repository.GetAll();
+        }
+
+        public async Task<TipoConsultaResponseDTO?> GetById(int id)
+        {
+            return await _repository.GetById(id);
+        }
+
+        public async Task<TipoConsultaResponseDTO> Create(
+            TipoConsultaCreateDTO dto)
+        {
+            return await _repository.Create(dto);
+        }
+
+        public async Task<TipoConsultaResponseDTO?> Update(
+            int id,
+            TipoConsultaUpdateDTO dto)
+        {
+            return await _repository.Update(id, dto);
+        }
+
+        public async Task<bool> Delete(int id)
+        {
+            return await _repository.Delete(id);
+        }
+    }
+}

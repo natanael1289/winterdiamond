@@ -1,0 +1,309 @@
+@page "/cliente/registro"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+
+@inject ClienteService ClienteService
+@inject NavigationManager Navigation
+
+@attribute [Authorize(Roles = "Cliente")]
+@layout Layout.PublicLayout
+
+@using VeterinariaWeb.Models.Cliente
+@using VeterinariaWeb.Services
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using System.Net.Http
+
+<PageTitle>Completar registro | Tramana</PageTitle>
+
+<div class="tram-registro">    
+
+    <main class="tram-registro-contenido">
+
+        <section class="tram-registro-formulario">
+
+            <div class="tram-registro-formulario-encabezado">
+
+                <div>
+                    <span class="tram-registro-paso">
+                        TU ESPACIO TRAMANA
+                    </span>
+
+                    <h1>Completá tu perfil</h1>
+
+                    <p>
+                        Queremos conocerte para brindarte una mejor
+                        atención y acompañarte en el cuidado de tu mascota.
+                    </p>
+                </div>
+
+                <span class="tram-registro-icono-perfil">♡</span>
+
+            </div>
+
+            @if (cargando)
+            {
+                <div class="tram-registro-cargando">
+                    <span class="tram-registro-spinner"></span>
+                    <p>Estamos preparando tu espacio personal...</p>
+                </div>
+            }
+            else
+            {
+                <EditForm Model="@formulario"
+                          OnValidSubmit="@Registrar">
+
+                    <DataAnnotationsValidator />
+
+                    <div class="tram-registro-campos">
+
+                        <div class="tram-registro-campo">
+
+                            <label for="nombre">Nombre *</label>
+
+                            <InputText id="nombre"
+                                       class="tram-registro-input"
+                                       @bind-Value="formulario.Nombre"
+                                       placeholder="Tu nombre" />
+
+                            <ValidationMessage For="@(() => formulario.Nombre)" />
+
+                        </div>
+
+                        <div class="tram-registro-campo">
+
+                            <label for="segundoNombre">
+                                Segundo nombre
+                                <span class="tram-registro-opcional">Opcional</span>
+                            </label>
+
+                            <InputText id="segundoNombre"
+                                       class="tram-registro-input"
+                                       @bind-Value="formulario.SegundoNombre"
+                                       placeholder="Tu segundo nombre" />
+
+                        </div>
+
+                        <div class="tram-registro-campo">
+
+                            <label for="apellido">Apellido *</label>
+
+                            <InputText id="apellido"
+                                       class="tram-registro-input"
+                                       @bind-Value="formulario.Apellido"
+                                       placeholder="Tu apellido" />
+
+                            <ValidationMessage For="@(() => formulario.Apellido)" />
+
+                        </div>
+
+                        <div class="tram-registro-campo">
+
+                            <label for="segundoApellido">
+                                Segundo apellido
+                                <span class="tram-registro-opcional">Opcional</span>
+                            </label>
+
+                            <InputText id="segundoApellido"
+                                       class="tram-registro-input"
+                                       @bind-Value="formulario.SegundoApellido"
+                                       placeholder="Tu segundo apellido" />
+
+                        </div>
+
+                        <div class="tram-registro-campo">
+
+                            <label for="documento">Documento de identidad</label>
+
+                            <InputText id="documento"
+                                       class="tram-registro-input"
+                                       @bind-Value="formulario.Documento"
+                                       placeholder="Tu número de documento" />
+
+                        </div>
+
+                        <div class="tram-registro-campo">
+
+                            <label for="telefono">Teléfono *</label>
+
+                            <InputText id="telefono"
+                                       type="tel"
+                                       class="tram-registro-input"
+                                       @bind-Value="formulario.Telefono"
+                                       placeholder="Tu número de contacto" />
+
+                            <ValidationMessage For="@(() => formulario.Telefono)" />
+
+                        </div>
+
+                        <div class="tram-registro-campo tram-registro-campo-completo">
+
+                            <label for="mail">Correo electrónico *</label>
+
+                            <InputText id="mail"
+                                       type="email"
+                                       class="tram-registro-input"
+                                       @bind-Value="formulario.Mail"
+                                       placeholder="ejemplo@correo.com" />
+
+                        </div>
+
+                        <div class="tram-registro-campo tram-registro-campo-completo">
+
+                            <label for="direccion">Dirección</label>
+
+                            <InputText id="direccion"
+                                       class="tram-registro-input"
+                                       @bind-Value="formulario.Direccion"
+                                       placeholder="Calle, número y localidad" />
+
+                        </div>
+
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(mensaje))
+                    {
+                        <div class="tram-registro-mensaje @(esError
+                                                            ? "tram-registro-error"
+                                                            : "tram-registro-exito")"
+                             role="alert">
+
+                            <span>@(esError ? "!" : "✓")</span>
+                            <p>@mensaje</p>
+
+                        </div>
+                    }
+
+                    <div class="tram-registro-acciones">
+
+                        <button type="submit"
+                                class="tram-registro-boton"
+                                disabled="@guardando">
+
+                            @if (guardando)
+                            {
+                                <span>Guardando tus datos...</span>
+                            }
+                            else if (registroExistente)
+                            {
+                                <span>Actualizar mis datos</span>
+                            }
+                            else
+                            {
+                                <span>Completar mi registro</span>
+                            }
+
+                            @if (!guardando)
+                            {
+                                <span class="tram-registro-boton-flecha">→</span>
+                            }
+
+                        </button>
+
+                    </div>
+
+                    <div class="tram-registro-privacidad">
+                        <span>♡</span>
+
+                        <p>
+                            Tu información personal se utiliza para brindarte
+                            una mejor atención y cuidar la privacidad de tus datos.
+                        </p>
+                    </div>
+
+                </EditForm>
+            }
+
+        </section>
+
+        <footer class="tram-registro-footer">
+            <span>♡</span>
+            Tramana · Un espacio dedicado al cuidado animal
+        </footer>
+
+    </main>
+
+</div>
+
+@code {
+
+    private ClienteCreateDTO formulario = new();
+
+    private bool guardando;
+    private bool cargando = true;
+    private bool registroExistente;
+
+    private string mensaje = string.Empty;
+    private bool esError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var cliente = await ClienteService.GetMiRegistro();
+
+            if (cliente is not null)
+            {
+                Navigation.NavigateTo("/");
+                return;
+            }
+        }
+        catch (HttpRequestException ex)
+            when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            // Todavía no tiene perfil: puede completar el registro.
+        }
+        catch (Exception)
+        {
+            esError = true;
+            mensaje = "No pudimos verificar tu perfil. Intentá nuevamente.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task Registrar()
+    {
+        if (guardando)
+        {
+            return;
+        }
+
+        mensaje = string.Empty;
+        esError = false;
+
+        if (registroExistente)
+        {
+            mensaje = "Tu perfil ya existe. La actualización de datos todavía debe implementarse en la API.";
+            esError = true;
+            return;
+        }
+
+        guardando = true;
+
+        try
+        {
+            await ClienteService.RegistrarParaUsuario(formulario);
+
+            mensaje = "¡Tu registro se completó correctamente!";
+            esError = false;
+
+            registroExistente = true;
+        }
+        catch (HttpRequestException)
+        {
+            mensaje = "No pudimos guardar tus datos. Verificá que la API esté funcionando e intentá nuevamente.";
+            esError = true;
+        }
+        catch (Exception)
+        {
+            mensaje = "Ocurrió un error inesperado al guardar tus datos.";
+            esError = true;
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+}

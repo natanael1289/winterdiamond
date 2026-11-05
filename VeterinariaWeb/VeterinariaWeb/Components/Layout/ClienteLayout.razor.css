@@ -1,0 +1,458 @@
+﻿/* ==========================================
+   TRAMANA - DISEÑO GENERAL DEL CLIENTE
+   ========================================== */
+
+.cliente-layout {
+    --cliente-verde: #416b5b;
+    --cliente-verde-oscuro: #294c40;
+    --cliente-crema: #f8f7f2;
+    --cliente-blanco: #ffffff;
+    --cliente-texto: #303c35;
+    --cliente-suave: #788079;
+    --cliente-borde: #e4e8e1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--cliente-crema);
+    color: var(--cliente-texto);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+
+    /* ==========================================
+   ENCABEZADO PRINCIPAL
+   ========================================== */
+
+    .cliente-layout .cliente-header {
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        min-height: 82px;
+        padding: 14px 5%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 25px;
+        background: var(--cliente-blanco);
+        border-bottom: 1px solid var(--cliente-borde);
+        box-sizing: border-box;
+    }
+
+
+    /* ==========================================
+   MARCA TRAMANA
+   ========================================== */
+
+    .cliente-layout .cliente-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        flex-shrink: 0;
+        color: var(--cliente-verde-oscuro);
+        text-decoration: none;
+    }
+
+    .cliente-layout .cliente-brand-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 13px 13px 13px 4px;
+        background: var(--cliente-verde);
+        color: #ffffff;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 27px;
+        font-weight: 700;
+    }
+
+    .cliente-layout .cliente-brand-text {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+        .cliente-layout .cliente-brand-text strong {
+            color: var(--cliente-verde-oscuro);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 23px;
+            line-height: 1.1;
+        }
+
+        .cliente-layout .cliente-brand-text span {
+            color: var(--cliente-suave);
+            font-size: 10px;
+            letter-spacing: 0.3px;
+        }
+
+
+    /* ==========================================
+   NAVEGACIÓN
+   ========================================== */
+
+    .cliente-layout .cliente-header-nav {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        margin-left: auto;
+    }
+
+    .cliente-layout .cliente-nav-link {
+        position: relative;
+        padding: 10px 0;
+        color: #667269;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+        .cliente-layout .cliente-nav-link:hover {
+            color: var(--cliente-verde);
+        }
+
+        .cliente-layout .cliente-nav-link[href="/cliente/registro"] {
+            color: var(--cliente-verde-oscuro);
+        }
+
+
+    /* ==========================================
+   CONTENEDOR DE ACCIONES DEL ENCABEZADO
+   ========================================== */
+
+    .cliente-layout .cliente-header-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 14px;
+        margin-left: auto;
+    }
+
+
+    /* ==========================================
+   USUARIO AUTENTICADO
+   ========================================== */
+
+    .cliente-layout .cliente-user-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 14px 8px 8px;
+        border: 1px solid #e2eae1;
+        border-radius: 12px;
+        background: #f4f7f1;
+        transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+        .cliente-layout .cliente-user-info:hover {
+            background: #edf3eb;
+            border-color: #cbdacc;
+        }
+
+    .cliente-layout .cliente-user-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1px solid #d5e3d6;
+        border-radius: 50%;
+        background: #dfece0;
+        color: #315c49;
+        font-size: 23px;
+    }
+
+    .cliente-layout .cliente-user-texto {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+        .cliente-layout .cliente-user-texto small {
+            color: #718174;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.2px;
+        }
+
+        .cliente-layout .cliente-user-texto strong {
+            max-width: 180px;
+            overflow: hidden;
+            color: var(--cliente-verde-oscuro);
+            font-size: 14px;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+
+    /* Separador del encabezado */
+
+    .cliente-layout .cliente-header-separador {
+        width: 1px;
+        height: 34px;
+        background: var(--cliente-borde);
+    }
+
+
+    /* ==========================================
+   BOTÓN CERRAR SESIÓN
+   ========================================== */
+
+    .cliente-layout .cliente-logout {
+        min-height: 43px;
+        padding: 10px 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        border: 1px solid #dfe6dc;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #405c4d;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all 0.2s ease;
+    }
+
+        .cliente-layout .cliente-logout:hover {
+            border-color: var(--cliente-verde);
+            background: var(--cliente-verde);
+            color: #ffffff;
+        }
+
+        .cliente-layout .cliente-logout span {
+            font-size: 17px;
+        }
+
+
+    /* ==========================================
+   BOTÓN INICIAR SESIÓN
+   ========================================== */
+
+    .cliente-layout .cliente-login {
+        padding: 11px 18px;
+        border-radius: 9px;
+        background: var(--cliente-verde);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.2s ease;
+    }
+
+        .cliente-layout .cliente-login:hover {
+            background: var(--cliente-verde-oscuro);
+        }
+
+
+    /* ==========================================
+   CONTENIDO PRINCIPAL
+   ========================================== */
+
+    .cliente-layout .cliente-main {
+        flex: 1;
+        min-width: 0;
+        width: 100%;
+    }
+
+
+    /* ==========================================
+   PIE DE PÁGINA
+   ========================================== */
+
+    .cliente-layout .cliente-footer {
+        width: 100%;
+        min-height: 100px;
+        padding: 22px 5%;
+        display: grid;
+        grid-template-columns: 1fr 1.5fr 1fr;
+        align-items: center;
+        gap: 25px;
+        background: #ffffff;
+        border-top: 1px solid var(--cliente-borde);
+        box-sizing: border-box;
+    }
+
+    .cliente-layout .cliente-footer-marca {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        justify-self: start;
+    }
+
+    .cliente-layout .cliente-footer-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px 11px 11px 4px;
+        font-size: 23px;
+    }
+
+    .cliente-layout .cliente-footer-marca .cliente-brand-text strong {
+        color: var(--cliente-verde-oscuro);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 21px;
+    }
+
+    .cliente-layout .cliente-footer-marca .cliente-brand-text span {
+        color: var(--cliente-suave);
+        font-size: 10px;
+    }
+
+    .cliente-layout .cliente-footer-mensaje {
+        justify-self: center;
+        margin: 0;
+        color: var(--cliente-suave);
+        font-size: 12px;
+        line-height: 1.8;
+        text-align: center;
+    }
+
+    .cliente-layout .cliente-footer-derechos {
+        justify-self: end;
+        color: var(--cliente-suave);
+        font-size: 10px;
+        line-height: 1.8;
+        text-align: right;
+    }
+
+
+/* ==========================================
+   TABLET
+   ========================================== */
+
+@media (max-width: 1050px) {
+
+    .cliente-layout .cliente-header {
+        padding-right: 3%;
+        padding-left: 3%;
+        gap: 15px;
+    }
+
+    .cliente-layout .cliente-header-nav {
+        gap: 15px;
+    }
+
+    .cliente-layout .cliente-header-actions {
+        gap: 10px;
+    }
+}
+
+
+/* ==========================================
+   TABLET Y CELULARES
+   ========================================== */
+
+@media (max-width: 760px) {
+
+    .cliente-layout .cliente-header {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 15px 5%;
+    }
+
+    .cliente-layout .cliente-header-nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        margin: 0;
+        padding-top: 8px;
+        border-top: 1px solid var(--cliente-borde);
+    }
+
+    .cliente-layout .cliente-header-actions {
+        margin-left: auto;
+    }
+
+    .cliente-layout .cliente-user-info {
+        gap: 7px;
+        padding: 6px 9px 6px 6px;
+    }
+
+    .cliente-layout .cliente-user-icon {
+        width: 35px;
+        height: 35px;
+        font-size: 19px;
+    }
+
+    .cliente-layout .cliente-user-texto small {
+        font-size: 10px;
+    }
+
+    .cliente-layout .cliente-user-texto strong {
+        max-width: 90px;
+        font-size: 11px;
+    }
+
+    .cliente-layout .cliente-header-separador {
+        display: none;
+    }
+
+    .cliente-layout .cliente-logout {
+        min-height: 36px;
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+
+    .cliente-layout .cliente-footer {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 15px;
+        padding: 24px 5%;
+    }
+
+    .cliente-layout .cliente-footer-marca,
+    .cliente-layout .cliente-footer-mensaje,
+    .cliente-layout .cliente-footer-derechos {
+        justify-self: center;
+        text-align: center;
+    }
+
+    .cliente-layout .cliente-footer-mensaje {
+        max-width: 300px;
+    }
+}
+
+
+/* ==========================================
+   CELULARES PEQUEÑOS
+   ========================================== */
+
+@media (max-width: 420px) {
+
+    .cliente-layout .cliente-brand-text strong {
+        font-size: 20px;
+    }
+
+    .cliente-layout .cliente-brand-text span {
+        font-size: 9px;
+    }
+
+    .cliente-layout .cliente-brand-icon {
+        width: 37px;
+        height: 37px;
+        font-size: 23px;
+    }
+
+    .cliente-layout .cliente-header-actions {
+        gap: 7px;
+    }
+
+    .cliente-layout .cliente-user-icon {
+        display: none;
+    }
+
+    .cliente-layout .cliente-user-texto strong {
+        max-width: 75px;
+    }
+
+    .cliente-layout .cliente-logout {
+        padding: 8px;
+    }
+}

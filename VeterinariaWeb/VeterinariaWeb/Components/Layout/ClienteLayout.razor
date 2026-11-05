@@ -1,0 +1,121 @@
+﻿@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Authorization
+
+<div class="cliente-layout">
+
+    @* ENCABEZADO PRINCIPAL *@
+    <header class="cliente-header">
+
+        <a href="/" class="cliente-brand">
+
+            <div class="cliente-brand-icon">
+                T
+            </div>
+
+            <div class="cliente-brand-text">
+                <strong>Tramana</strong>
+                <span>Clínica Veterinaria</span>
+            </div>
+
+        </a>
+
+
+<nav class="cliente-header-nav" aria-label="Navegación principal">
+
+    <a href="/" class="cliente-nav-link">
+        INICIO
+    </a>
+
+    <a href="/cliente/registro" class="cliente-nav-link">
+        Mi espacio
+    </a>
+
+    <a href="/cliente/mascotas" class="cliente-nav-link">
+        Mis mascotas
+    </a>
+
+    <a href="/cliente/turnos" class="cliente-nav-link">
+        Mis turnos
+    </a>
+
+</nav>
+
+
+
+        <div class="cliente-header-actions">
+
+            <AuthorizeView>
+
+                <Authorized Context="usuario">
+
+                    <div class="cliente-user-info">
+
+                        <span class="cliente-user-icon">♙</span>
+
+                        <div class="cliente-user-texto">
+                            <small>Bienvenido/a</small>
+
+                            <strong>
+                                @(usuario.User.Identity?.Name ?? "Cliente")
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <span class="cliente-header-separador"></span>
+
+                    <a href="/auth/logout" class="cliente-logout">
+                        <span>↪</span>
+                        Cerrar sesión
+                    </a>
+
+                </Authorized>
+
+                <NotAuthorized>
+
+                    <a href="/login" class="cliente-login">
+                        Iniciar sesión
+                    </a>
+
+                </NotAuthorized>
+
+            </AuthorizeView>
+
+        </div>
+
+    </header>
+
+
+    @* CONTENIDO DE CADA PÁGINA *@
+    <main class="cliente-main">
+        @Body
+    </main>
+
+
+    @* PIE DE PÁGINA *@
+    <footer class="cliente-footer">
+
+        <div class="cliente-footer-marca">
+
+            <div class="cliente-brand-icon cliente-footer-icon">
+                T
+            </div>
+
+            <div class="cliente-brand-text">
+                <strong>Tramana</strong>
+                <span>Clínica Veterinaria</span>
+            </div>
+
+        </div>
+
+        <p class="cliente-footer-mensaje">
+            Cuidamos lo que amás, porque su bienestar es nuestra prioridad.
+        </p>
+
+        <small class="cliente-footer-derechos">
+            © 2026 Tramana · Todos los derechos reservados
+        </small>
+
+    </footer>
+
+</div>

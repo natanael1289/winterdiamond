@@ -1,0 +1,152 @@
+﻿using Microsoft.EntityFrameworkCore;
+using VeterinariaAPI.Data;
+using VeterinariaAPI.DTOs.Mascota;
+using VeterinariaAPI.Models;
+
+namespace VeterinariaAPI.Repositories
+{
+    public class MascotaRepository
+    {
+        private readonly VeterinariaContext _context;
+
+        public MascotaRepository(VeterinariaContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<List<MascotaResponseDTO>> GetAll()
+        {
+            return await _context.Mascota
+                .Select(m => new MascotaResponseDTO
+                {
+                    IdMascota = m.IdMascota,
+                    Nombre = m.Nombre,
+                    Especie = m.Especie,
+                    Raza = m.Raza,
+                    Sexo = m.Sexo,
+                    FechaNacimiento = m.FechaNacimiento,
+                    Peso = m.Peso,
+                    Observaciones = m.Observaciones,
+                    IdCliente = m.IdCliente,
+
+                     NombreCliente = m.IdClienteNavigation.Nombre + " " +
+                            m.IdClienteNavigation.Apellido
+                })
+                .ToListAsync();
+        }
+        public async Task<List<MascotaResponseDTO>> GetByCliente(int idCliente) //Este método filtra las mascotas por IdCliente.
+        {
+            return await _context.Mascota
+                .Where(m => m.IdCliente == idCliente)
+                .Select(m => new MascotaResponseDTO
+                {
+                    IdMascota = m.IdMascota,
+                    Nombre = m.Nombre,
+                    Especie = m.Especie,
+                    Raza = m.Raza,
+                    Sexo = m.Sexo,
+                    FechaNacimiento = m.FechaNacimiento,
+                    Peso = m.Peso,
+                    Observaciones = m.Observaciones,
+                    IdCliente = m.IdCliente
+                })
+                .ToListAsync();
+        }
+
+        public async Task<MascotaResponseDTO?> GetById(int id)
+        {
+            return await _context.Mascota
+                .Where(m => m.IdMascota == id)
+                .Select(m => new MascotaResponseDTO
+                {
+                    IdMascota = m.IdMascota,
+                    Nombre = m.Nombre,
+                    Especie = m.Especie,
+                    Raza = m.Raza,
+                    Sexo = m.Sexo,
+                    FechaNacimiento = m.FechaNacimiento,
+                    Peso = m.Peso,
+                    Observaciones = m.Observaciones,
+                    IdCliente = m.IdCliente
+                })
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task<MascotaResponseDTO> Create(MascotaCreateDTO dto)
+        {
+            var mascota = new Mascota
+            {
+                Nombre = dto.Nombre,
+                Especie = dto.Especie,
+                Raza = dto.Raza,
+                Sexo = dto.Sexo,
+                FechaNacimiento = dto.FechaNacimiento,
+                Peso = dto.Peso,
+                Observaciones = dto.Observaciones,
+                IdCliente = dto.IdCliente
+            };
+
+            _context.Mascota.Add(mascota);
+            await _context.SaveChangesAsync();
+
+            return new MascotaResponseDTO
+            {
+                IdMascota = mascota.IdMascota,
+                Nombre = mascota.Nombre,
+                Especie = mascota.Especie,
+                Raza = mascota.Raza,
+                Sexo = mascota.Sexo,
+                FechaNacimiento = mascota.FechaNacimiento,
+                Peso = mascota.Peso,
+                Observaciones = mascota.Observaciones,
+                IdCliente = mascota.IdCliente
+            };
+        }
+
+        public async Task<MascotaResponseDTO?> Update(int id, MascotaUpdateDTO dto)
+        {
+            var mascota = await _context.Mascota.FindAsync(id);
+
+            if (mascota == null)
+                return null;
+
+            mascota.Nombre = dto.Nombre;
+            mascota.Especie = dto.Especie;
+            mascota.Raza = dto.Raza;
+            mascota.Sexo = dto.Sexo;
+            mascota.FechaNacimiento = dto.FechaNacimiento;
+            mascota.Peso = dto.Peso;
+            mascota.Observaciones = dto.Observaciones;
+            mascota.IdCliente = dto.IdCliente;
+
+            await _context.SaveChangesAsync();
+
+            return new MascotaResponseDTO
+            {
+                IdMascota = mascota.IdMascota,
+                Nombre = mascota.Nombre,
+                Especie = mascota.Especie,
+                Raza = mascota.Raza,
+                Sexo = mascota.Sexo,
+                FechaNacimiento = mascota.FechaNacimiento,
+                Peso = mascota.Peso,
+                Observaciones = mascota.Observaciones,
+                IdCliente = mascota.IdCliente
+            };
+        }
+
+        public async Task<bool> Delete(int id)
+        {
+            var mascota = await _context.Mascota.FindAsync(id);
+
+            if (mascota == null)
+                return false;
+
+            _context.Mascota.Remove(mascota);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+    }
+}

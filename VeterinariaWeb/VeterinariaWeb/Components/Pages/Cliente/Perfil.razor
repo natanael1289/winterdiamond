@@ -1,0 +1,337 @@
+﻿@page "/cliente/perfil"
+@layout PublicLayout
+@rendermode InteractiveServer
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Cliente")]
+
+@using Microsoft.AspNetCore.Components.Forms
+@using VeterinariaWeb.Models.Cliente
+@using VeterinariaWeb.Services
+
+@inject ClienteService ClienteService
+@inject NavigationManager Navigation
+
+<PageTitle>Mi perfil | Tramana</PageTitle>
+
+<div class="perfil-page">
+
+    <div class="perfil-container">
+
+        <header class="perfil-header">            
+            <div class="perfil-header-text">
+                <span class="perfil-eyebrow">TU ESPACIO TRAMANA</span>
+                <h1>Mi perfil</h1>
+                <p>
+                    Mantené tus datos actualizados para que podamos
+                    brindarte una mejor atención a vos y a tu mascota.
+                </p>
+            </div>
+
+            <div class="perfil-header-icon">
+                ♡
+            </div>
+
+        </header>
+
+        @if (cargando)
+        {
+            <div class="perfil-card perfil-loading">
+                <div class="perfil-spinner"></div>
+                <p>Cargando tus datos...</p>
+            </div>
+        }
+        else if (perfilNoEncontrado)
+        {
+            <div class="perfil-card perfil-empty">
+
+                <div class="perfil-empty-icon">♡</div>
+
+                <h2>Completá tu perfil</h2>
+
+                <p>
+                    Todavía no encontramos tus datos de cliente.
+                    Podés completar tu registro para continuar.
+                </p>
+
+                <a href="/cliente/registro" class="perfil-btn perfil-btn-primary">
+                    Completar mi registro →
+                </a>
+
+            </div>
+        }
+        else
+        {
+            <EditForm Model="@formulario"
+                      OnValidSubmit="@Guardar">
+
+                <DataAnnotationsValidator />
+
+                <div class="perfil-card">
+
+                    <div class="perfil-card-header">
+
+                        <div class="perfil-section-icon">01</div>
+
+                        <div>
+                            <h2>Datos personales</h2>
+                            <p>Tu información personal y de identificación.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="perfil-form-grid">
+
+                        <div class="perfil-field">
+                            <label for="nombre">Nombre</label>
+                            <InputText id="nombre"
+                                       class="form-control perfil-input"
+                                       placeholder="Tu nombre"
+                                       @bind-Value="formulario.Nombre" />
+                            <ValidationMessage For="@(() => formulario.Nombre)" />
+                        </div>
+
+                        <div class="perfil-field">
+                            <label for="segundoNombre">
+                                Segundo nombre
+                                <span class="perfil-optional">Opcional</span>
+                            </label>
+                            <InputText id="segundoNombre"
+                                       class="form-control perfil-input"
+                                       placeholder="Tu segundo nombre"
+                                       @bind-Value="formulario.SegundoNombre" />
+                            <ValidationMessage For="@(() => formulario.SegundoNombre)" />
+                        </div>
+
+                        <div class="perfil-field">
+                            <label for="apellido">Apellido</label>
+                            <InputText id="apellido"
+                                       class="form-control perfil-input"
+                                       placeholder="Tu apellido"
+                                       @bind-Value="formulario.Apellido" />
+                            <ValidationMessage For="@(() => formulario.Apellido)" />
+                        </div>
+
+                        <div class="perfil-field">
+                            <label for="segundoApellido">
+                                Segundo apellido
+                                <span class="perfil-optional">Opcional</span>
+                            </label>
+                            <InputText id="segundoApellido"
+                                       class="form-control perfil-input"
+                                       placeholder="Tu segundo apellido"
+                                       @bind-Value="formulario.SegundoApellido" />
+                            <ValidationMessage For="@(() => formulario.SegundoApellido)" />
+                        </div>
+
+                        <div class="perfil-field">
+                            <label for="documento">Documento de identidad</label>
+                            <InputText id="documento"
+                                       class="form-control perfil-input"
+                                       placeholder="Tu número de documento"
+                                       @bind-Value="formulario.Documento" />
+                            <ValidationMessage For="@(() => formulario.Documento)" />
+                        </div>
+
+                        <div class="perfil-field">
+                            <label for="direccion">Dirección</label>
+                            <InputText id="direccion"
+                                       class="form-control perfil-input"
+                                       placeholder="Calle, número y localidad"
+                                       @bind-Value="formulario.Direccion" />
+                            <ValidationMessage For="@(() => formulario.Direccion)" />
+                        </div>
+
+                    </div>
+
+                    <div class="perfil-card-header perfil-contact-header">
+
+                        <div class="perfil-section-icon">02</div>
+
+                        <div>
+                            <h2>Datos de contacto</h2>
+                            <p>Cómo podemos comunicarnos contigo.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="perfil-form-grid">
+
+                        <div class="perfil-field">
+                            <label for="telefono">Teléfono</label>
+                            <InputText id="telefono"
+                                       type="tel"
+                                       class="form-control perfil-input"
+                                       placeholder="Tu número de teléfono"
+                                       @bind-Value="formulario.Telefono" />
+                            <ValidationMessage For="@(() => formulario.Telefono)" />
+                        </div>
+
+                        <div class="perfil-field">
+                            <label for="mail">Correo electrónico</label>
+                            <InputText id="mail"
+                                       type="email"
+                                       class="form-control perfil-input"
+                                       placeholder="nombre@correo.com"
+                                       @bind-Value="formulario.Mail" />
+                            <ValidationMessage For="@(() => formulario.Mail)" />
+                        </div>                        
+
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(mensaje))
+                    {
+                        <div class="@claseMensaje" role="alert">
+                            <span class="perfil-mensaje-icon">
+                                @(claseMensaje == "perfil-mensaje-exito" ? "✓" : "!")
+                            </span>
+                            <p>@mensaje</p>
+                        </div>
+                    }
+
+                    <div class="perfil-form-footer">
+
+                        <p class="perfil-form-note">
+                            Revisá tus datos antes de guardar los cambios.
+                        </p>
+
+                        <div class="perfil-actions">
+
+                            <a href="/cliente/mis-mascotas"
+                               class="perfil-btn perfil-btn-mascotas">
+                                🐾 Mis mascotas
+                                <span>→</span>
+                            </a>
+
+                            <a href="/"
+                               class="perfil-btn perfil-btn-secondary">
+                                Volver al inicio
+                            </a>
+
+                            <button type="submit"
+                                    class="perfil-btn perfil-btn-primary"
+                                    disabled="@guardando">
+
+                                @if (guardando)
+                                {
+                                    <span class="perfil-button-spinner"></span>
+                                    <span>Guardando...</span>
+                                }
+                                else
+                                {
+                                    <span>Guardar cambios</span>
+                                    <span>→</span>
+                                }
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </EditForm>
+        }
+
+        <footer class="perfil-footer">
+            <span>♡</span>
+            Tramana · Un espacio dedicado al cuidado animal
+        </footer>
+
+    </div>
+
+</div>
+
+@code {
+    private ClienteUpdateDTO formulario = new();
+
+    private bool cargando = true;
+    private bool guardando;
+    private bool perfilNoEncontrado;
+
+    private string mensaje = string.Empty;
+    private string claseMensaje = "perfil-mensaje-error";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var cliente = await ClienteService.GetMiRegistro();
+
+            if (cliente == null)
+            {
+                perfilNoEncontrado = true;
+                return;
+            }
+
+            formulario = new ClienteUpdateDTO
+            {
+                Nombre = cliente.Nombre,
+                SegundoNombre = cliente.SegundoNombre,
+                Apellido = cliente.Apellido,
+                SegundoApellido = cliente.SegundoApellido,
+                Documento = cliente.Documento,
+                Telefono = cliente.Telefono,
+                Mail = cliente.Mail,
+                Direccion = cliente.Direccion
+            };
+        }
+        catch (HttpRequestException ex)
+            when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            perfilNoEncontrado = true;
+        }
+        catch (HttpRequestException)
+        {
+            mensaje = "No se pudieron cargar tus datos. Intentá nuevamente.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task Guardar()
+    {
+        if (guardando)
+            return;
+
+        guardando = true;
+        mensaje = string.Empty;
+
+        try
+        {
+            await ClienteService.ActualizarMiRegistro(formulario);
+
+            claseMensaje = "perfil-mensaje-exito";
+            mensaje = "Tus datos se actualizaron correctamente.";
+        }
+        catch (HttpRequestException ex)
+        {
+            claseMensaje = "perfil-mensaje-error";
+
+            mensaje = ex.StatusCode switch
+            {
+                System.Net.HttpStatusCode.Conflict =>
+                    "No se pudieron guardar los cambios porque existe un conflicto con los datos.",
+
+                System.Net.HttpStatusCode.Unauthorized =>
+                    "Tu sesión venció. Iniciá sesión nuevamente.",
+
+                System.Net.HttpStatusCode.Forbidden =>
+                    "No tenés permiso para modificar este perfil.",
+
+                _ =>
+                    "No se pudieron guardar los cambios. Revisá los datos e intentá nuevamente."
+            };
+        }
+        catch (Exception)
+        {
+            claseMensaje = "perfil-mensaje-error";
+            mensaje = "Ocurrió un error inesperado al guardar los cambios.";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+}

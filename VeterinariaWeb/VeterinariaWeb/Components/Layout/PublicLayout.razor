@@ -1,0 +1,94 @@
+
+@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Authorization
+
+<div class="public-site">
+
+    <header class="public-header">
+
+        <a href="/" class="public-brand">
+            <span class="public-brand-icon">♡</span>
+            <span>
+                <strong>Tramana</strong>
+                <small>Clínica Veterinaria</small>
+            </span>
+        </a>
+
+        <nav class="public-nav">
+            <a href="#inicio">Inicio</a>
+            <a href="#servicios">Servicios</a>
+            <a href="#productos">Productos</a>
+            <a href="#nosotros">Nosotros</a>
+        </nav>
+
+        
+<div class="public-auth-actions">
+
+    <AuthorizeView Context="auth">
+        <Authorized>
+
+            @* Acceso para empleados y administradores *@
+            @if (auth.User.IsInRole("Administrador")
+                || auth.User.IsInRole("Veterinario")
+                || auth.User.IsInRole("Recepcionista"))
+            {
+                <a href="/admin/clientes" class="public-admin-link">
+                    ⚙ Panel de administración
+                </a>
+            }
+
+            @* Acceso al perfil para clientes registrados *@
+            @if (auth.User.IsInRole("Cliente"))
+            {
+                <a href="/cliente/perfil" class="public-register-link">
+                    Mi perfil
+                </a>
+            }
+
+            <span class="public-account-name">
+                @auth.User.Identity?.Name
+            </span>
+
+            <a href="/auth/logout" class="public-logout-link">
+                Cerrar sesión
+            </a>
+
+        </Authorized>
+
+        <NotAuthorized>
+            <a href="/login" class="public-login">
+                Iniciar sesión @* <span>→</span> *@
+            </a>
+
+            <a href="/registro" class="public-register-link">
+                Registrarse
+            </a>
+        </NotAuthorized>
+    </AuthorizeView>
+
+</div>
+
+
+    </header>
+
+    <main>
+        @Body
+    </main>
+
+    <footer class="public-footer">
+
+        <a href="/" class="public-brand public-footer-brand">
+            <span class="public-brand-icon">♡</span>
+            <span>
+                <strong>Tramana</strong>
+                <small>Clínica veterinaria</small>
+            </span>
+        </a>
+
+        <p>Con amor y gran cuidado, su bienestar asegurado: calidad de vida y paz, para que disfruten más.</p>
+
+        <span>© 2026 Tramana | Todos los derechos reservados 🐾</span>
+
+    </footer>
+
+</div>

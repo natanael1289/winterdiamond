@@ -1,0 +1,74 @@
+﻿
+@inherits LayoutComponentBase
+
+<div class="vet-shell">
+
+    <aside class="vet-sidebar">
+
+        <a href="/" class="vet-brand">
+            <div class="vet-brand-icon">♡</div>
+
+            <div>
+                <div class="vet-brand-name">Tramana</div>
+                <div class="vet-brand-subtitle">
+                    Clínica Veterinaria
+                </div>
+            </div>
+        </a>
+
+        <div class="vet-sidebar-content">
+            <NavMenu />
+        </div>
+
+        <div class="vet-sidebar-footer">
+            <div class="vet-avatar">PV</div>
+            <div>
+                <div class="vet-user-name">Personal Veterinario</div>
+                <div class="vet-user-role">Sistema de Gestión</div>
+            </div>
+        </div>
+
+    </aside>
+
+    <div class="vet-main">
+
+        <header class="vet-topbar">
+            <div>
+                <div class="vet-topbar-label">ESPACIO DE TRABAJO</div>
+               <strong> ¡Tecnología pensada para el bienestar de tu mejor amigo!</strong> 
+               <div class="vet-topbar-title">
+               
+                </div>
+            </div>
+
+            <AuthorizeView>
+                <Authorized>
+                    <div class="vet-auth-actions">
+                        @* <span class="vet-profile-dot"></span> *@
+                        <span class="vet-account-name">@context.User.Identity?.Name</span>
+                        <a href="/auth/logout" class="vet-logout-link">
+                            Cerrar sesión
+                        </a>
+                    </div>
+                </Authorized>
+                <NotAuthorized>
+                    <a href="/login" class="vet-profile-link">
+                        <span class="vet-profile-dot"></span>
+                        Acceder
+                    </a>
+                </NotAuthorized>
+            </AuthorizeView>
+        </header>
+
+        <main class="vet-content">
+            @Body
+        </main>
+
+        <footer class="vet-footer">
+            Tramana · Un espacio dedicado a su bienestar, porque su salud es nuestra prioridad.
+        </footer>
+
+    </div>
+}
+
+</div>

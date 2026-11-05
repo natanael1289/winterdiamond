@@ -1,0 +1,504 @@
+﻿/* =========================================
+   TRAMANA - REGISTRO DE CLIENTE
+   Diseño lavanda y crema
+   ========================================= */
+.tram-registro {
+    --tram-lavanda: #8772B5;
+    --tram-lavanda-oscura: #70589F;
+    --tram-lavanda-clara: #F0EAF8;
+    --tram-crema: #FBF9F5;
+    --tram-blanco: #FFFFFF;
+    --tram-texto: #352D3D;
+    --tram-texto-suave: #81788A;
+    --tram-borde: #E8DDF4;
+    min-height: 100vh;
+    background: radial-gradient( circle at 95% 5%, rgba(135, 114, 181, 0.10), transparent 28% ), var(--tram-crema);
+    color: var(--tram-texto);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+}
+
+/* ENCABEZADO */
+
+.tram-registro .tram-registro-header {
+    min-height: 82px;
+    padding: 16px 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: var(--tram-blanco);
+    border-bottom: 1px solid var(--tram-borde);
+    box-sizing: border-box;
+}
+
+.tram-registro .tram-registro-marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--tram-texto);
+    text-decoration: none;
+}
+
+.tram-registro .tram-registro-logo {
+    width: 43px;
+    height: 43px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 14px 14px 14px 4px;
+    background: var(--tram-lavanda);
+    color: white;
+    font-family: Georgia, serif;
+    font-size: 27px;
+    font-weight: 600;
+}
+
+.tram-registro .tram-registro-nombre {
+    color: var(--tram-texto);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 29px;
+    font-weight: 700;
+    letter-spacing: -1.2px;
+}
+
+    .tram-registro .tram-registro-nombre span {
+        color: var(--tram-lavanda);
+    }
+
+.tram-registro .tram-registro-header-derecha {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--tram-lavanda-oscura);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.tram-registro .tram-registro-header-icono {
+    color: var(--tram-lavanda);
+    font-size: 27px;
+}
+
+/* CONTENIDO PRINCIPAL */
+
+.tram-registro .tram-registro-contenido {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 48px 28px 24px;
+    box-sizing: border-box;
+}
+
+/* FORMULARIO */
+
+.tram-registro .tram-registro-formulario {
+    width: 100%;
+    min-width: 0;
+    padding: 38px;
+    background: var(--tram-blanco);
+    border: 1px solid var(--tram-borde);
+    border-radius: 24px;
+    box-shadow: 0 14px 45px rgba(69, 48, 99, 0.055);
+    box-sizing: border-box;
+}
+
+/* ENCABEZADO DEL FORMULARIO */
+
+.tram-registro .tram-registro-formulario-encabezado {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 28px;
+    margin-bottom: 30px;
+    border-bottom: 1px solid #F0EAF5;
+}
+
+.tram-registro .tram-registro-paso {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--tram-lavanda-oscura);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+
+.tram-registro .tram-registro-formulario-encabezado h1 {
+    margin: 0 0 12px;
+    color: var(--tram-texto);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(27px, 3vw, 36px);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.7px;
+}
+
+.tram-registro .tram-registro-formulario-encabezado p {
+    max-width: 600px;
+    margin: 0;
+    color: var(--tram-texto-suave);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.tram-registro .tram-registro-icono-perfil {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid var(--tram-borde);
+    border-radius: 18px;
+    background: var(--tram-lavanda-clara);
+    color: var(--tram-lavanda);
+    font-size: 34px;
+}
+
+/* CAMPOS EN DOS COLUMNAS */
+
+.tram-registro .tram-registro-campos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 23px 24px;
+}
+
+.tram-registro .tram-registro-campo {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.tram-registro .tram-registro-campo-completo {
+    grid-column: 1 / -1;
+}
+
+.tram-registro .tram-registro-campo label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    color: #44394F;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tram-registro .tram-registro-opcional {
+    color: #978CA2;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.tram-registro .tram-registro-input,
+.tram-registro .tram-registro-campo input {
+    width: 100%;
+    min-height: 49px;
+    padding: 12px 15px;
+    box-sizing: border-box;
+    border: 1px solid #E5DDEB;
+    border-radius: 12px;
+    outline: none;
+    background: #FCFBFD;
+    color: var(--tram-texto);
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+    .tram-registro .tram-registro-input::placeholder,
+    .tram-registro .tram-registro-campo input::placeholder {
+        color: #B0A7B9;
+    }
+
+    .tram-registro .tram-registro-input:hover,
+    .tram-registro .tram-registro-campo input:hover {
+        border-color: #CFC0E3;
+    }
+
+    .tram-registro .tram-registro-input:focus,
+    .tram-registro .tram-registro-campo input:focus {
+        border-color: var(--tram-lavanda);
+        background: var(--tram-blanco);
+        box-shadow: 0 0 0 4px rgba(135, 114, 181, 0.12);
+    }
+
+.tram-registro .tram-registro-campo .validation-message {
+    color: #B42332;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* RESUMEN DE VALIDACIONES */
+
+.tram-registro .validation-summary-errors {
+    margin-bottom: 24px;
+    padding: 14px 18px;
+    border: 1px solid #F2C6CB;
+    border-radius: 12px;
+    background: #FFF4F4;
+    color: #A61B29;
+}
+
+    .tram-registro .validation-summary-errors ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+/* CARGA */
+
+.tram-registro .tram-registro-cargando {
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    color: var(--tram-texto-suave);
+    text-align: center;
+}
+
+    .tram-registro .tram-registro-cargando p {
+        margin: 0;
+    }
+
+.tram-registro .tram-registro-spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--tram-lavanda-clara);
+    border-top-color: var(--tram-lavanda);
+    border-radius: 50%;
+    animation: tram-girar 0.8s linear infinite;
+}
+
+@keyframes tram-girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* MENSAJES */
+
+.tram-registro .tram-registro-mensaje {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 26px;
+    padding: 16px 18px;
+    border: 1px solid;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+    .tram-registro .tram-registro-mensaje span {
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .tram-registro .tram-registro-mensaje p {
+        margin: 0;
+    }
+
+.tram-registro .tram-registro-error {
+    border-color: #F0C7CC;
+    background: #FFF4F4;
+    color: #A52B39;
+}
+
+.tram-registro .tram-registro-exito {
+    border-color: #B8E2CD;
+    background: #F0FAF4;
+    color: #216B48;
+}
+
+/* BOTÓN */
+
+.tram-registro .tram-registro-acciones {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 32px;
+}
+
+.tram-registro .tram-registro-boton {
+    min-height: 49px;
+    padding: 13px 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    border: 1px solid var(--tram-lavanda);
+    border-radius: 12px;
+    background: var(--tram-lavanda);
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .tram-registro .tram-registro-boton:hover:not(:disabled) {
+        transform: translateY(-1px);
+        border-color: var(--tram-lavanda-oscura);
+        background: var(--tram-lavanda-oscura);
+        box-shadow: 0 7px 18px rgba(112, 88, 159, 0.2);
+    }
+
+    .tram-registro .tram-registro-boton:focus-visible {
+        outline: 3px solid #D6C8EB;
+        outline-offset: 3px;
+    }
+
+    .tram-registro .tram-registro-boton:disabled {
+        cursor: wait;
+        opacity: 0.7;
+    }
+
+.tram-registro .tram-registro-boton-flecha {
+    font-size: 19px;
+}
+
+/* PRIVACIDAD */
+
+.tram-registro .tram-registro-privacidad {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #F0EAF5;
+}
+
+    .tram-registro .tram-registro-privacidad span {
+        color: var(--tram-lavanda);
+        font-size: 20px;
+    }
+
+    .tram-registro .tram-registro-privacidad p {
+        margin: 0;
+        color: var(--tram-texto-suave);
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+/* PIE DE PÁGINA */
+
+.tram-registro .tram-registro-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 28px 10px 8px;
+    color: #94889F;
+    font-size: 12px;
+    text-align: center;
+}
+
+    .tram-registro .tram-registro-footer span {
+        color: var(--tram-lavanda);
+        font-size: 19px;
+    }
+
+/* TABLETS */
+
+@media (max-width: 700px) {
+    .tram-registro .tram-registro-header {
+        min-height: 70px;
+        padding: 13px 5%;
+    }
+
+    .tram-registro .tram-registro-logo {
+        width: 37px;
+        height: 37px;
+        font-size: 23px;
+    }
+
+    .tram-registro .tram-registro-nombre {
+        font-size: 25px;
+    }
+
+    .tram-registro .tram-registro-header-derecha {
+        gap: 6px;
+        font-size: 11px;
+    }
+
+    .tram-registro .tram-registro-header-icono {
+        font-size: 22px;
+    }
+
+    .tram-registro .tram-registro-contenido {
+        padding: 28px 18px 20px;
+    }
+
+    .tram-registro .tram-registro-formulario {
+        padding: 27px 22px;
+        border-radius: 19px;
+    }
+
+    .tram-registro .tram-registro-formulario-encabezado {
+        gap: 12px;
+        padding-bottom: 23px;
+        margin-bottom: 25px;
+    }
+
+        .tram-registro .tram-registro-formulario-encabezado h1 {
+            font-size: 28px;
+        }
+
+        .tram-registro .tram-registro-formulario-encabezado p {
+            font-size: 13px;
+        }
+
+    .tram-registro .tram-registro-icono-perfil {
+        width: 43px;
+        height: 43px;
+        border-radius: 14px;
+        font-size: 26px;
+    }
+
+    .tram-registro .tram-registro-campos {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .tram-registro .tram-registro-campo-completo {
+        grid-column: auto;
+    }
+
+    .tram-registro .tram-registro-acciones {
+        justify-content: stretch;
+    }
+
+    .tram-registro .tram-registro-boton {
+        width: 100%;
+    }
+}
+
+/* CELULARES PEQUEÑOS */
+
+@media (max-width: 400px) {
+    .tram-registro .tram-registro-header-derecha {
+        font-size: 0;
+    }
+
+    .tram-registro .tram-registro-header-icono {
+        font-size: 25px;
+    }
+
+    .tram-registro .tram-registro-contenido {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .tram-registro .tram-registro-formulario {
+        padding: 23px 17px;
+    }
+
+    .tram-registro .tram-registro-formulario-encabezado h1 {
+        font-size: 25px;
+    }
+}
