@@ -30,7 +30,9 @@ namespace VeterinariaAPI.Repositories
                     IdCliente = m.IdCliente,
 
                      NombreCliente = m.IdClienteNavigation.Nombre + " " +
-                            m.IdClienteNavigation.Apellido
+                            m.IdClienteNavigation.Apellido,
+                    ImageUrl = m.ImageUrl,
+                    ImageKey = m.ImageKey
                 })
                 .ToListAsync();
         }
@@ -48,7 +50,11 @@ namespace VeterinariaAPI.Repositories
                     FechaNacimiento = m.FechaNacimiento,
                     Peso = m.Peso,
                     Observaciones = m.Observaciones,
-                    IdCliente = m.IdCliente
+                    IdCliente = m.IdCliente,
+                    NombreCliente = m.IdClienteNavigation.Nombre + " " +
+                m.IdClienteNavigation.Apellido,
+                    ImageUrl = m.ImageUrl,
+                    ImageKey = m.ImageKey
                 })
                 .ToListAsync();
         }
@@ -67,7 +73,11 @@ namespace VeterinariaAPI.Repositories
                     FechaNacimiento = m.FechaNacimiento,
                     Peso = m.Peso,
                     Observaciones = m.Observaciones,
-                    IdCliente = m.IdCliente
+                    IdCliente = m.IdCliente,
+                    NombreCliente = m.IdClienteNavigation.Nombre + " " +
+                m.IdClienteNavigation.Apellido,
+                    ImageUrl = m.ImageUrl,
+                    ImageKey = m.ImageKey
                 })
                 .FirstOrDefaultAsync();
         }
@@ -99,7 +109,9 @@ namespace VeterinariaAPI.Repositories
                 FechaNacimiento = mascota.FechaNacimiento,
                 Peso = mascota.Peso,
                 Observaciones = mascota.Observaciones,
-                IdCliente = mascota.IdCliente
+                IdCliente = mascota.IdCliente,
+                ImageUrl = mascota.ImageUrl,
+                ImageKey = mascota.ImageKey
             };
         }
 
@@ -131,10 +143,29 @@ namespace VeterinariaAPI.Repositories
                 FechaNacimiento = mascota.FechaNacimiento,
                 Peso = mascota.Peso,
                 Observaciones = mascota.Observaciones,
-                IdCliente = mascota.IdCliente
+                IdCliente = mascota.IdCliente,
+                ImageUrl = mascota.ImageUrl,
+                ImageKey = mascota.ImageKey
             };
         }
 
+        public async Task<bool> UpdateImage(
+    int id,
+    string imageUrl,
+    string imageKey)
+        {
+            var mascota = await _context.Mascota.FindAsync(id);
+
+            if (mascota == null)
+                return false;
+
+            mascota.ImageUrl = imageUrl;
+            mascota.ImageKey = imageKey;
+
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
         public async Task<bool> Delete(int id)
         {
             var mascota = await _context.Mascota.FindAsync(id);

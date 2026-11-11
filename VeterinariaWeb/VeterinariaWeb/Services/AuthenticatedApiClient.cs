@@ -35,6 +35,13 @@ public sealed class AuthenticatedApiClient
         return SendAsync(HttpMethod.Post, requestUri, value);
     }
 
+    public Task<HttpResponseMessage> PostAsync(
+    string requestUri,
+    HttpContent content)
+    {
+        return SendAsync(HttpMethod.Post, requestUri, content);
+    }
+
     public Task<HttpResponseMessage> PutAsJsonAsync<T>(
         string requestUri,
         T value)
@@ -68,6 +75,29 @@ public sealed class AuthenticatedApiClient
         {
             request.Content = JsonContent.Create(value);
         }
+
+        return await _http.SendAsync(request);
+    }
+
+    private async Task<HttpResponseMessage> SendAsync(
+    HttpMethod method,
+    string requestUri,
+    HttpContent content)
+    {
+        var authenticationState =
+            await _authenticationStateProvider.GetAuthenticationStateAsync();
+
+        using var request = new HttpRequestMessage(method, requestUri);
+
+        var token = authenticationState.User.FindFirst("access_token")?.Value;
+
+        if (!string.IsNullOrWhiteSpace(token))
+        {
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
+        }
+
+        request.Content = content;
 
         return await _http.SendAsync(request);
     }

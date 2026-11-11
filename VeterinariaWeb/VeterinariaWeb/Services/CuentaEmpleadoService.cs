@@ -1,46 +1,19 @@
-﻿
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
-using Microsoft.AspNetCore.Components.Authorization;
-using VeterinariaWeb.Models.Usuario;
+﻿using VeterinariaWeb.Models.Usuario;
 
 namespace VeterinariaWeb.Services;
 
 public class CuentaEmpleadoService
 {
-    private readonly HttpClient _http;
-    private readonly AuthenticationStateProvider _authStateProvider;
+    private readonly AuthenticatedApiClient _apiClient;
 
-    public CuentaEmpleadoService(
-        HttpClient http,
-        AuthenticationStateProvider authStateProvider)
+    public CuentaEmpleadoService(AuthenticatedApiClient apiClient)
     {
-        _http = http;
-        _authStateProvider = authStateProvider;
-    }
-
-    private async Task<HttpRequestMessage> CrearSolicitud(HttpMethod metodo, string url)
-    {
-        var estado = await _authStateProvider.GetAuthenticationStateAsync();
-        var token = estado.User.FindFirst("access_token")?.Value;
-
-        if (string.IsNullOrWhiteSpace(token))
-            throw new UnauthorizedAccessException(
-                "No se encontró el token de autenticación.");
-
-        var solicitud = new HttpRequestMessage(metodo, url);
-        solicitud.Headers.Authorization =
-            new AuthenticationHeaderValue("Bearer", token);
-
-        return solicitud;
+        _apiClient = apiClient;
     }
 
     public async Task<List<UsuarioResponseDTO>> GetAll()
     {
-        using var solicitud = await CrearSolicitud(
-            HttpMethod.Get, "api/Usuario");
-
-        using var respuesta = await _http.SendAsync(solicitud);
+        using var respuesta = await _apiClient.GetAsync("api/Usuario");
 
         if (!respuesta.IsSuccessStatusCode)
         {
@@ -57,12 +30,7 @@ public class CuentaEmpleadoService
 
     public async Task CrearCuenta(CrearCuentaEmpleadoDTO dto)
     {
-        using var solicitud = await CrearSolicitud(
-            HttpMethod.Post, "api/Usuario");
-
-        solicitud.Content = JsonContent.Create(dto);
-
-        using var respuesta = await _http.SendAsync(solicitud);
+        using var respuesta = await _apiClient.PostAsJsonAsync("api/Usuario", dto);
 
         if (!respuesta.IsSuccessStatusCode)
         {

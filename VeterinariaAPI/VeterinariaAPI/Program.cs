@@ -1,3 +1,4 @@
+using DotNetEnv;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -5,6 +6,8 @@ using System.Text;
 using VeterinariaAPI.Data;
 using VeterinariaAPI.Repositories;
 using VeterinariaAPI.Services;
+
+Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -146,6 +149,8 @@ builder.Services.AddScoped<GastoService>();
 
 builder.Services.AddScoped<UsuarioRepository>();
 builder.Services.AddScoped<UsuarioService>();
+
+builder.Services.AddHttpClient<UploadthingService>();
 
 // --- CONSTRUCCIÓN DE LA APLICACIÓN ---
 var app = builder.Build();

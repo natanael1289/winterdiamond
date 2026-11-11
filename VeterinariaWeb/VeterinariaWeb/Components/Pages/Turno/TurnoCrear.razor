@@ -1,0 +1,295 @@
+﻿@page "/admin/turnos/crear"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Recepcionista,Administrador")]
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using VeterinariaWeb.Models.Turno
+@using VeterinariaWeb.Models.Mascota
+@using VeterinariaWeb.Models.Veterinario
+@using VeterinariaWeb.Models.Servicio
+@using VeterinariaWeb.Services
+
+@inject TurnoService TurnoService
+@inject MascotaService MascotaService
+@inject VeterinarioService VeterinarioService
+@inject ServicioService ServicioService
+@inject NavigationManager Navigation
+
+<PageTitle>Crear turno</PageTitle>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Nuevo turno</h2>
+            <p class="text-muted mb-0">Completá los datos para registrar un turno.</p>
+        </div>
+
+        <button class="btn btn-outline-secondary"
+                @onclick="Volver">
+            <i class="ti ti-arrow-left me-1"></i>
+            Volver
+        </button>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-2">Cargando información...</p>
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body p-4">
+
+                @if (!string.IsNullOrWhiteSpace(error))
+                {
+                    <div class="alert alert-danger">
+                        @error
+                    </div>
+                }
+
+                <EditForm Model="@turno"
+                          OnValidSubmit="@Guardar"
+                          FormName="crearTurno">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary class="text-danger mb-3" />
+
+                    <div class="row g-3">
+
+                        <div class="col-12">
+                            <h4 class="mb-1">Información del turno</h4>
+                            <p class="text-muted">
+                                Seleccioná el tipo de atención que necesita la mascota.
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Tipo de turno</label>
+                            <InputSelect class="form-select"
+                                         @bind-Value="turno.TipoTurno">
+                                <option value="Consulta">Consulta</option>
+                                <option value="Servicio">Servicio</option>
+                            </InputSelect>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Mascota</label>
+                            <InputSelect TValue="int"
+                                         class="form-select"
+                                         @bind-Value="turno.IdMascota">
+                                <option value="0">Seleccionar mascota</option>
+
+                                @foreach (var mascota in mascotas)
+                                {
+                                    <option value="@mascota.IdMascota">
+                                        @mascota.Nombre (@mascota.NombreCliente)
+                                    </option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="@(() => turno.IdMascota)" />
+                        </div>
+
+                        @if (turno.TipoTurno == "Consulta")
+                        {
+                            <div class="col-md-6">
+                                <label class="form-label">Veterinario</label>
+                                <InputSelect TValue="int?"
+                                             class="form-select"
+                                             @bind-Value="turno.IdVeterinario">
+                                    <option value="">Seleccionar veterinario</option>
+
+                                    @foreach (var veterinario in veterinarios)
+                                    {
+                                        <option value="@veterinario.IdEmpleado">
+                                            @veterinario.NombreEmpleado @veterinario.ApellidoEmpleado
+                                        </option>
+                                    }
+                                </InputSelect>
+                            </div>
+                        }
+                        else if (turno.TipoTurno == "Servicio")
+                        {
+                            <div class="col-md-6">
+                                <label class="form-label">Servicio</label>
+                                <InputSelect TValue="int?"
+                                             class="form-select"
+                                             @bind-Value="turno.IdServicio">
+                                    <option value="">Seleccionar servicio</option>
+
+                                    @foreach (var servicio in servicios)
+                                    {
+                                        <option value="@servicio.IdServicio">
+                                            @servicio.Nombre
+                                        </option>
+                                    }
+                                </InputSelect>
+                            </div>
+                        }
+
+                        <div class="col-md-4">
+                            <label class="form-label">Fecha</label>
+                            <InputDate TValue="DateTime"
+                                       class="form-control"
+                                       @bind-Value="turno.Fecha" />
+                            <ValidationMessage For="@(() => turno.Fecha)" />
+                        </div>
+
+                        <input type="time"
+                               class="form-control"
+                               value="@hora"
+                               @onchange="CambiarHora" />
+
+                        <div class="col-md-4">
+                            <label class="form-label">Estado</label>
+                            <InputSelect class="form-select"
+                                         @bind-Value="turno.Estado">
+                                <option value="Pendiente">Pendiente</option>
+                                <option value="Realizado">Realizado</option>
+                                <option value="Cancelado">Cancelado</option>
+                            </InputSelect>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Motivo u observaciones</label>
+                            <InputTextArea class="form-control"
+                                           rows="3"
+                                           @bind-Value="turno.Motivo" />
+                            <ValidationMessage For="@(() => turno.Motivo)" />
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                @onclick="Volver">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                disabled="@guardando">
+                            @if (guardando)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                <span>Guardando...</span>
+                            }
+                            else
+                            {
+                                <i class="ti ti-device-floppy me-1"></i>
+                                <span>Guardar turno</span>
+                            }
+                        </button>
+                    </div>
+
+                </EditForm>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private TurnoCreateDTO turno = new()
+    {
+        Fecha = DateTime.Today,
+        Estado = "Pendiente",
+        TipoTurno = "Consulta"
+    };
+
+    private List<MascotaResponseDTO> mascotas = new();
+    private List<VeterinarioResponseDTO> veterinarios = new();
+    private List<ServicioResponseDTO> servicios = new();
+
+    private string hora = "";
+
+    private void CambiarHora(ChangeEventArgs e)
+    {
+        hora = e.Value?.ToString() ?? "";
+    }
+
+    private string? error;
+
+    private bool cargando = true;
+    private bool guardando = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            mascotas = await MascotaService.GetAll();
+            veterinarios = await VeterinarioService.GetAll();
+            servicios = await ServicioService.GetAll();
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudo cargar la información necesaria: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task Guardar()
+    {
+        error = null;
+
+        if (!TimeSpan.TryParse(hora, out var horaSeleccionada))
+        {
+            error = "Ingresá una hora válida.";
+            return;
+        }
+
+        if (turno.TipoTurno == "Consulta" && !turno.IdVeterinario.HasValue)
+        {
+            error = "Debés seleccionar un veterinario.";
+            return;
+        }
+
+        if (turno.TipoTurno == "Servicio" && !turno.IdServicio.HasValue)
+        {
+            error = "Debés seleccionar un servicio.";
+            return;
+        }
+
+        turno.Hora = horaSeleccionada;
+
+        // Evitamos enviar datos que no corresponden al tipo de turno.
+        if (turno.TipoTurno == "Consulta")
+            turno.IdServicio = null;
+        else
+            turno.IdVeterinario = null;
+
+        try
+        {
+            guardando = true;
+
+            using var response = await TurnoService.Crear(turno);
+
+            if (response.IsSuccessStatusCode)
+            {
+                Navigation.NavigateTo("/admin/turnos");
+                return;
+            }
+
+            var detalle = await response.Content.ReadAsStringAsync();
+            error = $"No se pudo crear el turno. {detalle}";
+        }
+        catch (Exception ex)
+        {
+            error = $"Ocurrió un error al crear el turno: {ex.Message}";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/admin/turnos");
+    }
+}

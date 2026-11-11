@@ -140,7 +140,8 @@
                             <th>Mascota</th>
                             <th>Cliente</th>
                             <th>Tipo</th>
-                            <th>Servicio / Veterinario</th>
+                            <th>Veterinario</th>
+                            <th>Servicio</th>
                             <th>Fecha y hora</th>
                             <th>Estado</th>
                             @if (PuedeGestionar)
@@ -170,16 +171,11 @@
                                 </td>
 
                                 <td>
-                                    @if (turno.TipoTurno == "Consulta")
-                                    {
-                                        <div>@(turno.NombreVeterinario ?? "Sin asignar")</div>
-                                        <div class="text-secondary small">Veterinario</div>
-                                    }
-                                    else
-                                    {
-                                        <div>@(turno.NombreServicio ?? "Sin servicio")</div>
-                                        <div class="text-secondary small">Servicio</div>
-                                    }
+                                    <div>@(turno.NombreVeterinario ?? "")</div>
+                                </td>
+
+                                <td>
+                                    <div>@(turno.NombreServicio ?? "")</div>
                                 </td>
 
                                 <td>
@@ -197,19 +193,21 @@
 
                                 @if (PuedeGestionar)
                                 {
-                                    <div class="btn-list justify-content-end">
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-primary"
-                                                @onclick="() => EditarTurno(turno.IdTurno)">
-                                            Editar
-                                        </button>
+                                    <td>
+                                        <div class="btn-list justify-content-end">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-primary"
+                                                    @onclick="() => EditarTurno(turno.IdTurno)">
+                                                Editar
+                                            </button>
 
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-danger"
-                                                @onclick="() => SolicitarEliminar(turno)">
-                                            Eliminar
-                                        </button>
-                                    </div>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    @onclick="() => SolicitarEliminar(turno)">
+                                                Eliminar
+                                            </button>
+                                        </div>
+                                    </td>
                                 }
                             </tr>
                         }
@@ -294,12 +292,11 @@
     private System.Security.Claims.ClaimsPrincipal? usuarioActual;
 
     private readonly string[] Estados =
-    {
-        "Pendiente",
-        "Confirmado",
-        "Atendido",
-        "Cancelado"
-    };
+{
+    "Pendiente",
+    "Realizado",
+    "Cancelado"
+};
 
     private List<TurnoResponseDTO> TurnosFiltrados =>
         turnos
@@ -427,8 +424,7 @@
         return estado switch
         {
             "Pendiente" => "badge bg-yellow-lt",
-            "Confirmado" => "badge bg-blue-lt",
-            "Atendido" => "badge bg-green-lt",
+            "Realizado" => "badge bg-green-lt",
             "Cancelado" => "badge bg-red-lt",
             _ => "badge bg-secondary-lt"
         };

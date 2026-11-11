@@ -14,10 +14,16 @@ namespace VeterinariaAPI.Controllers
         private readonly MascotaService _service;
         private readonly ClienteService _clienteService;
 
-        public MascotaController(MascotaService service, ClienteService clienteService)
+        private readonly UploadthingService _uploadService;
+
+        public MascotaController(
+            MascotaService service,
+            ClienteService clienteService,
+            UploadthingService uploadService)
         {
             _service = service;
             _clienteService = clienteService;
+            _uploadService = uploadService;
         }
 
         // Ver todas las mascotas del sistema: Exclusivo para el personal de la clínica
@@ -114,23 +120,103 @@ namespace VeterinariaAPI.Controllers
 
             return Ok(mascota);
         }
-       
 
-// GET: api/Mascota/mis-mascotas
-// Obtener únicamente las mascotas del cliente autenticado.
-[HttpGet("mis-mascotas")]
-[Authorize(Roles = "Cliente")]
-public async Task<IActionResult> GetMyPets()
+
+        [HttpPost("{id:int}/imagen")]
+        [Consumes("multipart/form-data")]
+        [Authorize(Roles = "Cliente, Veterinario, Recepcionista, Administrador")]
+        public async Task<IActionResult> UploadImage(
+            int id,
+            [FromForm] IFormFile file)
         {
-            // Obtener el ID del usuario desde el token JWT.
+            // Comprobar que exista la mascota.
+            var mascota = await _service.GetById(id);
+
+            if (mascota == null)
+                return NotFound("No se encontró la mascota.");
+
+            // Si es cliente, comprobar que la mascota sea suya.
+            if (User.IsInRole("Cliente"))
+            {
+                var claim = User.FindFirstValue(
+                    ClaimTypes.NameIdentifier);
+
+                if (!int.TryParse(claim, out var userId))
+                    return Unauthorized();
+
+                var cliente = await _clienteService.GetForUser(userId);
+
+                if (cliente == null || mascota.IdCliente != cliente.IdCliente)
+                    return Forbid();
+            }
+
+            if (file == null || file.Length == 0)
+                return BadRequest("Debe seleccionar una imagen.");
+
+            if (file.Length > 5 * 1024 * 1024)
+                return BadRequest("La imagen no puede superar los 5 MB.");
+
+            string[] tiposPermitidos =
+            {
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    };
+
+            if (!tiposPermitidos.Contains(file.ContentType))
+                return BadRequest("Solo se permiten imágenes JPG, PNG y WEBP.");
+
+            if (string.IsNullOrWhiteSpace(file.FileName))
+                return BadRequest("El archivo debe tener un nombre válido.");
+
+            try
+            {
+                using var stream = file.OpenReadStream();
+
+                var resultado = await _uploadService.UploadAsync(
+                    stream,
+                    Path.GetFileName(file.FileName),
+                    file.ContentType,
+                    file.Length
+                );
+
+                var actualizado = await _service.UpdateImage(
+                    id,
+                    resultado.Url,
+                    resultado.Key
+                );
+
+                if (!actualizado)
+                    return NotFound("No se encontró la mascota.");
+
+                return Ok(new
+                {
+                    Message = "Imagen subida correctamente",
+                    ImageUrl = resultado.Url,
+                    ImageKey = resultado.Key
+                });
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502, "Error al comunicarse con UploadThing.");
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "Error al subir la imagen.");
+            }
+        }
+
+
+
+        [HttpGet("mis-mascotas")]
+        [Authorize(Roles = "Cliente")]
+        public async Task<IActionResult> GetMyPets()
+        {
             var claim = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (!int.TryParse(claim, out var userId))
-            {
                 return Unauthorized();
-            }
 
-            // Buscar el perfil de cliente asociado al usuario.
             var cliente = await _clienteService.GetForUser(userId);
 
             if (cliente == null)
@@ -141,7 +227,6 @@ public async Task<IActionResult> GetMyPets()
                 });
             }
 
-            // Obtener solamente las mascotas de ese cliente.
             var mascotas = await _service.GetByCliente(cliente.IdCliente);
 
             return Ok(mascotas);

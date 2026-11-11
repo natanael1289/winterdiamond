@@ -32,6 +32,12 @@ public partial class Mascota
     [StringLength(500)]
     public string? Observaciones { get; set; }
 
+    [StringLength(500)]
+    public string ImageUrl { get; set; } = string.Empty;
+
+    [StringLength(255)]
+    public string ImageKey { get; set; } = string.Empty;
+
     public int IdCliente { get; set; }
 
     [InverseProperty("IdMascotaNavigation")]

@@ -841,6 +841,7 @@ html {
     .public-register-link:hover {
         background: var(--public-purple);
         color: white !important;
+        transform: translateY(-2px);
     }
 
 .public-login:hover,
@@ -3555,8 +3556,8 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
 .mascota-avatar {
     display: grid;
     place-items: center;
-    width: 65px;
-    height: 65px;
+    width: 130px;
+    height: 130px;
     font-size: 37px;
     background: white;
     border-radius: 18px;
@@ -3658,4 +3659,11 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
     gap: 10px;
     padding: 16px 24px;
     border-top: 1px solid #eee;
+}
+
+.mascota-imagen {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
 }

@@ -1,109 +1,69 @@
-﻿using System.Net.Http.Headers;
+﻿
+using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Components.Authorization;
 using VeterinariaWeb.Models.Veterinario;
 
-namespace VeterinariaWeb.Services
+namespace VeterinariaWeb.Services;
+
+public class VeterinarioService
 {
-    public class VeterinarioService
+    private readonly AuthenticatedApiClient _api;
+
+    public VeterinarioService(AuthenticatedApiClient api)
     {
-        private readonly HttpClient _http;
-        private readonly AuthenticationStateProvider _authStateProvider;
+        _api = api;
+    }
 
-        public VeterinarioService(
-            HttpClient http,
-            AuthenticationStateProvider authStateProvider)
+    public async Task<List<VeterinarioResponseDTO>> GetAll()
+    {
+        using var response = await _api.GetAsync("api/Veterinario");
+
+        await VerificarRespuesta(response);
+
+        return await response.Content
+            .ReadFromJsonAsync<List<VeterinarioResponseDTO>>()
+            ?? new List<VeterinarioResponseDTO>();
+    }
+
+    public async Task<VeterinarioResponseDTO?> GetById(int id)
+    {
+        using var response = await _api.GetAsync($"api/Veterinario/{id}");
+
+        if (response.StatusCode == HttpStatusCode.NotFound)
+            return null;
+
+        await VerificarRespuesta(response);
+
+        return await response.Content
+            .ReadFromJsonAsync<VeterinarioResponseDTO>();
+    }
+
+    public async Task<VeterinarioResponseDTO> Create(
+        VeterinarioCreateDTO dto)
+    {
+        using var response = await _api.PostAsJsonAsync(
+            "api/Veterinario", dto);
+
+        await VerificarRespuesta(response);
+
+        return await response.Content
+            .ReadFromJsonAsync<VeterinarioResponseDTO>()
+            ?? throw new InvalidOperationException(
+                "La API no devolvió el veterinario creado.");
+    }
+
+    private static async Task VerificarRespuesta(
+        HttpResponseMessage response)
+    {
+        if (!response.IsSuccessStatusCode)
         {
-            _http = http;
-            _authStateProvider = authStateProvider;
-        }
+            var detalle = await response.Content.ReadAsStringAsync();
 
-        private async Task<HttpRequestMessage> CrearSolicitud(
-            HttpMethod metodo,
-            string url)
-        {
-            var authState =
-                await _authStateProvider.GetAuthenticationStateAsync();
-
-            var token = authState.User.FindFirst("access_token")?.Value;
-
-            if (string.IsNullOrWhiteSpace(token))
-            {
-                throw new UnauthorizedAccessException(
-                    "No se encontró el token de autenticación.");
-            }
-
-            var solicitud = new HttpRequestMessage(metodo, url);
-
-            solicitud.Headers.Authorization =
-                new AuthenticationHeaderValue("Bearer", token);
-
-            return solicitud;
-        }
-
-        public async Task<List<VeterinarioResponseDTO>> GetAll()
-        {
-            using var solicitud = await CrearSolicitud(
-                HttpMethod.Get,
-                "api/Veterinario");
-
-            using var respuesta = await _http.SendAsync(solicitud);
-
-            await VerificarRespuesta(respuesta);
-
-            return await respuesta.Content
-                .ReadFromJsonAsync<List<VeterinarioResponseDTO>>()
-                ?? new List<VeterinarioResponseDTO>();
-        }
-
-        public async Task<VeterinarioResponseDTO> Create(
-            VeterinarioCreateDTO dto)
-        {
-            using var solicitud = await CrearSolicitud(
-                HttpMethod.Post, "api/Veterinario");
-
-            solicitud.Content = JsonContent.Create(dto);
-
-            using var respuesta = await _http.SendAsync(solicitud);
-
-            await VerificarRespuesta(respuesta);
-
-            return await respuesta.Content
-                .ReadFromJsonAsync<VeterinarioResponseDTO>()
-                ?? throw new Exception(
-                    "La API no devolvió el veterinario creado.");
-        }
-
-        public async Task<VeterinarioResponseDTO?> GetById(int id)
-        {
-            using var solicitud = await CrearSolicitud(
-                HttpMethod.Get,
-                $"api/Veterinario/{id}");
-
-            using var respuesta = await _http.SendAsync(solicitud);
-
-            if (respuesta.StatusCode == System.Net.HttpStatusCode.NotFound)
-                return null;
-
-            await VerificarRespuesta(respuesta);
-
-            return await respuesta.Content
-                .ReadFromJsonAsync<VeterinarioResponseDTO>();
-        }
-
-        private static async Task VerificarRespuesta(
-            HttpResponseMessage respuesta)
-        {
-            if (!respuesta.IsSuccessStatusCode)
-            {
-                var detalle =
-                    await respuesta.Content.ReadAsStringAsync();
-
-                throw new HttpRequestException(
-                    $"Error de la API ({(int)respuesta.StatusCode}): {detalle}",
-                    null,
-                    respuesta.StatusCode);
-            }
+            throw new HttpRequestException(
+                $"Error HTTP {(int)response.StatusCode} " +
+                $"({response.StatusCode}). Detalle: {detalle}",
+                null,
+                response.StatusCode);
         }
     }
 }

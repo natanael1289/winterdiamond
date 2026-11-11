@@ -22,7 +22,8 @@ namespace VeterinariaAPI.Repositories
                     IdEmpleado = v.IdEmpleado,
                     Especialidad = v.Especialidad,
                     Matricula = v.Matricula,
-                    NombreEmpleado = v.IdEmpleadoNavigation.Nombre
+                    NombreEmpleado = v.IdEmpleadoNavigation.Nombre,
+                    ApellidoEmpleado = v.IdEmpleadoNavigation.Apellido
                 })
                 .ToListAsync();
         }
@@ -36,7 +37,8 @@ namespace VeterinariaAPI.Repositories
                     IdEmpleado = v.IdEmpleado,
                     Especialidad = v.Especialidad,
                     Matricula = v.Matricula,
-                    NombreEmpleado = v.IdEmpleadoNavigation.Nombre
+                    NombreEmpleado = v.IdEmpleadoNavigation.Nombre,
+                    ApellidoEmpleado = v.IdEmpleadoNavigation.Apellido
                 })
                 .FirstOrDefaultAsync();
         }

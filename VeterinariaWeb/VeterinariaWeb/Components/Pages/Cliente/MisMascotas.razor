@@ -76,13 +76,18 @@
             {
                 <article class="mascota-tarjeta" @key="mascota.IdMascota">
 
-                    <div class="mascota-tarjeta-superior">
-                        <div class="mascota-avatar">
+                    <div class="mascota-avatar">
+                        @if (!string.IsNullOrWhiteSpace(mascota.ImageUrl))
+                        {
+                            <img src="@mascota.ImageUrl"
+                                 alt="Fotografía de @mascota.Nombre"
+                                 class="mascota-imagen" />
+                        }
+                        else
+                        {
                             @(mascota.Especie.Contains("perro", StringComparison.OrdinalIgnoreCase) ? "🐶" :
                               mascota.Especie.Contains("gato", StringComparison.OrdinalIgnoreCase) ? "🐱" : "🐾")
-                        </div>
-
-                        <span class="mascota-especie">@mascota.Especie</span>
+                        }
                     </div>
 
                     <div class="mascota-tarjeta-contenido">
@@ -216,6 +221,25 @@
                         <ValidationMessage For="@(() => formMascota.Observaciones)" />
                     </div>
 
+                    <div class="mb-3">
+                        <label class="form-label">Fotografía de la mascota</label>
+
+                        <InputFile class="form-control"
+                                   accept="image/jpeg,image/png,image/webp"
+                                   OnChange="SeleccionarImagen" />
+
+                        <small class="text-muted">
+                            Formatos permitidos: JPG, PNG y WEBP. Máximo 5 MB.
+                        </small>
+
+                        @if (archivoImagen != null)
+                        {
+                            <p class="mt-2 mb-0">
+                                Imagen seleccionada: @archivoImagen.Name
+                            </p>
+                        }
+                    </div>
+
                     @if (!string.IsNullOrWhiteSpace(errorFormulario))
                     {
                         <div class="alert alert-danger">
@@ -251,6 +275,8 @@
     private bool mostrarFormulario;
     private bool guardando;
     private string? errorFormulario;
+    private IBrowserFile? archivoImagen;
+    private const long MaximoImagen = 5 * 1024 * 1024;
 
     protected override async Task OnInitializedAsync()
     {
@@ -304,6 +330,7 @@
         formMascota = new MascotaClienteCreateDTO();
         errorFormulario = null;
         mostrarFormulario = true;
+        archivoImagen = null;
     }
 
     private void CerrarFormulario()
@@ -313,6 +340,7 @@
 
         mostrarFormulario = false;
         errorFormulario = null;
+        archivoImagen = null;
     }
 
     private async Task GuardarMascota()
@@ -322,35 +350,95 @@
 
         try
         {
+            // 1. Registrar primero la mascota.
             var respuesta = await ApiClient.PostAsJsonAsync(
                 "api/Mascota/mi-mascota",
                 formMascota
             );
 
-            if (respuesta.IsSuccessStatusCode)
-            {
-                mostrarFormulario = false;
-                formMascota = new MascotaClienteCreateDTO();
-
-                await CargarMascotas();
-            }
-            else
+            if (!respuesta.IsSuccessStatusCode)
             {
                 var mensaje = await respuesta.Content.ReadAsStringAsync();
 
                 errorFormulario = string.IsNullOrWhiteSpace(mensaje)
                     ? "No se pudo registrar la mascota."
                     : $"No se pudo registrar la mascota: {mensaje}";
+
+                return;
             }
+
+            // 2. Obtener la mascota creada y su ID.
+            var mascotaCreada = await respuesta.Content
+                .ReadFromJsonAsync<MascotaResponseDTO>();
+
+            if (mascotaCreada == null)
+            {
+                errorFormulario = "La mascota se registró, pero no pudimos obtener sus datos.";
+                return;
+            }
+
+            // 3. Si seleccionó una imagen, subirla a UploadThing mediante la API.
+            if (archivoImagen != null)
+            {
+                using var contenido = new MultipartFormDataContent();
+
+                using var stream = archivoImagen.OpenReadStream(MaximoImagen);
+
+                using var archivoContenido = new StreamContent(stream);
+
+                archivoContenido.Headers.ContentType =
+                    new System.Net.Http.Headers.MediaTypeHeaderValue(
+                        archivoImagen.ContentType
+                    );
+
+                contenido.Add(
+                    archivoContenido,
+                    "file",
+                    archivoImagen.Name
+                );
+
+                var respuestaImagen = await ApiClient.PostAsync(
+                    $"api/Mascota/{mascotaCreada.IdMascota}/imagen",
+                    contenido
+                );
+
+                if (!respuestaImagen.IsSuccessStatusCode)
+                {
+                    errorFormulario =
+                        "La mascota se registró correctamente, pero no se pudo subir la fotografía.";
+
+                    return;
+                }
+            }
+
+            // 4. Limpiar y actualizar la lista.
+            mostrarFormulario = false;
+            formMascota = new MascotaClienteCreateDTO();
+            archivoImagen = null;
+
+            await CargarMascotas();
         }
-        catch
+        catch (Exception)
         {
             errorFormulario =
-                "No pudimos comunicarnos con el servidor. Intentá nuevamente.";
+                "Ocurrió un error al registrar la mascota. Verificá la conexión con el servidor.";
         }
         finally
         {
             guardando = false;
+        }
+    }
+
+    private void SeleccionarImagen(InputFileChangeEventArgs e)
+    {
+        archivoImagen = e.File;
+
+        errorFormulario = null;
+
+        if (archivoImagen.Size > MaximoImagen)
+        {
+            errorFormulario = "La imagen no puede superar los 5 MB.";
+            archivoImagen = null;
         }
     }
 

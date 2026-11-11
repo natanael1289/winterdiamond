@@ -10,6 +10,8 @@
         public DateTime? FechaNacimiento { get; set; }
         public decimal? Peso { get; set; }
         public string? Observaciones { get; set; }
+        public string ImageUrl { get; set; } = string.Empty;
+        public string ImageKey { get; set; } = string.Empty;
         public int IdCliente { get; set; }
         public string NombreCliente { get; set; } = string.Empty;
     }
