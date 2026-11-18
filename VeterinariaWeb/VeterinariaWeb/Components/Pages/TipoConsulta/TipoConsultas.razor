@@ -1,0 +1,296 @@
+﻿@page "/admin/tipos-consulta"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Cliente,Veterinario,Recepcionista,Administrador")]
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using VeterinariaWeb.Models.TipoConsulta
+@using VeterinariaWeb.Services
+
+@inject TipoConsultaService TipoConsultaService
+@inject NavigationManager Navigation
+
+<PageTitle>Tipos de consulta</PageTitle>
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Tipos de consulta</h2>
+            <p class="text-muted mb-0">
+                Administración de los tipos de atención veterinaria.
+            </p>
+        </div>
+
+        <AuthorizeView Roles="Recepcionista,Administrador">
+            <Authorized>
+                <button type="button"
+                        class="btn btn-primary"
+                        @onclick="Crear">
+                    Nuevo tipo de consulta
+                </button>
+            </Authorized>
+        </AuthorizeView>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-2">Cargando tipos de consulta...</p>
+        </div>
+    }
+    else
+    {
+        @if (!string.IsNullOrWhiteSpace(error))
+        {
+            <div class="alert alert-danger">
+                @error
+            </div>
+        }
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <label class="form-label">Buscar tipo de consulta</label>
+
+                <input type="text"
+                       class="form-control"
+                       placeholder="Buscar por nombre..."
+                       @bind="busqueda"
+                       @bind:event="oninput" />
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Listado de tipos de consulta</h3>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Precio</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (TiposFiltrados.Any())
+                        {
+                            @foreach (var tipo in TiposFiltrados)
+                            {
+                                <tr>
+                                    <td>@tipo.Nombre</td>
+                                    <td>@(tipo.Descripcion ?? "Sin descripción")</td>
+                                    <td>$ @tipo.Precio.ToString("N2")</td>
+
+                                    <td class="text-end">
+                                        <div class="d-flex justify-content-end gap-2">
+
+                                            <AuthorizeView Roles="Recepcionista,Administrador">
+                                                <Authorized>
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-outline-primary"
+                                                            @onclick="() => Editar(tipo.IdTipoConsulta)">
+                                                        Editar
+                                                    </button>
+                                                </Authorized>
+                                            </AuthorizeView>
+
+                                            <AuthorizeView Roles="Administrador">
+                                                <Authorized>
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-outline-danger"
+                                                            @onclick="() => SolicitarEliminar(tipo)">
+                                                        Eliminar
+                                                    </button>
+                                                </Authorized>
+                                            </AuthorizeView>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    No se encontraron tipos de consulta.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card-footer text-muted">
+                Total de tipos de consulta: @TiposFiltrados.Count()
+            </div>
+        </div>
+    }
+</div>
+
+@if (mostrarModalEliminar)
+{
+    <div class="vet-modal-backdrop">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Eliminar tipo de consulta</h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            @onclick="CancelarEliminar">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    ¿Estás seguro de que querés eliminar
+                    el tipo de consulta <strong>@tipoSeleccionado?.Nombre</strong>?
+
+                    @if (!string.IsNullOrWhiteSpace(errorEliminar))
+                    {
+                        <div class="alert alert-danger mt-3 mb-0">
+                            @errorEliminar
+                        </div>
+                    }
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            @onclick="CancelarEliminar"
+                            disabled="@eliminando">
+                        Cancelar
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-danger"
+                            @onclick="ConfirmarEliminar"
+                            disabled="@eliminando">
+                        @(eliminando ? "Eliminando..." : "Confirmar eliminación")
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<TipoConsultaResponseDTO> tiposConsulta = new();
+
+    private string busqueda = "";
+
+    private bool cargando = true;
+    private bool eliminando = false;
+    private bool mostrarModalEliminar = false;
+
+    private string? error;
+    private string? errorEliminar;
+
+    private TipoConsultaResponseDTO? tipoSeleccionado;
+
+    private IEnumerable<TipoConsultaResponseDTO> TiposFiltrados
+    {
+        get
+        {
+            var resultado = tiposConsulta.AsEnumerable();
+
+            if (!string.IsNullOrWhiteSpace(busqueda))
+            {
+                var texto = busqueda.Trim().ToLower();
+
+                resultado = resultado.Where(t =>
+                    t.Nombre.ToLower().Contains(texto));
+            }
+
+            return resultado.OrderBy(t => t.Nombre);
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarTipos();
+    }
+
+    private async Task CargarTipos()
+    {
+        try
+        {
+            cargando = true;
+            error = null;
+
+            tiposConsulta = await TipoConsultaService.GetAll();
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudieron cargar los tipos de consulta: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void Crear()
+    {
+        Navigation.NavigateTo("/admin/tipos-consulta/crear");
+    }
+
+    private void Editar(int id)
+    {
+        Navigation.NavigateTo($"/admin/tipos-consulta/editar/{id}");
+    }
+
+    private void SolicitarEliminar(TipoConsultaResponseDTO tipo)
+    {
+        tipoSeleccionado = tipo;
+        errorEliminar = null;
+        mostrarModalEliminar = true;
+    }
+
+    private void CancelarEliminar()
+    {
+        if (eliminando)
+            return;
+
+        mostrarModalEliminar = false;
+        tipoSeleccionado = null;
+        errorEliminar = null;
+    }
+
+    private async Task ConfirmarEliminar()
+    {
+        if (tipoSeleccionado == null)
+            return;
+
+        try
+        {
+            eliminando = true;
+            errorEliminar = null;
+
+            await TipoConsultaService.Eliminar(
+                tipoSeleccionado.IdTipoConsulta);
+
+            tiposConsulta.RemoveAll(t =>
+                t.IdTipoConsulta == tipoSeleccionado.IdTipoConsulta);
+
+            mostrarModalEliminar = false;
+            tipoSeleccionado = null;
+        }
+        catch (Exception ex)
+        {
+            errorEliminar = $"No se pudo eliminar el tipo de consulta: {ex.Message}";
+        }
+        finally
+        {
+            eliminando = false;
+        }
+    }
+}

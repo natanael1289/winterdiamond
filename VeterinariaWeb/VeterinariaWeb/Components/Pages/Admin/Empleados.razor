@@ -6,11 +6,9 @@
 @using VeterinariaWeb.Services
 @using Microsoft.AspNetCore.Components.Forms
 @using VeterinariaWeb.Models.Usuario
-@using VeterinariaWeb.Models.Veterinario
+@inject NavigationManager Navigation
 @inject CuentaEmpleadoService CuentaEmpleadoService
 @inject EmpleadoService EmpleadoService
-@inject VeterinarioService VeterinarioService
-@inject IJSRuntime JS
 
 <PageTitle>Gestión de empleados | Tramana</PageTitle>
 
@@ -27,6 +25,12 @@
         @empleados.Count empleados
     </span>
 </div>
+<button type="button"
+        class="btn btn-primary"
+        @onclick='() => Navigation.NavigateTo("/admin/empleados/nuevo")'>
+    <i class="ti ti-plus me-1"></i>
+    Registrar empleado
+</button>
 
 @if (!string.IsNullOrWhiteSpace(mensaje))
 {
@@ -100,188 +104,6 @@
     </div>
 }
 
-@* Formulario de Registro / Edición de Empleados *@
-@if (idEditando == null)
-{
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-white border-0 pt-4 px-4">
-            <h5 class="fw-bold mb-1">Registrar empleado</h5>
-            @* <p class="text-muted small mb-0">
-                Ingresá los datos personales y el cargo.
-            </p> *@
-        </div>
-
-        <div class="card-body p-4">
-            <EditForm Model="@nuevoEmpleado"
-                      OnValidSubmit="CrearEmpleado"
-                      FormName="FormularioCrearEmpleado">
-                <DataAnnotationsValidator />
-                <ValidationSummary />
-
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label">Nombre *</label>
-                        <InputText class="form-control" @bind-Value="nuevoEmpleado.Nombre" />
-                        <ValidationMessage For="@(() => nuevoEmpleado.Nombre)" />
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Apellido *</label>
-                        <InputText class="form-control" @bind-Value="nuevoEmpleado.Apellido" />
-                        <ValidationMessage For="@(() => nuevoEmpleado.Apellido)" />
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Documento</label>
-                        <InputText class="form-control" @bind-Value="nuevoEmpleado.Documento" />
-                        <ValidationMessage For="@(() => nuevoEmpleado.Documento)" />
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Teléfono *</label>
-                        <InputText class="form-control" @bind-Value="nuevoEmpleado.Telefono" />
-                        <ValidationMessage For="@(() => nuevoEmpleado.Telefono)" />
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Correo electrónico</label>
-                        <InputText class="form-control" @bind-Value="nuevoEmpleado.Mail" />
-                        <ValidationMessage For="@(() => nuevoEmpleado.Mail)" />
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Cargo *</label>
-
-                        <InputSelect class="form-select" @bind-Value="nuevoEmpleado.Cargo">
-                            <option value="">Seleccioná un cargo</option>
-                            <option value="Veterinario">Veterinario</option>
-                            <option value="Recepcionista">Recepcionista</option>
-                        </InputSelect>
-
-                        <ValidationMessage For="@(() => nuevoEmpleado.Cargo)" />
-                    </div>
-                    @if (nuevoEmpleado.Cargo == "Veterinario")
-                    {
-                        <div class="col-md-6">
-                            <label class="form-label">Especialidad</label>
-                            <InputText class="form-control"
-                                       @bind-Value="especialidadVeterinario" />
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">Matrícula</label>
-                            <InputText class="form-control"
-                                       @bind-Value="matriculaVeterinario" />
-                        </div>
-                    }
-                </div>
-
-                <div class="d-flex justify-content-end mt-4">
-                    <button type="submit"
-                            class="btn btn-primary"
-                            disabled="@guardando">
-                        @(guardando ? "Guardando..." : "Registrar empleado")
-                    </button>
-                </div>
-            </EditForm>
-        </div>
-    </div>
-}
-else
-{
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-white border-0 pt-4 px-4">
-            <h5 class="fw-bold mb-1">Editar empleado</h5>
-            <p class="text-muted small mb-0">
-                Empleado número @idEditando
-            </p>
-        </div>
-
-        <div class="card-body p-4">
-            <EditForm Model="@empleadoEdicion"
-                      OnValidSubmit="GuardarEdicion"
-                      FormName="FormularioEditarEmpleado">
-                <DataAnnotationsValidator />
-                <ValidationSummary />
-
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label">Nombre *</label>
-                        <InputText class="form-control" @bind-Value="empleadoEdicion.Nombre" />
-                        <ValidationMessage For="@(() => empleadoEdicion.Nombre)" />
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Apellido *</label>
-                        <InputText class="form-control" @bind-Value="empleadoEdicion.Apellido" />
-                        <ValidationMessage For="@(() => empleadoEdicion.Apellido)" />
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Documento</label>
-                        <InputText class="form-control" @bind-Value="empleadoEdicion.Documento" />
-                        <ValidationMessage For="@(() => empleadoEdicion.Documento)" />
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Teléfono *</label>
-                        <InputText class="form-control" @bind-Value="empleadoEdicion.Telefono" />
-                        <ValidationMessage For="@(() => empleadoEdicion.Telefono)" />
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Correo electrónico</label>
-                        <InputText class="form-control" @bind-Value="empleadoEdicion.Mail" />
-                        <ValidationMessage For="@(() => empleadoEdicion.Mail)" />
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Cargo *</label>
-
-                        <InputSelect class="form-select" @bind-Value="empleadoEdicion.Cargo">
-                            <option value="">Seleccioná un cargo</option>
-                            <option value="Veterinario">Veterinario</option>
-                            <option value="Recepcionista">Recepcionista</option>
-                        </InputSelect>
-
-                        <ValidationMessage For="@(() => empleadoEdicion.Cargo)" />
-                    </div>
-
-                    @if (empleadoEdicion.Cargo == "Veterinario")
-                    {
-                        <div class="col-md-6">
-                            <label class="form-label">Especialidad</label>
-                            <InputText class="form-control"
-                                       @bind-Value="especialidadVeterinario" />
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">Matrícula</label>
-                            <InputText class="form-control"
-                                       @bind-Value="matriculaVeterinario" />
-                        </div>
-                    }
-                </div>
-
-                <div class="d-flex justify-content-end gap-2 mt-4">
-                    <button type="button"
-                            class="btn btn-outline-secondary"
-                            @onclick="CancelarEdicion"
-                            disabled="@guardando">
-                        Cancelar
-                    </button>
-
-                    <button type="submit"
-                            class="btn btn-primary"
-                            disabled="@guardando">
-                        @(guardando ? "Guardando..." : "Guardar cambios")
-                    </button>
-                </div>
-            </EditForm>
-        </div>
-    </div>
-}
-
 @* Tabla de personal *@
 <div class="card border-0 shadow-sm">
     <div class="card-header bg-white border-0 pt-4 px-4">
@@ -350,16 +172,22 @@ else
                                     <div class="d-flex justify-content-end gap-2">
                                         <button type="button"
                                                 class="btn btn-sm btn-outline-primary"
-                                                @onclick="() => EditarEmpleado(empleado)"
-                                                disabled="@guardando">
+                                                @onclick='() => Navigation.NavigateTo($"/admin/empleados/editar/{empleado.IdEmpleado}")'>
                                             Editar
                                         </button>
 
-                                        <button type="button"
+                                        @* <button type="button"
                                                 class="btn btn-sm btn-outline-danger"
-                                                @onclick="() => EliminarEmpleado(empleado)"
-                                                disabled="@guardando">
+                                                @onclick="() => ConfirmarEliminarEmpleado(empleado)">
+                                            <i class="ti ti-trash"></i>
                                             Eliminar
+                                        </button> *@
+
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-secondary"
+                                                @onclick='() => Navigation.NavigateTo($"/admin/contrataciones/{empleado.IdEmpleado}")'>
+                                            <i class="ti ti-file-text me-1"></i>
+                                            Contratación
                                         </button>
 
                                         @if (!empleadosConCuenta.Contains(empleado.IdEmpleado))
@@ -381,12 +209,67 @@ else
         }
     </div>
 </div>
+@if (empleadoAEliminar != null)
+{
+    <div class="vet-modal-backdrop">
+        <div class="vet-modal vet-confirm-modal">
 
+            <div class="text-center mb-3">
+                <div class="vet-confirm-icon">
+                    <i class="ti ti-alert-triangle"></i>
+                </div>
+
+                <h3 class="mt-3">Confirmar eliminación</h3>
+
+                <p class="text-muted">
+                    ¿Estás seguro de que querés eliminar a
+                    <strong>
+                        @empleadoAEliminar.Nombre
+                        @empleadoAEliminar.Apellido
+                    </strong>?
+                </p>
+
+                <p class="text-muted small">
+                    Esta acción no se puede deshacer.
+                    También se eliminará su cuenta de usuario vinculada.
+                </p>
+            </div>
+
+            <div class="d-flex justify-content-center gap-2">
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        @onclick="CancelarEliminarEmpleado"
+                        disabled="@guardando">
+                    Cancelar
+                </button>
+
+                <button type="button"
+                        class="btn btn-danger"
+                        @onclick="EliminarEmpleado"
+                        disabled="@guardando">
+                    @if (guardando)
+                    {
+                        <span>Eliminando...</span>
+                    }
+                    else
+                    {
+                        <span>
+                            <i class="ti ti-trash me-1"></i>
+                            Eliminar
+                        </span>
+                    }
+                </button>
+            </div>
+
+        </div>
+    </div>
+}
 @code {
     private List<EmpleadoResponseDTO> empleados = new();
     private HashSet<int> empleadosConCuenta = new();
+    private EmpleadoResponseDTO? empleadoAEliminar;
 
-    private EmpleadoCreateDTO nuevoEmpleado = new();
+    private EmpleadoConPerfilCreateDTO nuevoEmpleadoCompleto = new();
     private EmpleadoUpdateDTO empleadoEdicion = new();
 
     private int? idEditando;
@@ -401,10 +284,7 @@ else
     private bool guardandoCuenta;
 
     private string mensaje = string.Empty;
-    private string mensajeError = string.Empty;
-
-    private string? especialidadVeterinario;
-    private string? matriculaVeterinario;
+    private string mensajeError = string.Empty;    
 
     protected override async Task OnInitializedAsync()
     {
@@ -436,174 +316,24 @@ else
         {
             cargando = false;
         }
+    }    
+
+    private void ConfirmarEliminarEmpleado(EmpleadoResponseDTO empleado)
+    {
+        empleadoAEliminar = empleado;
     }
 
-    private async Task CrearEmpleado()
+    private void CancelarEliminarEmpleado()
     {
-        guardando = true;
-        mensaje = string.Empty;
-        mensajeError = string.Empty;
-
-        try
-        {
-            var dto = new EmpleadoConPerfilCreateDTO
-            {
-                Empleado = nuevoEmpleado,
-                Especialidad = nuevoEmpleado.Cargo == "Veterinario"
-                    ? especialidadVeterinario
-                    : null,
-                Matricula = nuevoEmpleado.Cargo == "Veterinario"
-                    ? matriculaVeterinario
-                    : null
-            };
-
-            var creado = await EmpleadoService.CreateConPerfil(dto);
-
-            empleados.Add(creado);
-
-            nuevoEmpleado = new EmpleadoCreateDTO();
-            especialidadVeterinario = null;
-            matriculaVeterinario = null;
-
-            mensaje = creado.Cargo == "Veterinario"
-                ? "El veterinario se registró correctamente."
-                : "El empleado se registró correctamente.";
-
-            operacionExitosa = true;
-        }
-        catch (Exception ex)
-        {
-            mensajeError = ObtenerMensajeError(ex);
-            operacionExitosa = false;
-        }
-        finally
-        {
-            guardando = false;
-        }
+        empleadoAEliminar = null;
     }
 
-    private async Task EditarEmpleado(EmpleadoResponseDTO empleado)
+    private async Task EliminarEmpleado()
     {
-        guardando = true;
-        mensaje = string.Empty;
-        mensajeError = string.Empty;
-
-        try
-        {
-            empleadoEdicion = new EmpleadoUpdateDTO
-            {
-                Nombre = empleado.Nombre,
-                Apellido = empleado.Apellido,
-                Documento = empleado.Documento,
-                Telefono = empleado.Telefono,
-                Mail = empleado.Mail,
-                Cargo = empleado.Cargo
-            };
-
-            especialidadVeterinario = null;
-            matriculaVeterinario = null;
-
-            if (empleado.Cargo == "Veterinario")
-            {
-                var veterinario = await VeterinarioService.GetById(
-                    empleado.IdEmpleado);
-
-                if (veterinario != null)
-                {
-                    especialidadVeterinario = veterinario.Especialidad;
-                    matriculaVeterinario = veterinario.Matricula;
-                }
-            }
-
-            idEditando = empleado.IdEmpleado;
-        }
-        catch (Exception ex)
-        {
-            mensajeError = ObtenerMensajeError(ex);
-        }
-        finally
-        {
-            guardando = false;
-        }
-    }
-
-    private async Task GuardarEdicion()
-    {
-        if (idEditando == null)
+        if (empleadoAEliminar == null)
             return;
 
-        guardando = true;
-        mensaje = string.Empty;
-        mensajeError = string.Empty;
-
-        try
-        {
-            var dto = new EmpleadoConPerfilUpdateDTO
-            {
-                Empleado = empleadoEdicion,
-                Especialidad = empleadoEdicion.Cargo == "Veterinario"
-                    ? especialidadVeterinario
-                    : null,
-                Matricula = empleadoEdicion.Cargo == "Veterinario"
-                    ? matriculaVeterinario
-                    : null
-            };
-
-            var actualizado = await EmpleadoService.UpdateConPerfil(
-                idEditando.Value,
-                dto);
-
-            if (actualizado == null)
-            {
-                mensaje = "No se encontró el empleado.";
-                operacionExitosa = false;
-                return;
-            }
-
-            var indice = empleados.FindIndex(
-                e => e.IdEmpleado == idEditando.Value);
-
-            if (indice >= 0)
-                empleados[indice] = actualizado;
-
-            idEditando = null;
-            empleadoEdicion = new EmpleadoUpdateDTO();
-            especialidadVeterinario = null;
-            matriculaVeterinario = null;
-
-            mensaje = "Los datos del empleado se actualizaron correctamente.";
-            operacionExitosa = true;
-        }
-        catch (Exception ex)
-        {
-            mensajeError = ObtenerMensajeError(ex);
-            operacionExitosa = false;
-        }
-        finally
-        {
-            guardando = false;
-        }
-    }
-
-    private void CancelarEdicion()
-    {
-        idEditando = null;
-        empleadoEdicion = new EmpleadoUpdateDTO();
-        especialidadVeterinario = null;
-        matriculaVeterinario = null;
-
-        mensaje = string.Empty;
-        mensajeError = string.Empty;
-    }
-
-    private async Task EliminarEmpleado(EmpleadoResponseDTO empleado)
-    {
-        var confirmar = await JS.InvokeAsync<bool>(
-            "confirm",
-            $"¿Seguro que querés eliminar a {empleado.Nombre} {empleado.Apellido}?");
-
-        if (!confirmar)
-            return;
+        var empleado = empleadoAEliminar;
 
         guardando = true;
         mensaje = string.Empty;
@@ -622,10 +352,7 @@ else
             }
 
             empleados.RemoveAll(
-                e => e.IdEmpleado == empleado.IdEmpleado);
-
-            if (idEditando == empleado.IdEmpleado)
-                CancelarEdicion();
+                e => e.IdEmpleado == empleado.IdEmpleado);           
 
             mensaje = "El empleado se eliminó correctamente.";
             operacionExitosa = true;
@@ -637,6 +364,7 @@ else
         }
         finally
         {
+            empleadoAEliminar = null;
             guardando = false;
         }
     }
@@ -746,5 +474,5 @@ else
         {
             guardandoCuenta = false;
         }
-    }
+    }    
 }

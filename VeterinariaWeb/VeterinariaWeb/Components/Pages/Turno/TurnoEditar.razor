@@ -264,7 +264,7 @@
             };
 
             // El DTO de respuesta utiliza TimeOnly.
-            hora = turnoExistente.Hora?.ToString("HH:mm") ?? "";
+            hora = turnoExistente.Hora.ToString(@"hh\:mm");
 
             turnoEncontrado = true;
         }

@@ -41,6 +41,9 @@ builder.Services.AddScoped<UsuarioAdminService>();
 builder.Services.AddScoped<MascotaService>();
 builder.Services.AddScoped<TurnoService>();
 builder.Services.AddScoped<ServicioService>();
+builder.Services.AddScoped<TipoConsultaService>();
+builder.Services.AddScoped<ConsultaService>();
+builder.Services.AddScoped<ContratacionService>();
 builder.Services.AddScoped<AuthenticatedApiClient>();
 
 // CONEXION CON LA API

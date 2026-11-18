@@ -1,0 +1,319 @@
+﻿@page "/admin/empleados/editar/{Id:int}"
+@rendermode InteractiveServer
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
+
+@using VeterinariaWeb.Models.Empleado
+@using VeterinariaWeb.Services
+@using Microsoft.AspNetCore.Components.Forms
+
+@inject EmpleadoService EmpleadoService
+@inject VeterinarioService VeterinarioService
+@inject NavigationManager Navigation
+
+<PageTitle>Editar empleado | Tramana</PageTitle>
+
+<div class="container-fluid">
+
+    @* Encabezado *@
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Editar empleado</h2>
+            <p class="text-muted mb-0">
+                Modificá los datos del integrante del personal de Tramana.
+            </p>
+        </div>
+
+        <button type="button"
+                class="btn btn-outline-secondary"
+                @onclick="Volver"
+                disabled="@guardando">
+            <i class="ti ti-arrow-left me-1"></i>
+            Volver
+        </button>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="text-muted mt-3">Cargando datos del empleado...</p>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(mensajeErrorCarga))
+    {
+        <div class="alert alert-danger">
+            @mensajeErrorCarga
+        </div>
+    }
+    else if (empleado != null)
+    {
+        @* Mensaje de error al guardar *@
+        @if (!string.IsNullOrWhiteSpace(mensajeError))
+        {
+            <div class="alert alert-danger">
+                @mensajeError
+            </div>
+        }
+
+        @* Formulario *@
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h5 class="fw-bold mb-1">Datos del empleado</h5>
+                <p class="text-muted small mb-0">
+                    Modificá la información que necesites.
+                </p>
+            </div>
+
+            <div class="card-body p-4">
+
+                <EditForm Model="@empleado"
+                          OnValidSubmit="GuardarCambios"
+                          FormName="FormularioEditarEmpleado">
+
+                    <DataAnnotationsValidator />
+
+                    <div class="row g-3">
+
+                        @* Datos personales *@
+
+                        <div class="col-md-6">
+                            <label class="form-label">Nombre *</label>
+                            <InputText class="form-control"
+                                       @bind-Value="empleado.Nombre" />
+                            <ValidationMessage For="@(() => empleado.Nombre)" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Apellido *</label>
+                            <InputText class="form-control"
+                                       @bind-Value="empleado.Apellido" />
+                            <ValidationMessage For="@(() => empleado.Apellido)" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Documento</label>
+                            <InputText class="form-control"
+                                       @bind-Value="empleado.Documento" />
+                            <ValidationMessage For="@(() => empleado.Documento)" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Teléfono *</label>
+                            <InputText class="form-control"
+                                       @bind-Value="empleado.Telefono" />
+                            <ValidationMessage For="@(() => empleado.Telefono)" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Correo electrónico</label>
+                            <InputText class="form-control"
+                                       @bind-Value="empleado.Mail" />
+                            <ValidationMessage For="@(() => empleado.Mail)" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Cargo</label>
+                            <input class="form-control"
+                                   value="@empleado.Cargo"
+                                   disabled />
+                        </div>
+
+                        @* Datos específicos del veterinario *@
+
+                        @if (empleado.Cargo == "Veterinario")
+                        {
+                            <div class="col-12">
+                                <hr class="my-2" />
+                                <h6 class="fw-bold mb-1">
+                                    Datos profesionales
+                                </h6>
+                                <p class="text-muted small mb-0">
+                                    Información correspondiente al perfil veterinario.
+                                </p>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Especialidad</label>
+                                <InputText class="form-control"
+                                           @bind-Value="especialidadVeterinario" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Matrícula</label>
+                                <InputText class="form-control"
+                                           @bind-Value="matriculaVeterinario" />
+                            </div>
+                        }
+
+                    </div>
+
+                    @* Botones *@
+
+                    <hr class="my-4" />
+
+                    <div class="d-flex justify-content-end gap-2">
+
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                @onclick="Volver"
+                                disabled="@guardando">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                disabled="@guardando">
+
+                            @if (guardando)
+                            {
+                                <span>
+                                    <span class="spinner-border spinner-border-sm me-2"
+                                          role="status"></span>
+                                    Guardando...
+                                </span>
+                            }
+                            else
+                            {
+                                <span>
+                                    <i class="ti ti-device-floppy me-1"></i>
+                                    Guardar cambios
+                                </span>
+                            }
+
+                        </button>
+
+                    </div>
+
+                </EditForm>
+
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private EmpleadoUpdateDTO? empleado;
+
+    private string? especialidadVeterinario;
+    private string? matriculaVeterinario;
+
+    private bool cargando = true;
+    private bool guardando;
+
+    private string mensajeError = string.Empty;
+    private string mensajeErrorCarga = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarEmpleado();
+    }
+
+    private async Task CargarEmpleado()
+    {
+        cargando = true;
+        mensajeErrorCarga = string.Empty;
+
+        try
+        {
+            var empleadoEncontrado = await EmpleadoService.GetById(Id);
+
+            if (empleadoEncontrado == null)
+            {
+                mensajeErrorCarga = "No se encontró el empleado solicitado.";
+                return;
+            }
+
+            empleado = new EmpleadoUpdateDTO
+            {
+                Nombre = empleadoEncontrado.Nombre,
+                Apellido = empleadoEncontrado.Apellido,
+                Documento = empleadoEncontrado.Documento,
+                Telefono = empleadoEncontrado.Telefono,
+                Mail = empleadoEncontrado.Mail,
+                Cargo = empleadoEncontrado.Cargo
+            };
+
+            // Si es veterinario, cargamos también sus datos profesionales.
+            if (empleado.Cargo == "Veterinario")
+            {
+                var veterinario = await VeterinarioService.GetById(Id);
+
+                if (veterinario != null)
+                {
+                    especialidadVeterinario = veterinario.Especialidad;
+                    matriculaVeterinario = veterinario.Matricula;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            mensajeErrorCarga = ObtenerMensajeError(ex);
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task GuardarCambios()
+    {
+        guardando = true;
+        mensajeError = string.Empty;
+
+        try
+        {
+            var dto = new EmpleadoConPerfilUpdateDTO
+            {
+                Empleado = empleado!,
+
+                Especialidad = empleado!.Cargo == "Veterinario"
+                    ? especialidadVeterinario
+                    : null,
+
+                Matricula = empleado.Cargo == "Veterinario"
+                    ? matriculaVeterinario
+                    : null
+            };
+
+            await EmpleadoService.UpdateConPerfil(Id, dto);
+
+            Navigation.NavigateTo("/admin/empleados");
+        }
+        catch (Exception ex)
+        {
+            mensajeError = ObtenerMensajeError(ex);
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/admin/empleados");
+    }
+
+    private static string ObtenerMensajeError(Exception ex)
+    {
+        if (ex is UnauthorizedAccessException)
+            return "No se encontró el token de acceso. Volvé a iniciar sesión.";
+
+        if (ex is HttpRequestException httpEx)
+        {
+            if (httpEx.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                return "Tu sesión no es válida o venció. Iniciá sesión nuevamente.";
+
+            if (httpEx.StatusCode == System.Net.HttpStatusCode.Forbidden)
+                return "No tenés permisos para realizar esta operación.";
+
+            return httpEx.Message;
+        }
+
+        return $"Ocurrió un error: {ex.Message}";
+    }
+}

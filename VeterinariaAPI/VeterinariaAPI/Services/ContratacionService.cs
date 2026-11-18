@@ -22,6 +22,11 @@ namespace VeterinariaAPI.Services
             return await _repository.GetById(id);
         }
 
+        public async Task<List<ContratacionResponseDTO>> GetByEmpleado(int idEmpleado)
+        {
+            return await _repository.GetByEmpleado(idEmpleado);
+        }
+
         public async Task<ContratacionResponseDTO?> Create(
             ContratacionCreateDTO dto)
         {

@@ -181,7 +181,7 @@
                                 <td>
                                     <div>@turno.Fecha.ToString("dd/MM/yyyy")</div>
                                     <div class="text-secondary small">
-                                        @(turno.Hora?.ToString("HH:mm") ?? "--:--")
+                                        @turno.Hora.ToString(@"hh\:mm")
                                     </div>
                                 </td>
 

@@ -44,6 +44,22 @@ namespace VeterinariaAPI.Repositories
                 })
                 .FirstOrDefaultAsync();
         }
+        public async Task<List<ContratacionResponseDTO>> GetByEmpleado(int idEmpleado)
+        {
+            return await _context.Contratacion
+                .Where(c => c.IdEmpleado == idEmpleado)
+                .OrderByDescending(c => c.FechaInicio)
+                .Select(c => new ContratacionResponseDTO
+                {
+                    IdContratacion = c.IdContratacion,
+                    IdEmpleado = c.IdEmpleado,
+                    FechaInicio = c.FechaInicio,
+                    FechaFin = c.FechaFin,
+                    Sueldo = c.Sueldo,
+                    TipoContrato = c.TipoContrato
+                })
+                .ToListAsync();
+        }
 
         public async Task<ContratacionResponseDTO?> Create(
             ContratacionCreateDTO dto)
@@ -53,6 +69,35 @@ namespace VeterinariaAPI.Repositories
 
             if (empleado == null)
                 return null;
+
+            ValidarFechas(dto.FechaInicio, dto.FechaFin);
+
+            // Comprobar si el empleado tiene una contratación sin finalizar.
+            bool tieneContratacionVigente = await _context.Contratacion
+                .AnyAsync(c => c.IdEmpleado == dto.IdEmpleado &&
+                               c.FechaFin == null);
+
+            if (tieneContratacionVigente)
+            {
+                throw new InvalidOperationException(
+                    "El empleado ya tiene una contratación vigente. " +
+                    "Debe finalizarla antes de registrar otra.");
+            }
+
+            // Comprobar si las fechas se superponen con otra contratación.
+            DateTime fechaFinNueva = dto.FechaFin ?? DateTime.MaxValue;
+
+            bool fechasSuperpuestas = await _context.Contratacion
+                .AnyAsync(c =>
+                    c.IdEmpleado == dto.IdEmpleado &&
+                    c.FechaInicio <= fechaFinNueva &&
+                    (c.FechaFin == null || c.FechaFin >= dto.FechaInicio));
+
+            if (fechasSuperpuestas)
+            {
+                throw new InvalidOperationException(
+                    "Las fechas de la contratación se superponen con otra contratación del empleado.");
+            }
 
             var contratacion = new Contratacion
             {
@@ -88,6 +133,23 @@ namespace VeterinariaAPI.Repositories
             if (contratacion == null)
                 return null;
 
+            ValidarFechas(dto.FechaInicio, dto.FechaFin);
+
+            DateTime fechaFinNueva = dto.FechaFin ?? DateTime.MaxValue;
+
+            bool fechasSuperpuestas = await _context.Contratacion
+                .AnyAsync(c =>
+                    c.IdEmpleado == contratacion.IdEmpleado &&
+                    c.IdContratacion != id &&
+                    c.FechaInicio <= fechaFinNueva &&
+                    (c.FechaFin == null || c.FechaFin >= dto.FechaInicio));
+
+            if (fechasSuperpuestas)
+            {
+                throw new InvalidOperationException(
+                    "Las fechas de la contratación se superponen con otra contratación del empleado.");
+            }
+
             contratacion.FechaInicio = dto.FechaInicio;
             contratacion.FechaFin = dto.FechaFin;
             contratacion.Sueldo = dto.Sueldo;
@@ -105,6 +167,16 @@ namespace VeterinariaAPI.Repositories
                 TipoContrato = contratacion.TipoContrato
             };
         }
+
+        private static void ValidarFechas(DateTime fechaInicio, DateTime? fechaFin)
+        {
+            if (fechaFin.HasValue && fechaFin.Value.Date < fechaInicio.Date)
+            {
+                throw new InvalidOperationException(
+                    "La fecha de finalización no puede ser anterior a la fecha de inicio.");
+            }
+        }
+
 
         public async Task<bool> Delete(int id)
         {

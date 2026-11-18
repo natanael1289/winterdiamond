@@ -4,7 +4,7 @@ public class TurnoResponseDTO
 {
     public int IdTurno { get; set; }
     public DateTime Fecha { get; set; }
-    public TimeOnly? Hora { get; set; }
+    public TimeSpan Hora { get; set; }
     public string Estado { get; set; } = string.Empty;
     public string TipoTurno { get; set; } = string.Empty;
     public string? Motivo { get; set; }

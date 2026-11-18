@@ -1,0 +1,461 @@
+﻿@page "/admin/contrataciones/{IdEmpleado:int}"
+@rendermode InteractiveServer
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
+
+@using VeterinariaWeb.Models.Contratacion
+@using VeterinariaWeb.Services
+@using Microsoft.AspNetCore.Components.Forms
+@using VeterinariaWeb.Models.Empleado
+
+@inject EmpleadoService EmpleadoService
+@inject ContratacionService ContratacionService
+@inject NavigationManager Navigation
+
+<PageTitle>Contrataciones | Tramana</PageTitle>
+
+<div class="container-fluid">
+
+    @* Encabezado *@
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Contrataciones</h2>
+            <p class="text-muted mb-0">
+                Administrá el historial de contrataciones del empleado.
+            </p>
+        </div>
+
+        <button type="button"
+                class="btn btn-outline-secondary"
+                @onclick="Volver">
+            <i class="ti ti-arrow-left me-1"></i>
+            Volver a empleados
+        </button>
+
+        <button class="btn btn-primary"
+                @onclick="MostrarFormularioCrear">
+            <i class="ti ti-plus me-1"></i>
+            Nueva contratación
+        </button>
+    </div>
+
+    @if (mostrarFormularioCrear)
+    {
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">Nueva contratación</h3>
+            </div>
+
+            <div class="card-body">
+                <EditForm Model="nuevaContratacion"
+                          OnValidSubmit="GuardarNuevaContratacion"
+                          FormName="crearContratacion">
+
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="mb-3">
+                        <label class="form-label">Fecha de inicio</label>
+                        <InputDate class="form-control"
+                                   @bind-Value="nuevaContratacion.FechaInicio" />
+                        <ValidationMessage For="@(() => nuevaContratacion.FechaInicio)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Sueldo mensual</label>
+                        <InputNumber class="form-control"
+                                     @bind-Value="nuevaContratacion.Sueldo" />
+                        <ValidationMessage For="@(() => nuevaContratacion.Sueldo)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Tipo de contrato</label>
+                        <InputText class="form-control"
+                                   @bind-Value="nuevaContratacion.TipoContrato"
+                                   placeholder="Ej. Tiempo completo" />
+                        <ValidationMessage For="@(() => nuevaContratacion.TipoContrato)" />
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit"
+                                class="btn btn-primary"
+                                disabled="@guardandoAlta">
+                            @(guardandoAlta ? "Guardando..." : "Guardar contratación")
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                @onclick="CancelarAlta">
+                            Cancelar
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    }
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border" role="status"></div>
+            <p class="text-muted mt-2">Cargando contrataciones...</p>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(mensajeError))
+    {
+        <div class="alert alert-danger">
+            @mensajeError
+        </div>
+    }
+    else if (empleado != null)
+    {
+        @* Información del empleado *@
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-1">
+                    @empleado.Nombre @empleado.Apellido
+                </h5>
+                <p class="text-muted mb-0">
+                    Empleado ID: @empleado.IdEmpleado
+                    <span class="mx-2">·</span>
+                    @empleado.Cargo
+                </p>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(mensaje))
+        {
+            <div class="alert alert-success">
+                @mensaje
+            </div>
+        }
+
+        @* Listado de contrataciones *@
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h5 class="fw-bold mb-1">Historial de contrataciones</h5>                
+            </div>
+
+            <div class="card-body p-4">
+
+                @if (contrataciones.Count == 0)
+                {
+                    <div class="text-center py-4">
+                        <i class="ti ti-file-text fs-1 text-muted"></i>
+                        <h6 class="mt-3">Sin contrataciones registradas</h6>
+                        <p class="text-muted mb-0">
+                            Este empleado todavía no tiene contrataciones.
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var contratacion in contrataciones)
+                    {
+                        <div class="card mb-3 border">
+
+                            <div class="card-body">
+
+                                @if (idContratacionEditando == contratacion.IdContratacion)
+                                {
+                                    <EditForm Model="@contratacionEdicion"
+                                              OnValidSubmit="GuardarContratacion"
+                                              FormName="FormularioEditarContratacion">
+
+                                        <DataAnnotationsValidator />
+                                        <ValidationSummary />
+
+                                        <div class="row g-3">
+
+                                            <div class="col-md-6">
+                                                <label class="form-label">Fecha de inicio</label>
+                                                <InputDate class="form-control"
+                                                           @bind-Value="contratacionEdicion.FechaInicio" />
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label">Fecha de finalización</label>
+                                                <InputDate class="form-control"
+                                                           @bind-Value="contratacionEdicion.FechaFin" />
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label">Sueldo</label>
+                                                <InputNumber class="form-control"
+                                                             @bind-Value="contratacionEdicion.Sueldo" />
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label">Tipo de contrato</label>
+                                                <InputText class="form-control"
+                                                           @bind-Value="contratacionEdicion.TipoContrato" />
+                                            </div>
+
+                                        </div>
+
+                                        @if (!string.IsNullOrWhiteSpace(mensajeErrorEdicion))
+                                        {
+                                            <div class="alert alert-danger mt-3">
+                                                @mensajeErrorEdicion
+                                            </div>
+                                        }
+
+                                        <div class="d-flex justify-content-end gap-2 mt-3">
+
+                                            <button type="button"
+                                                    class="btn btn-outline-secondary"
+                                                    @onclick="CancelarEdicion"
+                                                    disabled="@guardando">
+                                                Cancelar
+                                            </button>
+
+                                            <button type="submit"
+                                                    class="btn btn-primary"
+                                                    disabled="@guardando">
+                                                @(guardando ? "Guardando..." : "Guardar cambios")
+                                            </button>
+
+                                        </div>
+
+                                    </EditForm>
+                                }
+                                else
+                                {
+                                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+
+                                        <div>
+                                            <h5 class="fw-bold mb-2">
+                                                @contratacion.TipoContrato
+                                            </h5>
+
+                                            <p class="mb-1">
+                                                <strong>Inicio:</strong>
+                                                @contratacion.FechaInicio.ToString("dd/MM/yyyy")
+                                            </p>
+
+                                            <p class="mb-1">
+                                                <strong>Estado:</strong>
+
+                                                @if (contratacion.FechaInicio.Date > DateTime.Today)
+                                                {
+                                                    <span>Programada</span>
+                                                }
+                                                else if (contratacion.FechaFin == null ||
+                                                         contratacion.FechaFin.Value.Date >= DateTime.Today)
+                                                {
+                                                    <span>Vigente</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>Finalizada</span>
+                                                }
+                                            </p>
+
+                                            <p class="mb-1">
+                                                <strong>Finalización:</strong>
+                                                @(contratacion.FechaFin?.ToString("dd/MM/yyyy") ?? "Sin fecha")
+                                            </p>
+
+                                            <p class="mb-2">
+                                                <strong>Sueldo:</strong>
+                                                $ @contratacion.Sueldo.ToString("N2")
+                                            </p>
+
+                                            @* <span class="badge @(contratacion.FechaFin == null ? "bg-success" : "bg-secondary")">
+                                                @(contratacion.FechaFin == null ? "Vigente" : "Finalizada")
+                                            </span> *@
+                                        </div>
+
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-primary"
+                                                @onclick="() => EditarContratacion(contratacion)">
+                                            <i class="ti ti-edit me-1"></i>
+                                            Editar
+                                        </button>
+
+                                    </div>
+                                }
+
+                            </div>
+                        </div>
+                    }
+                }
+
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int IdEmpleado { get; set; }
+
+    private EmpleadoResponseDTO? empleado;
+
+    private List<ContratacionResponseDTO> contrataciones = new();
+
+    private ContratacionUpdateDTO contratacionEdicion = new();
+
+    private int? idContratacionEditando;
+
+    private bool mostrarFormularioCrear;
+    private bool guardandoAlta;
+
+    private ContratacionCreateDTO nuevaContratacion = new();
+
+    private bool cargando = true;
+    private bool guardando;
+
+    private string mensaje = string.Empty;
+    private string mensajeError = string.Empty;
+    private string mensajeErrorEdicion = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarDatos();
+    }
+
+    private async Task CargarDatos()
+    {
+        cargando = true;
+        mensajeError = string.Empty;
+
+        try
+        {
+            empleado = await EmpleadoService.GetById(IdEmpleado);
+
+            if (empleado == null)
+            {
+                mensajeError = "No se encontró el empleado solicitado.";
+                return;
+            }
+
+            contrataciones =
+                await ContratacionService.GetByEmpleado(IdEmpleado);
+        }
+        catch (Exception ex)
+        {
+            mensajeError = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void EditarContratacion(ContratacionResponseDTO contratacion)
+    {
+        idContratacionEditando = contratacion.IdContratacion;
+
+        mensajeErrorEdicion = string.Empty;
+
+        contratacionEdicion = new ContratacionUpdateDTO
+        {
+            FechaInicio = contratacion.FechaInicio,
+            FechaFin = contratacion.FechaFin,
+            Sueldo = contratacion.Sueldo,
+            TipoContrato = contratacion.TipoContrato
+        };
+    }
+
+    private async Task GuardarContratacion()
+    {
+        if (idContratacionEditando == null)
+            return;
+
+        guardando = true;
+        mensajeErrorEdicion = string.Empty;
+        mensaje = string.Empty;
+
+        try
+        {
+            var actualizada = await ContratacionService.Update(
+                idContratacionEditando.Value,
+                contratacionEdicion);
+
+            if (actualizada == null)
+            {
+                mensajeErrorEdicion = "No se encontró la contratación.";
+                return;
+            }
+
+            var indice = contrataciones.FindIndex(
+                c => c.IdContratacion == actualizada.IdContratacion);
+
+            if (indice >= 0)
+                contrataciones[indice] = actualizada;
+
+            idContratacionEditando = null;
+
+            mensaje = "La contratación se actualizó correctamente.";
+        }
+        catch (Exception ex)
+        {
+            mensajeErrorEdicion = ex.Message;
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void CancelarEdicion()
+    {
+        idContratacionEditando = null;
+        contratacionEdicion = new ContratacionUpdateDTO();
+        mensajeErrorEdicion = string.Empty;
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/admin/empleados");
+    }
+
+    private void MostrarFormularioCrear()
+    {
+        nuevaContratacion = new ContratacionCreateDTO
+        {
+            IdEmpleado = IdEmpleado,
+            FechaInicio = DateTime.Today
+        };
+
+        mostrarFormularioCrear = true;
+    }
+
+    private void CancelarAlta()
+    {
+        mostrarFormularioCrear = false;
+        nuevaContratacion = new ContratacionCreateDTO();
+    }
+
+    private async Task GuardarNuevaContratacion()
+    {
+        guardandoAlta = true;
+
+        try
+        {
+            nuevaContratacion.IdEmpleado = IdEmpleado;
+            nuevaContratacion.FechaFin = null;
+
+            var nueva = await ContratacionService.Create(nuevaContratacion);
+
+            if (nueva != null)
+            {
+                contrataciones.Add(nueva);
+                mostrarFormularioCrear = false;
+                nuevaContratacion = new ContratacionCreateDTO();
+
+                mensaje = "La contratación se registró correctamente.";
+                mensajeError = string.Empty;
+            }
+        }
+        catch (Exception ex)
+        {
+            mensajeError = ex.Message;
+            mensaje = string.Empty;
+        }
+        finally
+        {
+            guardandoAlta = false;
+        }
+    }
+}

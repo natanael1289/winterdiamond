@@ -1,0 +1,134 @@
+﻿@page "/admin/servicios/nuevo"
+@rendermode InteractiveServer
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador,Recepcionista")]
+
+@using VeterinariaWeb.Models.Servicio
+@using VeterinariaWeb.Services
+
+@inject ServicioService ServicioService
+@inject NavigationManager Navigation
+
+<PageTitle>Nuevo servicio</PageTitle>
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <button class="btn btn-link text-muted p-0 mb-2"
+                @onclick="Volver">
+            <i class="ti ti-arrow-left me-1"></i>
+            Volver a servicios
+        </button>
+
+        <h2 class="mb-1">Nuevo servicio</h2>
+        <p class="text-muted mb-0">
+            Registrá un nuevo servicio en el catálogo de Tramana.
+        </p>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+
+            <EditForm Model="nuevoServicio"
+                      OnValidSubmit="Crear"
+                      FormName="formCrearServicio">
+
+                <DataAnnotationsValidator />
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Nombre <span class="text-danger">*</span>
+                    </label>
+
+                    <InputText class="form-control"
+                               @bind-Value="nuevoServicio.Nombre"
+                               placeholder="Ej. Baño y corte" />
+
+                    <ValidationMessage For="@(() => nuevoServicio.Nombre)" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+
+                    <InputTextArea class="form-control"
+                                   @bind-Value="nuevoServicio.Descripcion"
+                                   rows="4"
+                                   placeholder="Descripción del servicio..." />
+
+                    <ValidationMessage For="@(() => nuevoServicio.Descripcion)" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Precio <span class="text-danger">*</span>
+                    </label>
+
+                    <InputNumber class="form-control"
+                                 @bind-Value="nuevoServicio.Precio"
+                                 step="0.01"
+                                 min="0" />
+
+                    <ValidationMessage For="@(() => nuevoServicio.Precio)" />
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(error))
+                {
+                    <div class="alert alert-danger">
+                        @error
+                    </div>
+                }
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            @onclick="Volver"
+                            disabled="@guardando">
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            disabled="@guardando">
+                        @(guardando ? "Guardando..." : "Guardar servicio")
+                    </button>
+
+                </div>
+
+            </EditForm>
+
+        </div>
+    </div>
+</div>
+
+@code {
+    private ServicioCreateDTO nuevoServicio = new();
+
+    private bool guardando = false;
+    private string? error;
+
+    private async Task Crear()
+    {
+        try
+        {
+            guardando = true;
+            error = null;
+
+            await ServicioService.Create(nuevoServicio);
+
+            Navigation.NavigateTo("/admin/servicios");
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudo crear el servicio: {ex.Message}";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/admin/servicios");
+    }
+}

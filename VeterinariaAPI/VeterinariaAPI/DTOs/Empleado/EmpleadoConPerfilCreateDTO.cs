@@ -1,14 +1,13 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace VeterinariaAPI.DTOs.Empleado
+namespace VeterinariaAPI.DTOs.Empleado;
+
+public class EmpleadoConPerfilCreateDTO
 {
-    public class EmpleadoConPerfilCreateDTO
-    {
-        [Required]
-        public EmpleadoCreateDTO Empleado { get; set; } = new();
+    [Required]
+    public EmpleadoCreateDTO Empleado { get; set; } = new();
 
-        public string? Especialidad { get; set; }
+    public string? Especialidad { get; set; }
 
-        public string? Matricula { get; set; }
-    }
+    public string? Matricula { get; set; }
 }

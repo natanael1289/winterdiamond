@@ -70,7 +70,7 @@ namespace VeterinariaAPI.Controllers
 
         // Eliminar un servicio: Reservado estrictamente para el Administrador
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Administrador")]
+        [Authorize(Roles = "Recepcionista, Administrador")]
         public IActionResult Delete(int id)
         {
             var servicio = _service.GetById(id);

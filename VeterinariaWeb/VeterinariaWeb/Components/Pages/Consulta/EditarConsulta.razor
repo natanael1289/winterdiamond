@@ -1,0 +1,391 @@
+﻿@page "/admin/consultas/editar/{Id:int}"
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using VeterinariaWeb.Models.Consulta
+@using VeterinariaWeb.Models.Mascota
+@using VeterinariaWeb.Models.Veterinario
+@using VeterinariaWeb.Models.TipoConsulta
+@using VeterinariaWeb.Models.Turno
+@using VeterinariaWeb.Services
+
+@attribute [Authorize(Roles = "Veterinario,Recepcionista,Administrador")]
+
+@inject ConsultaService ConsultaService
+@inject MascotaService MascotaService
+@inject VeterinarioService VeterinarioService
+@inject TipoConsultaService TipoConsultaService
+@inject TurnoService TurnoService
+@inject NavigationManager Navigation
+
+<PageTitle>Editar consulta</PageTitle>
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="mb-1">Editar consulta</h3>
+            <p class="text-muted mb-0">
+                Modificá los datos de la consulta seleccionada.
+            </p>
+        </div>
+
+        <button type="button"
+                class="btn btn-outline-secondary"
+                @onclick="Volver">
+            Volver
+        </button>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+
+            @if (cargando)
+            {
+                <p class="text-muted mb-0">Cargando información...</p>
+            }
+            else if (!consultaEncontrada)
+            {
+                <div class="alert alert-warning">
+                    No se encontró la consulta solicitada.
+                </div>
+            }
+            else
+            {
+                @if (!string.IsNullOrWhiteSpace(error))
+                {
+                    <div class="alert alert-danger">
+                        @error
+                    </div>
+                }
+
+                <EditForm Model="@consulta"
+                          OnValidSubmit="@Guardar"
+                          FormName="editarConsulta">
+
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha</label>
+                            <InputDate TValue="DateTime"
+                                       class="form-control"
+                                       @bind-Value="consulta.Fecha" />
+                            <ValidationMessage For="@(() => consulta.Fecha)" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Turno asociado (opcional)</label>
+                            <InputSelect TValue="int?"
+                                         class="form-select"
+                                         @bind-Value="consulta.IdTurno"
+                                         @bind-Value:after="SeleccionarTurno">
+
+                                <option value="">Sin turno asociado</option>
+
+                                @foreach (var turno in TurnosDisponibles)
+                                {
+                                    <option value="@turno.IdTurno">
+                                        @turno.Fecha.ToString("dd/MM/yyyy")
+                                        - @turno.Hora.ToString(@"hh\:mm")
+                                        - @turno.NombreMascota
+                                    </option>
+                                }
+                            </InputSelect>
+
+                            <small class="text-muted">
+                                Se muestran los turnos pendientes de consulta
+                                y el turno actualmente asociado.
+                            </small>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Mascota</label>
+                            <InputSelect TValue="int"
+                                         class="form-select"
+                                         @bind-Value="consulta.IdMascota"
+                                         disabled="@consulta.IdTurno.HasValue">
+
+                                <option value="0">Seleccioná una mascota</option>
+
+                                @foreach (var mascota in mascotas)
+                                {
+                                    <option value="@mascota.IdMascota">
+                                        @mascota.Nombre - @mascota.NombreCliente
+                                    </option>
+                                }
+                            </InputSelect>
+
+                            <ValidationMessage For="@(() => consulta.IdMascota)" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Veterinario</label>
+                            <InputSelect TValue="int"
+                                         class="form-select"
+                                         @bind-Value="consulta.IdVeterinario"
+                                         disabled="@consulta.IdTurno.HasValue">
+
+                                <option value="0">Seleccioná un veterinario</option>
+
+                                @foreach (var veterinario in veterinarios)
+                                {
+                                    <option value="@veterinario.IdEmpleado">
+                                        @veterinario.NombreEmpleado
+                                        @veterinario.ApellidoEmpleado
+                                    </option>
+                                }
+                            </InputSelect>
+
+                            <ValidationMessage For="@(() => consulta.IdVeterinario)" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Tipo de consulta</label>
+                            <InputSelect TValue="int"
+                                         class="form-select"
+                                         @bind-Value="consulta.IdTipoConsulta"
+                                         @bind-Value:after="ActualizarPrecio">
+
+                                <option value="0">Seleccioná un tipo de consulta</option>
+
+                                @foreach (var tipo in tiposConsulta)
+                                {
+                                    <option value="@tipo.IdTipoConsulta">
+                                        @tipo.Nombre
+                                    </option>
+                                }
+                            </InputSelect>
+
+                            <ValidationMessage For="@(() => consulta.IdTipoConsulta)" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Precio</label>
+                            <InputNumber TValue="decimal"
+                                         class="form-control"
+                                         @bind-Value="consulta.Precio"
+                                         min="0.01"
+                                         step="0.01" />
+
+                            <ValidationMessage For="@(() => consulta.Precio)" />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Motivo</label>
+                            <InputTextArea class="form-control"
+                                           @bind-Value="consulta.Motivo"
+                                           rows="2"
+                                           placeholder="Motivo de la consulta..." />
+
+                            <ValidationMessage For="@(() => consulta.Motivo)" />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Diagnóstico</label>
+                            <InputTextArea class="form-control"
+                                           @bind-Value="consulta.Diagnostico"
+                                           rows="2"
+                                           placeholder="Diagnóstico del veterinario..." />
+
+                            <ValidationMessage For="@(() => consulta.Diagnostico)" />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Tratamiento</label>
+                            <InputTextArea class="form-control"
+                                           @bind-Value="consulta.Tratamiento"
+                                           rows="2"
+                                           placeholder="Tratamiento indicado..." />
+
+                            <ValidationMessage For="@(() => consulta.Tratamiento)" />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Observaciones</label>
+                            <InputTextArea class="form-control"
+                                           @bind-Value="consulta.Observaciones"
+                                           rows="2"
+                                           placeholder="Observaciones adicionales..." />
+
+                            <ValidationMessage For="@(() => consulta.Observaciones)" />
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                @onclick="Volver"
+                                disabled="@guardando">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                disabled="@guardando">
+
+                            @(guardando ? "Guardando..." : "Guardar cambios")
+                        </button>
+
+                    </div>
+
+                </EditForm>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private ConsultaUpdateDTO consulta = new();
+
+    private List<MascotaResponseDTO> mascotas = new();
+    private List<VeterinarioResponseDTO> veterinarios = new();
+    private List<TipoConsultaResponseDTO> tiposConsulta = new();
+    private List<TurnoResponseDTO> turnos = new();
+
+    private int? idTurnoOriginal;
+
+    private bool cargando = true;
+    private bool guardando;
+    private bool consultaEncontrada;
+
+    private string? error;
+
+    // Incluimos los turnos pendientes y el turno que ya tiene
+    // asociado esta consulta, aunque esté en estado Realizado.
+    private IEnumerable<TurnoResponseDTO> TurnosDisponibles =>
+        turnos.Where(t =>
+            t.TipoTurno == "Consulta" &&
+            t.IdVeterinario.HasValue &&
+            (t.Estado == "Pendiente" ||
+             t.IdTurno == idTurnoOriginal) &&
+            (consulta.IdMascota == 0 ||
+             t.IdMascota == consulta.IdMascota ||
+             t.IdTurno == idTurnoOriginal));
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            mascotas = await MascotaService.GetAll();
+            veterinarios = await VeterinarioService.GetAll();
+            tiposConsulta = await TipoConsultaService.GetAll();
+            turnos = await TurnoService.GetAll();
+
+            var consultaExistente = await ConsultaService.GetById(Id);
+
+            if (consultaExistente == null)
+            {
+                error = "No se encontró la consulta solicitada.";
+                return;
+            }
+
+            consulta = new ConsultaUpdateDTO
+            {
+                Fecha = consultaExistente.Fecha,
+                Motivo = consultaExistente.Motivo,
+                Diagnostico = consultaExistente.Diagnostico,
+                Tratamiento = consultaExistente.Tratamiento,
+                Observaciones = consultaExistente.Observaciones,
+                Precio = consultaExistente.Precio,
+                IdMascota = consultaExistente.IdMascota,
+                IdVeterinario = consultaExistente.IdVeterinario,
+                IdTipoConsulta = consultaExistente.IdTipoConsulta,
+                IdTurno = consultaExistente.IdTurno
+            };
+
+            idTurnoOriginal = consultaExistente.IdTurno;
+
+            consultaEncontrada = true;
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudo cargar la información: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void SeleccionarTurno()
+    {
+        error = null;
+
+        // Si se quita el turno, conservamos la mascota y el veterinario
+        // actuales para permitir modificarlos manualmente.
+        if (!consulta.IdTurno.HasValue)
+            return;
+
+        var turno = turnos.FirstOrDefault(t =>
+            t.IdTurno == consulta.IdTurno.Value);
+
+        if (turno == null)
+            return;
+
+        consulta.Fecha = turno.Fecha;
+        consulta.IdMascota = turno.IdMascota;
+        consulta.IdVeterinario = turno.IdVeterinario ?? 0;
+    }
+
+    private void ActualizarPrecio()
+    {
+        var tipoSeleccionado = tiposConsulta
+            .FirstOrDefault(t =>
+                t.IdTipoConsulta == consulta.IdTipoConsulta);
+
+        if (tipoSeleccionado != null)
+        {
+            consulta.Precio = tipoSeleccionado.Precio;
+        }
+    }
+
+    private async Task Guardar()
+    {
+        error = null;
+
+        if (consulta.IdMascota <= 0 ||
+            consulta.IdVeterinario <= 0 ||
+            consulta.IdTipoConsulta <= 0)
+        {
+            error = "Debés seleccionar una mascota, un veterinario y un tipo de consulta.";
+            return;
+        }
+
+        guardando = true;
+
+        try
+        {
+            var respuesta = await ConsultaService.Actualizar(Id, consulta);
+
+            if (respuesta == null)
+            {
+                error = "No se encontró la consulta que intentás modificar.";
+                return;
+            }
+
+            Navigation.NavigateTo("/admin/consultas");
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/admin/consultas");
+    }
+}

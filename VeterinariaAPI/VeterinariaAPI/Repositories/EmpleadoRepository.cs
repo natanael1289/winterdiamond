@@ -151,7 +151,7 @@ namespace VeterinariaAPI.Repositories
                 empleado.Documento = dto.Empleado.Documento;
                 empleado.Telefono = dto.Empleado.Telefono;
                 empleado.Mail = dto.Empleado.Mail;
-                empleado.Cargo = dto.Empleado.Cargo;
+                //empleado.Cargo = dto.Empleado.Cargo;
 
                 if (empleado.Cargo == "Veterinario")
                 {
@@ -211,11 +211,20 @@ namespace VeterinariaAPI.Repositories
                 if (empleado == null)
                     return false;
 
+                // Buscar la cuenta de usuario vinculada
+                var usuario = await _context.Usuario
+                    .FirstOrDefaultAsync(u => u.IdEmpleado == id);
+
+                if (usuario != null)
+                    _context.Usuario.Remove(usuario);
+
+                // Buscar y eliminar el perfil de veterinario, si existe
                 var veterinario = await _context.Veterinario.FindAsync(id);
 
                 if (veterinario != null)
                     _context.Veterinario.Remove(veterinario);
 
+                // Eliminar el empleado
                 _context.Empleado.Remove(empleado);
 
                 await _context.SaveChangesAsync();

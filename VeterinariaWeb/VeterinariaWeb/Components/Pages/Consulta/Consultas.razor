@@ -1,0 +1,431 @@
+﻿@page "/admin/consultas"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Veterinario,Recepcionista,Administrador")]
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using VeterinariaWeb.Models.Consulta
+@using VeterinariaWeb.Models.Mascota
+@using VeterinariaWeb.Models.Veterinario
+@using VeterinariaWeb.Models.TipoConsulta
+@using VeterinariaWeb.Services
+
+@inject ConsultaService ConsultaService
+@inject MascotaService MascotaService
+@inject VeterinarioService VeterinarioService
+@inject TipoConsultaService TipoConsultaService
+@inject NavigationManager Navigation
+
+<PageTitle>Consultas</PageTitle>
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Consultas</h2>
+            <p class="text-muted mb-0">
+                Gestión de consultas veterinarias.
+            </p>
+        </div>
+
+        <AuthorizeView Roles="Veterinario,Administrador, Recepcionista">
+            <Authorized>
+                <button type="button"
+                        class="btn btn-primary"
+                        @onclick="Crear">
+                    Nueva consulta
+                </button>
+            </Authorized>
+        </AuthorizeView>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-2">Cargando consultas...</p>
+        </div>
+    }
+    else
+    {
+        @if (!string.IsNullOrWhiteSpace(error))
+        {
+            <div class="alert alert-danger">
+                @error
+            </div>
+        }
+
+        <div class="card mb-4">
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    <div class="col-md-5">
+                        <label class="form-label">Buscar</label>
+                        <input type="text"
+                               class="form-control"
+                               placeholder="Mascota, cliente o veterinario..."
+                               @bind="busqueda"
+                               @bind:event="oninput" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Tipo de consulta</label>
+                        <select class="form-select"
+                                @bind="filtroTipo">
+                            <option value="">Todos los tipos</option>
+
+                            @foreach (var tipo in tiposConsulta)
+                            {
+                                <option value="@tipo.IdTipoConsulta">
+                                    @tipo.Nombre
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Fecha</label>
+                        <input type="date"
+                               class="form-control"
+                               @bind="filtroFecha" />
+                    </div>
+
+                    <div class="col-md-1 d-flex align-items-end">
+                        <button type="button"
+                                class="btn btn-outline-secondary w-100"
+                                @onclick="LimpiarFiltros">
+                            Limpiar
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    Listado de consultas
+                </h3>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Mascota</th>
+                            <th>Cliente</th>
+                            <th>Veterinario</th>
+                            <th>Tipo</th>
+                            <th>Precio</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (ConsultasFiltradas.Any())
+                        {
+                            @foreach (var consulta in ConsultasFiltradas)
+                            {
+                                <tr>
+                                    <td>
+                                        @consulta.Fecha.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        @ObtenerMascota(consulta.IdMascota)
+                                    </td>
+
+                                    <td>
+                                        @ObtenerCliente(consulta.IdMascota)
+                                    </td>
+
+                                    <td>
+                                        @ObtenerVeterinario(consulta.IdVeterinario)
+                                    </td>
+
+                                    <td>
+                                        @ObtenerTipoConsulta(consulta.IdTipoConsulta)
+                                    </td>
+
+                                    <td>
+                                        $ @consulta.Precio.ToString("N2")
+                                    </td>
+
+                                    <td class="text-end">
+                                        <div class="d-flex justify-content-end gap-2">
+
+                                            <AuthorizeView Roles="Veterinario,Administrador, Recepcionista">
+                                                <Authorized>
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-outline-primary"
+                                                            @onclick="() => Editar(consulta.IdConsulta)">
+                                                        Editar
+                                                    </button>
+                                                </Authorized>
+                                            </AuthorizeView>
+
+                                            <AuthorizeView Roles="Administrador, Veterinario, Recepcionista">
+                                                <Authorized>
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-outline-danger"
+                                                            @onclick="() => SolicitarEliminar(consulta)">
+                                                        Eliminar
+                                                    </button>
+                                                </Authorized>
+                                            </AuthorizeView>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    No se encontraron consultas.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card-footer text-muted">
+                Total de consultas: @ConsultasFiltradas.Count()
+            </div>
+        </div>
+    }
+</div>
+
+@if (mostrarModalEliminar)
+{
+    <div class="vet-modal-backdrop">
+        <div class="vet-modal">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Eliminar consulta</h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            @onclick="CancelarEliminar">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <p>
+                        ¿Estás seguro de que querés eliminar esta consulta?
+                    </p>
+
+                    <p class="text-muted mb-0">
+                        Esta acción no se puede deshacer.
+                    </p>
+
+                    @if (!string.IsNullOrWhiteSpace(errorEliminar))
+                    {
+                        <div class="alert alert-danger mt-3 mb-0">
+                            @errorEliminar
+                        </div>
+                    }
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            @onclick="CancelarEliminar"
+                            disabled="@eliminando">
+                        Cancelar
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-danger"
+                            @onclick="ConfirmarEliminar"
+                            disabled="@eliminando">
+
+                        @if (eliminando)
+                        {
+                            <span>Eliminando...</span>
+                        }
+                        else
+                        {
+                            <span>Confirmar eliminación</span>
+                        }
+
+                    </button>
+                </div>
+                </div>
+                </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<ConsultaResponseDTO> consultas = new();
+    private List<MascotaResponseDTO> mascotas = new();
+    private List<VeterinarioResponseDTO> veterinarios = new();
+    private List<TipoConsultaResponseDTO> tiposConsulta = new();
+
+    private string busqueda = "";
+    private DateTime? filtroFecha;
+    private string filtroTipo = "";
+
+    private bool cargando = true;
+    private bool eliminando = false;
+    private bool mostrarModalEliminar = false;
+
+    private string? error;
+    private string? errorEliminar;
+
+    private ConsultaResponseDTO? consultaSeleccionada;
+
+    private IEnumerable<ConsultaResponseDTO> ConsultasFiltradas
+    {
+        get
+        {
+            var resultado = consultas.AsEnumerable();
+
+            if (!string.IsNullOrWhiteSpace(busqueda))
+            {
+                var texto = busqueda.Trim().ToLower();
+
+                resultado = resultado.Where(c =>
+                    ObtenerMascota(c.IdMascota).ToLower().Contains(texto) ||
+                    ObtenerCliente(c.IdMascota).ToLower().Contains(texto) ||
+                    ObtenerVeterinario(c.IdVeterinario).ToLower().Contains(texto));
+            }
+
+            if (int.TryParse(filtroTipo, out int idTipo))
+            {
+                resultado = resultado.Where(c =>
+                    c.IdTipoConsulta == idTipo);
+            }
+
+            if (filtroFecha.HasValue)
+            {
+                resultado = resultado.Where(c =>
+                    c.Fecha.Date == filtroFecha.Value.Date);
+            }
+
+            return resultado.OrderByDescending(c => c.Fecha);
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            consultas = await ConsultaService.GetAll();
+
+            mascotas = await MascotaService.GetAll();
+
+            veterinarios = await VeterinarioService.GetAll();
+
+            tiposConsulta = await TipoConsultaService.GetAll();
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudo cargar la información: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private string ObtenerMascota(int idMascota)
+    {
+        return mascotas.FirstOrDefault(m =>
+            m.IdMascota == idMascota)?.Nombre ?? "No disponible";
+    }
+
+    private string ObtenerCliente(int idMascota)
+    {
+        return mascotas.FirstOrDefault(m =>
+            m.IdMascota == idMascota)?.NombreCliente ?? "No disponible";
+    }
+
+    private string ObtenerVeterinario(int idVeterinario)
+    {
+        var veterinario = veterinarios.FirstOrDefault(v =>
+            v.IdEmpleado == idVeterinario);
+
+        if (veterinario == null)
+            return "No disponible";
+
+        return $"{veterinario.NombreEmpleado} {veterinario.ApellidoEmpleado}";
+    }
+
+    private string ObtenerTipoConsulta(int idTipoConsulta)
+    {
+        return tiposConsulta.FirstOrDefault(t =>
+            t.IdTipoConsulta == idTipoConsulta)?.Nombre ?? "No disponible";
+    }
+
+    private void LimpiarFiltros()
+    {
+        busqueda = "";
+        filtroTipo = "";
+        filtroFecha = null;
+    }
+
+    private void Crear()
+    {
+        Navigation.NavigateTo("/admin/consultas/crear");
+    }
+
+    private void Editar(int id)
+    {
+        Navigation.NavigateTo($"/admin/consultas/editar/{id}");
+    }
+
+    private void SolicitarEliminar(ConsultaResponseDTO consulta)
+    {
+        consultaSeleccionada = consulta;
+        errorEliminar = null;
+        mostrarModalEliminar = true;
+    }
+
+    private void CancelarEliminar()
+    {
+        if (eliminando)
+            return;
+
+        mostrarModalEliminar = false;
+        consultaSeleccionada = null;
+        errorEliminar = null;
+    }
+
+    private async Task ConfirmarEliminar()
+    {
+        if (consultaSeleccionada == null)
+            return;
+
+        try
+        {
+            eliminando = true;
+            errorEliminar = null;
+
+            await ConsultaService.Eliminar(
+                consultaSeleccionada.IdConsulta);
+
+            consultas.RemoveAll(c =>
+                c.IdConsulta == consultaSeleccionada.IdConsulta);
+
+            mostrarModalEliminar = false;
+            consultaSeleccionada = null;
+        }
+        catch (Exception ex)
+        {
+            errorEliminar = $"No se pudo eliminar la consulta: {ex.Message}";
+        }
+        finally
+        {
+            eliminando = false;
+        }
+    }
+}

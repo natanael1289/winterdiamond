@@ -38,34 +38,57 @@ namespace VeterinariaAPI.Controllers
             return Ok(contratacion);
         }
 
-        // Crear un contrato: Exclusivo para el Administrador
-        [HttpPost]
-        public async Task<IActionResult> Create([FromBody] ContratacionCreateDTO dto) // <-- Se añade [FromBody] explícitamente
+        [HttpGet("empleado/{idEmpleado}")]
+        public async Task<IActionResult> GetByEmpleado(int idEmpleado)
         {
-            var nuevaContratacion = await _service.Create(dto);
+            var contrataciones = await _service.GetByEmpleado(idEmpleado);
 
-            if (nuevaContratacion == null)
-                return NotFound("El empleado indicado no existe.");
-
-            return CreatedAtAction(
-                nameof(GetById),
-                new { id = nuevaContratacion.IdContratacion },
-                nuevaContratacion
-            );
+            return Ok(contrataciones);
         }
 
-        // Actualizar un contrato: Exclusivo para el Administrador
+        // Crear un contrato: Exclusivo para el Administrador
+
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody] ContratacionCreateDTO dto)
+        {
+            try
+            {
+                var nuevaContratacion = await _service.Create(dto);
+
+                if (nuevaContratacion == null)
+                    return NotFound("El empleado indicado no existe.");
+
+                return CreatedAtAction(
+                    nameof(GetById),
+                    new { id = nuevaContratacion.IdContratacion },
+                    nuevaContratacion
+                );
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { mensaje = ex.Message });
+            }
+        }
+
+
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(
             int id,
-            [FromBody] ContratacionUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
+            [FromBody] ContratacionUpdateDTO dto)
         {
-            var contratacion = await _service.Update(id, dto);
+            try
+            {
+                var contratacion = await _service.Update(id, dto);
 
-            if (contratacion == null)
-                return NotFound("No se encontró la contratación o el empleado indicado.");
+                if (contratacion == null)
+                    return NotFound("No se encontró la contratación.");
 
-            return Ok(contratacion);
+                return Ok(contratacion);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { mensaje = ex.Message });
+            }
         }
 
         // Eliminar un contrato: Exclusivo para el Administrador

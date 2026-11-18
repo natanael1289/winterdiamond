@@ -41,7 +41,7 @@ namespace VeterinariaAPI.Controllers
 
         // Crear una consulta: Tarea exclusiva del Veterinario o Administrador
         [HttpPost]
-        [Authorize(Roles = "Veterinario, Administrador")]
+        [Authorize(Roles = "Veterinario, Administrador, Recepcionista")]
         public async Task<IActionResult> Create(
             [FromBody] ConsultaCreateDTO dto) // <-- Se añade [FromBody] explícitamente
         {
@@ -61,7 +61,7 @@ namespace VeterinariaAPI.Controllers
 
         // Actualizar una consulta: También exclusivo para Veterinarios y Administradores
         [HttpPut("{id}")]
-        [Authorize(Roles = "Veterinario, Administrador")]
+        [Authorize(Roles = "Veterinario, Administrador, Recepcionista")]
         public async Task<IActionResult> Update(
             int id,
             [FromBody] ConsultaUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
@@ -78,7 +78,7 @@ namespace VeterinariaAPI.Controllers
 
         // Eliminar una consulta: Generalmente reservado únicamente para el Administrador
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Administrador")]
+        [Authorize(Roles = "Administrador, Veterinario, Recepcionista")]
         public async Task<IActionResult> Delete(int id)
         {
             var eliminado = await _service.Delete(id);
