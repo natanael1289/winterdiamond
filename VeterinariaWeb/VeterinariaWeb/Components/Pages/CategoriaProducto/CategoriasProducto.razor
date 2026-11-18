@@ -1,0 +1,243 @@
+﻿@page "/admin/categorias-productos"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador,Recepcionista")]
+
+@using Microsoft.AspNetCore.Authorization
+@using VeterinariaWeb.Models.CategoriaProducto
+@using VeterinariaWeb.Services
+@inject CategoriaProductoService CategoriaProductoService
+@inject NavigationManager Navigation
+
+<PageTitle>Categorías de productos</PageTitle>
+
+<div class="container-xl">
+    <div class="page-header d-print-none mb-3">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title">Categorías de productos</h2>
+                <div class="text-secondary">
+                    Administrá las categorías del catálogo de productos.
+                </div>
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-primary"
+                        @onclick="CrearCategoria">
+                    <i class="ti ti-plus me-1"></i>
+                    Nueva categoría
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center p-4">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-secondary mt-2">Cargando categorías...</p>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body border-bottom">
+                <div class="row">
+                    <div class="col-md-6">
+                        <input class="form-control"
+                               placeholder="Buscar categoría..."
+                               @bind="busqueda"
+                               @bind:event="oninput" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (CategoriasFiltradas.Any())
+                        {
+                            @foreach (var categoria in CategoriasFiltradas)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        @categoria.Nombre
+                                    </td>
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(categoria.Descripcion)
+                                            ? "Sin descripción"
+                                            : categoria.Descripcion)
+                                    </td>
+                                    <td class="text-end">
+                                        <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                                @onclick="() => EditarCategoria(categoria.IdCategoria)">
+                                            Editar
+                                        </button>
+
+                                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                                @onclick="() => ConfirmarEliminar(categoria)">
+                                            Eliminar
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center text-secondary p-4">
+                                    No se encontraron categorías.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card-footer text-secondary">
+                Total de categorías: @CategoriasFiltradas.Count()
+            </div>
+        </div>
+    }
+</div>
+
+@if (mostrarModalEliminar && categoriaSeleccionada != null)
+{
+    <div class="vet-modal-backdrop">
+        <div class="vet-modal">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Eliminar categoría</h3>
+
+                    <p>
+                        ¿Estás seguro de que querés eliminar la categoría
+                        <strong>@categoriaSeleccionada.Nombre</strong>?
+                    </p>
+
+                    <p class="text-secondary">
+                        Esta acción no se puede deshacer.
+                    </p>
+
+                    @if (!string.IsNullOrEmpty(errorEliminar))
+                    {
+                        <div class="alert alert-danger">@errorEliminar</div>
+                    }
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <button class="btn btn-secondary"
+                                @onclick="CancelarEliminar">
+                            Cancelar
+                        </button>
+
+                        <button class="btn btn-danger"
+                                disabled="@eliminando"
+                                @onclick="EliminarCategoria">
+                            @(eliminando ? "Eliminando..." : "Eliminar")
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<CategoriaProductoResponseDTO> categorias = new();
+    private string busqueda = string.Empty;
+
+    private bool cargando = true;
+    private bool mostrarModalEliminar = false;
+    private bool eliminando = false;
+
+    private string? error;
+    private string? errorEliminar;
+
+    private CategoriaProductoResponseDTO? categoriaSeleccionada;
+
+    private IEnumerable<CategoriaProductoResponseDTO> CategoriasFiltradas =>
+        categorias.Where(c =>
+            c.Nombre.Contains(busqueda, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarCategorias();
+    }
+
+    private async Task CargarCategorias()
+    {
+        try
+        {
+            cargando = true;
+            error = null;
+
+            categorias = await CategoriaProductoService.GetAll();
+        }
+        catch (Exception ex)
+        {
+            error = "Error al cargar las categorías: " + ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void CrearCategoria()
+    {
+        Navigation.NavigateTo("/admin/categorias-productos/nuevo");
+    }
+
+    private void EditarCategoria(int id)
+    {
+        Navigation.NavigateTo($"/admin/categorias-productos/editar/{id}");
+    }
+
+    private void ConfirmarEliminar(CategoriaProductoResponseDTO categoria)
+    {
+        categoriaSeleccionada = categoria;
+        errorEliminar = null;
+        mostrarModalEliminar = true;
+    }
+
+    private void CancelarEliminar()
+    {
+        mostrarModalEliminar = false;
+        categoriaSeleccionada = null;
+        errorEliminar = null;
+    }
+
+    private async Task EliminarCategoria()
+    {
+        if (categoriaSeleccionada == null)
+            return;
+
+        try
+        {
+            eliminando = true;
+            errorEliminar = null;
+
+            await CategoriaProductoService.Delete(
+                categoriaSeleccionada.IdCategoria);
+
+            categorias.Remove(categoriaSeleccionada);
+            CancelarEliminar();
+        }
+        catch (Exception ex)
+        {
+            errorEliminar = "No se pudo eliminar la categoría: " + ex.Message;
+        }
+        finally
+        {
+            eliminando = false;
+        }
+    }
+}

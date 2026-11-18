@@ -1,0 +1,287 @@
+﻿@page "/admin/servicios-mascotas/editar/{Id:int}"
+@rendermode InteractiveServer
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador,Recepcionista")]
+
+@using VeterinariaWeb.Models.ServicioMascota
+@using VeterinariaWeb.Models.Servicio
+@using VeterinariaWeb.Models.Mascota
+@using VeterinariaWeb.Models.Empleado
+@using VeterinariaWeb.Services
+
+@inject ServicioMascotaService ServicioMascotaService
+@inject ServicioService ServicioService
+@inject MascotaService MascotaService
+@inject EmpleadoService EmpleadoService
+@inject NavigationManager Navigation
+
+<PageTitle>Editar servicio realizado</PageTitle>
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <button class="btn btn-link text-muted p-0 mb-2"
+                @onclick="Volver">
+            <i class="ti ti-arrow-left me-1"></i>
+            Volver a servicios realizados
+        </button>
+
+        <h2 class="mb-1">Editar servicio realizado</h2>
+        <p class="text-muted mb-0">
+            Modificá los datos del servicio realizado.
+        </p>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-2">Cargando información...</p>
+        </div>
+    }
+    else if (servicioNoEncontrado)
+    {
+        <div class="alert alert-warning">
+            No se encontró el registro del servicio solicitado.
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body">
+
+                <EditForm Model="servicioEditar"
+                          OnValidSubmit="Guardar"
+                          FormName="formEditarServicioMascota">
+
+                    <DataAnnotationsValidator />
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Mascota <span class="text-danger">*</span>
+                        </label>
+
+                        <InputSelect class="form-select"
+                                     @bind-Value="servicioEditar.IdMascota">
+                            <option value="0">Seleccionar mascota...</option>
+
+                            @foreach (var mascota in mascotas)
+                            {
+                                <option value="@mascota.IdMascota">
+                                    @mascota.Nombre (@mascota.Especie)
+                                </option>
+                            }
+                        </InputSelect>
+
+                        <ValidationMessage For="@(() => servicioEditar.IdMascota)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Servicio <span class="text-danger">*</span>
+                        </label>
+
+                        <InputSelect class="form-select"
+                                     @bind-Value="servicioEditar.IdServicio"
+                                     @bind-Value:after="ActualizarPrecio">
+                            <option value="0">Seleccionar servicio...</option>
+
+                            @foreach (var servicio in servicios)
+                            {
+                                <option value="@servicio.IdServicio">
+                                    @servicio.Nombre - @servicio.Precio.ToString("C")
+                                </option>
+                            }
+                        </InputSelect>
+
+                        <ValidationMessage For="@(() => servicioEditar.IdServicio)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Empleado responsable <span class="text-danger">*</span>
+                        </label>
+
+                        <InputSelect class="form-select"
+                                     @bind-Value="servicioEditar.IdEmpleado">
+                            <option value="0">Seleccionar empleado...</option>
+
+                            @foreach (var empleado in empleados)
+                            {
+                                <option value="@empleado.IdEmpleado">
+                                    @empleado.Nombre @empleado.Apellido
+                                </option>
+                            }
+                        </InputSelect>
+
+                        <ValidationMessage For="@(() => servicioEditar.IdEmpleado)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Fecha <span class="text-danger">*</span>
+                        </label>
+
+                        <InputDate class="form-control"
+                                   @bind-Value="servicioEditar.Fecha" />
+
+                        <ValidationMessage For="@(() => servicioEditar.Fecha)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Precio cobrado <span class="text-danger">*</span>
+                        </label>
+
+                        <InputNumber class="form-control"
+                                     @bind-Value="servicioEditar.Precio"
+                                     step="0.01"
+                                     min="0" />
+
+                        <ValidationMessage For="@(() => servicioEditar.Precio)" />
+
+                        <small class="text-muted">
+                            Al cambiar el servicio se actualizará el precio con el valor del catálogo.
+                            Podés modificarlo manualmente.
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Observaciones</label>
+
+                        <InputTextArea class="form-control"
+                                       @bind-Value="servicioEditar.Observaciones"
+                                       rows="4" />
+
+                        <ValidationMessage For="@(() => servicioEditar.Observaciones)" />
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(error))
+                    {
+                        <div class="alert alert-danger">
+                            @error
+                        </div>
+                    }
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                @onclick="Volver"
+                                disabled="@guardando">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                disabled="@guardando">
+                            @(guardando ? "Guardando..." : "Guardar cambios")
+                        </button>
+
+                    </div>
+
+                </EditForm>
+
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private ServicioMascotaUpdateDTO servicioEditar = new();
+
+    private List<ServicioResponseDTO> servicios = new();
+    private List<MascotaResponseDTO> mascotas = new();
+    private List<EmpleadoResponseDTO> empleados = new();
+
+    private bool cargando = true;
+    private bool guardando = false;
+    private bool servicioNoEncontrado = false;
+
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarDatos();
+    }
+
+    private async Task CargarDatos()
+    {
+        try
+        {
+            cargando = true;
+            error = null;
+
+            // Cargar listas para los desplegables.
+            servicios = await ServicioService.GetAll();
+            mascotas = await MascotaService.GetAll();
+            empleados = await EmpleadoService.GetAll();
+
+            // Buscar el registro que se quiere editar.
+            var registro = await ServicioMascotaService.GetById(Id);
+
+            if (registro == null)
+            {
+                servicioNoEncontrado = true;
+                return;
+            }
+
+            servicioEditar = new ServicioMascotaUpdateDTO
+            {
+                Fecha = registro.Fecha,
+                Precio = registro.Precio,
+                Observaciones = registro.Observaciones,
+                IdMascota = registro.IdMascota,
+                IdServicio = registro.IdServicio,
+                IdEmpleado = registro.IdEmpleado
+            };
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudo cargar la información: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void ActualizarPrecio()
+    {
+        var servicioSeleccionado = servicios
+            .FirstOrDefault(s => s.IdServicio == servicioEditar.IdServicio);
+
+        if (servicioSeleccionado != null)
+        {
+            servicioEditar.Precio = servicioSeleccionado.Precio;
+        }
+    }
+
+    private async Task Guardar()
+    {
+        try
+        {
+            guardando = true;
+            error = null;
+
+            await ServicioMascotaService.Update(Id, servicioEditar);
+
+            Navigation.NavigateTo("/admin/servicios-mascotas");
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudieron guardar los cambios: {ex.Message}";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/admin/servicios-mascotas");
+    }
+}

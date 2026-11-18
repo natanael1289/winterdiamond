@@ -86,19 +86,17 @@
                                                 : servicio.Descripcion)
                                         </td>
                                         <td class="text-end">
-                                            @servicio.Precio.ToString("C")
+                                            $ @servicio.Precio.ToString("N2")
                                         </td>
                                         <td class="text-end">
-                                            <button class="btn btn-sm btn-outline-primary me-1"
-                                                    title="Editar"
+                                            <button type="button" class="btn btn-sm btn-outline-primary"
                                                     @onclick="() => EditarServicio(servicio.IdServicio)">
-                                                <i class="ti ti-edit"></i>
+                                                    Editar
                                             </button>
 
-                                            <button class="btn btn-sm btn-outline-danger"
-                                                    title="Eliminar"
+                                            <button type="button" class="btn btn-sm btn-outline-danger"
                                                     @onclick="() => ConfirmarEliminar(servicio)">
-                                                <i class="ti ti-trash"></i>
+                                                    Eliminar
                                             </button>
                                         </td>
                                     </tr>

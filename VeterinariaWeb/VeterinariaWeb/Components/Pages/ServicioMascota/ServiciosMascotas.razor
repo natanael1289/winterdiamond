@@ -1,0 +1,259 @@
+﻿@page "/admin/servicios-mascotas"
+@rendermode InteractiveServer
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador,Recepcionista")]
+
+@using VeterinariaWeb.Models.ServicioMascota
+@using VeterinariaWeb.Services
+
+@inject ServicioMascotaService ServicioMascotaService
+@inject NavigationManager Navigation
+
+<PageTitle>Servicios realizados</PageTitle>
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Servicios realizados</h2>
+            <p class="text-muted mb-0">
+                Historial de servicios realizados a las mascotas.
+            </p>
+        </div>
+
+        <button class="btn btn-primary"
+                @onclick="CrearServicio">
+            <i class="ti ti-plus me-1"></i>
+            Registrar servicio
+        </button>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-2">Cargando servicios realizados...</p>
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body">
+
+                <div class="mb-3">
+                    <input class="form-control"
+                           placeholder="Buscar por mascota, servicio o empleado..."
+                           @bind="busqueda"
+                           @bind:event="oninput" />
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(error))
+                {
+                    <div class="alert alert-danger">
+                        @error
+                    </div>
+                }
+
+                @if (ServiciosFiltrados.Count == 0)
+                {
+                    <div class="text-center py-4">
+                        <p class="text-muted mb-0">
+                            No se encontraron servicios realizados.
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-vcenter table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Mascota</th>
+                                    <th>Servicio</th>
+                                    <th>Empleado</th>
+                                    <th class="text-end">Precio</th>
+                                    <th class="text-end">Acciones</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var servicio in ServiciosFiltrados)
+                                {
+                                    <tr>
+                                        <td>
+                                            @servicio.Fecha.ToString("dd/MM/yyyy")
+                                        </td>
+
+                                        <td>
+                                            <strong>@servicio.NombreMascota</strong>
+                                        </td>
+
+                                        <td>
+                                            @servicio.NombreServicio
+                                        </td>
+
+                                        <td>
+                                            @servicio.NombreEmpleado
+                                        </td>
+
+                                        <td class="text-end">
+                                            $@servicio.Precio.ToString("N2")
+                                        </td>
+
+                                        <td class="text-end">
+                                            <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                                    @onclick="() => EditarServicio(servicio.IdServicioMascota)">
+                                                Editar
+                                            </button>
+
+                                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                                    @onclick="() => ConfirmarEliminar(servicio)">
+                                                Eliminar
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@if (servicioAEliminar != null)
+{
+    <div class="vet-modal-backdrop">
+        <div class="vet-modal">
+            <div class="p-4">
+
+                <h3 class="mb-3">Eliminar servicio realizado</h3>
+
+                <p>
+                    ¿Estás seguro de que querés eliminar el registro del servicio
+                    <strong>@servicioAEliminar.NombreServicio</strong>
+                    realizado a
+                    <strong>@servicioAEliminar.NombreMascota</strong>?
+                </p>
+
+                @if (!string.IsNullOrWhiteSpace(errorEliminar))
+                {
+                    <div class="alert alert-danger">
+                        @errorEliminar
+                    </div>
+                }
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <button class="btn btn-outline-secondary"
+                            @onclick="CancelarEliminar"
+                            disabled="@eliminando">
+                        Cancelar
+                    </button>
+
+                    <button class="btn btn-danger"
+                            @onclick="EliminarServicio"
+                            disabled="@eliminando">
+                        @(eliminando ? "Eliminando..." : "Eliminar")
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<ServicioMascotaResponseDTO> servicios = new();
+
+    private bool cargando = true;
+    private bool eliminando = false;
+
+    private string busqueda = "";
+    private string? error;
+    private string? errorEliminar;
+
+    private ServicioMascotaResponseDTO? servicioAEliminar;
+
+    private List<ServicioMascotaResponseDTO> ServiciosFiltrados =>
+        servicios
+            .Where(s =>
+                string.IsNullOrWhiteSpace(busqueda) ||
+                s.NombreMascota.Contains(busqueda, StringComparison.OrdinalIgnoreCase) ||
+                s.NombreServicio.Contains(busqueda, StringComparison.OrdinalIgnoreCase) ||
+                s.NombreEmpleado.Contains(busqueda, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(s => s.Fecha)
+            .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarServicios();
+    }
+
+    private async Task CargarServicios()
+    {
+        try
+        {
+            cargando = true;
+            error = null;
+
+            servicios = await ServicioMascotaService.GetAll();
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudieron cargar los servicios: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void CrearServicio()
+    {
+        Navigation.NavigateTo("/admin/servicios-mascotas/nuevo");
+    }
+
+    private void EditarServicio(int id)
+    {
+        Navigation.NavigateTo($"/admin/servicios-mascotas/editar/{id}");
+    }
+
+    private void ConfirmarEliminar(ServicioMascotaResponseDTO servicio)
+    {
+        servicioAEliminar = servicio;
+        errorEliminar = null;
+    }
+
+    private void CancelarEliminar()
+    {
+        servicioAEliminar = null;
+        errorEliminar = null;
+    }
+
+    private async Task EliminarServicio()
+    {
+        if (servicioAEliminar == null)
+            return;
+
+        try
+        {
+            eliminando = true;
+            errorEliminar = null;
+
+            await ServicioMascotaService.Delete(
+                servicioAEliminar.IdServicioMascota);
+
+            servicios.Remove(servicioAEliminar);
+            servicioAEliminar = null;
+        }
+        catch (Exception ex)
+        {
+            errorEliminar = ex.Message;
+        }
+        finally
+        {
+            eliminando = false;
+        }
+    }
+}

@@ -1,0 +1,160 @@
+﻿@page "/admin/categorias-productos/editar/{Id:int}"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador,Recepcionista")]
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using VeterinariaWeb.Models.CategoriaProducto
+@using VeterinariaWeb.Services
+@inject CategoriaProductoService CategoriaProductoService
+@inject NavigationManager Navigation
+
+<PageTitle>Editar categoría</PageTitle>
+
+<div class="container-xl">
+    <div class="page-header mb-4">
+        <div>
+            <h2 class="page-title">Editar categoría</h2>
+            <div class="text-secondary">
+                Modificá los datos de la categoría seleccionada.
+            </div>
+        </div>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center p-4">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-secondary mt-2">Cargando categoría...</p>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorCarga))
+    {
+        <div class="alert alert-danger">@errorCarga</div>
+
+        <button class="btn btn-secondary" @onclick="Volver">
+            Volver al listado
+        </button>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body">
+                <EditForm Model="categoriaEditar" OnValidSubmit="GuardarCambios">
+                    <DataAnnotationsValidator />
+
+                    <div class="mb-3">
+                        <label class="form-label">Nombre *</label>
+                        <InputText class="form-control"
+                                   @bind-Value="categoriaEditar.Nombre"
+                                   placeholder="Nombre de la categoría" />
+                        <ValidationMessage For="@(() => categoriaEditar.Nombre)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Descripción</label>
+                        <InputTextArea class="form-control"
+                                       @bind-Value="categoriaEditar.Descripcion"
+                                       rows="4"
+                                       placeholder="Descripción de la categoría..." />
+                        <ValidationMessage For="@(() => categoriaEditar.Descripcion)" />
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(error))
+                    {
+                        <div class="alert alert-danger">@error</div>
+                    }
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button"
+                                class="btn btn-secondary"
+                                @onclick="Volver">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                disabled="@guardando">
+                            @(guardando ? "Guardando..." : "Guardar cambios")
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private CategoriaProductoUpdateDTO categoriaEditar = new();
+
+    private bool cargando = true;
+    private bool guardando = false;
+
+    private string? error;
+    private string? errorCarga;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarCategoria();
+    }
+
+    private async Task CargarCategoria()
+    {
+        try
+        {
+            cargando = true;
+            errorCarga = null;
+
+            var categoria = await CategoriaProductoService.GetById(Id);
+
+            if (categoria == null)
+            {
+                errorCarga = "No se encontró la categoría solicitada.";
+                return;
+            }
+
+            categoriaEditar = new CategoriaProductoUpdateDTO
+            {
+                Nombre = categoria.Nombre,
+                Descripcion = categoria.Descripcion
+            };
+        }
+        catch (Exception ex)
+        {
+            errorCarga = "Error al cargar la categoría: " + ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task GuardarCambios()
+    {
+        try
+        {
+            guardando = true;
+            error = null;
+
+            await CategoriaProductoService.Update(Id, categoriaEditar);
+
+            Navigation.NavigateTo("/admin/categorias-productos");
+        }
+        catch (Exception ex)
+        {
+            error = "No se pudieron guardar los cambios: " + ex.Message;
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/admin/categorias-productos");
+    }
+}

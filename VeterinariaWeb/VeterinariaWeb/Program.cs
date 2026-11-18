@@ -44,6 +44,8 @@ builder.Services.AddScoped<ServicioService>();
 builder.Services.AddScoped<TipoConsultaService>();
 builder.Services.AddScoped<ConsultaService>();
 builder.Services.AddScoped<ContratacionService>();
+builder.Services.AddScoped<ServicioMascotaService>();
+builder.Services.AddScoped<CategoriaProductoService>();
 builder.Services.AddScoped<AuthenticatedApiClient>();
 
 // CONEXION CON LA API

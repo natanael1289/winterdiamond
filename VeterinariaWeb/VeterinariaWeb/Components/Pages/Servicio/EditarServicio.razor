@@ -1,0 +1,191 @@
+﻿@page "/admin/servicios/editar/{Id:int}"
+@rendermode InteractiveServer
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador,Recepcionista")]
+
+@using VeterinariaWeb.Models.Servicio
+@using VeterinariaWeb.Services
+
+@inject ServicioService ServicioService
+@inject NavigationManager Navigation
+
+<PageTitle>Editar servicio</PageTitle>
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <button class="btn btn-link text-muted p-0 mb-2"
+                @onclick="Volver">
+            <i class="ti ti-arrow-left me-1"></i>
+            Volver a servicios
+        </button>
+
+        <h2 class="mb-1">Editar servicio</h2>
+        <p class="text-muted mb-0">
+            Modificá los datos del servicio seleccionado.
+        </p>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-2">Cargando servicio...</p>
+        </div>
+    }
+    else if (servicioNoEncontrado)
+    {
+        <div class="alert alert-warning">
+            No se encontró el servicio solicitado.
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body">
+
+                <EditForm Model="servicioEditar"
+                          OnValidSubmit="Guardar"
+                          FormName="formEditarServicio">
+
+                    <DataAnnotationsValidator />
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Nombre <span class="text-danger">*</span>
+                        </label>
+
+                        <InputText class="form-control"
+                                   @bind-Value="servicioEditar.Nombre" />
+
+                        <ValidationMessage For="@(() => servicioEditar.Nombre)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Descripción</label>
+
+                        <InputTextArea class="form-control"
+                                       @bind-Value="servicioEditar.Descripcion"
+                                       rows="4" />
+
+                        <ValidationMessage For="@(() => servicioEditar.Descripcion)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Precio <span class="text-danger">*</span>
+                        </label>
+
+                        <InputNumber class="form-control"
+                                     @bind-Value="servicioEditar.Precio"
+                                     step="0.01"
+                                     min="0" />
+
+                        <ValidationMessage For="@(() => servicioEditar.Precio)" />
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(error))
+                    {
+                        <div class="alert alert-danger">
+                            @error
+                        </div>
+                    }
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                @onclick="Volver"
+                                disabled="@guardando">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                disabled="@guardando">
+                            @(guardando ? "Guardando..." : "Guardar cambios")
+                        </button>
+
+                    </div>
+
+                </EditForm>
+
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private ServicioUpdateDTO servicioEditar = new();
+
+    private bool cargando = true;
+    private bool guardando = false;
+    private bool servicioNoEncontrado = false;
+
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarServicio();
+    }
+
+    private async Task CargarServicio()
+    {
+        try
+        {
+            cargando = true;
+            error = null;
+
+            var servicio = await ServicioService.GetById(Id);
+
+            if (servicio == null)
+            {
+                servicioNoEncontrado = true;
+                return;
+            }
+
+            servicioEditar = new ServicioUpdateDTO
+            {
+                Nombre = servicio.Nombre,
+                Descripcion = servicio.Descripcion,
+                Precio = servicio.Precio
+            };
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudo cargar el servicio: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task Guardar()
+    {
+        try
+        {
+            guardando = true;
+            error = null;
+
+            await ServicioService.Update(Id, servicioEditar);
+
+            Navigation.NavigateTo("/admin/servicios");
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudieron guardar los cambios: {ex.Message}";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/admin/servicios");
+    }
+}
