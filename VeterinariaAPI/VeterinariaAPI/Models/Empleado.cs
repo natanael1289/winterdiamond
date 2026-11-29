@@ -27,10 +27,7 @@ public partial class Empleado
     public string? Mail { get; set; }
 
     [StringLength(50)]
-    public string Cargo { get; set; } = null!;
-
-    [InverseProperty("IdEmpleadoNavigation")]
-    public virtual ICollection<Compra> Compra { get; set; } = new List<Compra>();
+    public string Cargo { get; set; } = null!;    
 
     [InverseProperty("IdEmpleadoNavigation")]
     public virtual ICollection<Contratacion> Contratacion { get; set; } = new List<Contratacion>();
@@ -39,10 +36,7 @@ public partial class Empleado
     public virtual ICollection<Serviciomascota> Serviciomascota { get; set; } = new List<Serviciomascota>();
 
     [InverseProperty("IdEmpleadoNavigation")]
-    public virtual Usuario? Usuario { get; set; }
-
-    [InverseProperty("IdEmpleadoNavigation")]
-    public virtual ICollection<Venta> Venta { get; set; } = new List<Venta>();
+    public virtual Usuario? Usuario { get; set; }    
 
     [InverseProperty("IdEmpleadoNavigation")]
     public virtual Veterinario? Veterinario { get; set; }

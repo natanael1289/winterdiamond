@@ -46,6 +46,16 @@ builder.Services.AddScoped<ConsultaService>();
 builder.Services.AddScoped<ContratacionService>();
 builder.Services.AddScoped<ServicioMascotaService>();
 builder.Services.AddScoped<CategoriaProductoService>();
+builder.Services.AddScoped<ProveedorService>();
+builder.Services.AddScoped<ProductoService>();
+builder.Services.AddScoped<CompraService>();
+builder.Services.AddScoped<DetalleCompraService>();
+builder.Services.AddScoped<VacunaService>();
+builder.Services.AddScoped<VacunacionService>();
+builder.Services.AddScoped<RecetaService>();
+builder.Services.AddScoped<DetalleRecetaService>();
+builder.Services.AddScoped<CarritoService>();
+builder.Services.AddScoped<VentaService>();
 builder.Services.AddScoped<AuthenticatedApiClient>();
 
 // CONEXION CON LA API

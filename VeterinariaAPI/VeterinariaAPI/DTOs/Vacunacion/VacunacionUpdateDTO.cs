@@ -19,9 +19,6 @@ namespace VeterinariaAPI.DTOs.Vacunacion
         public int IdMascota { get; set; }
 
         [Required(ErrorMessage = "La vacuna es obligatoria")]
-        public int IdVacuna { get; set; }
-
-        [Required(ErrorMessage = "El veterinario es obligatorio")]
-        public int IdVeterinario { get; set; }
+        public int IdVacuna { get; set; }        
     }
 }

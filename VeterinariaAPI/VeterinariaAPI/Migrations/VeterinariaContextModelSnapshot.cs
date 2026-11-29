@@ -125,9 +125,6 @@ namespace VeterinariaAPI.Migrations
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("date");
 
-                    b.Property<int>("IdEmpleado")
-                        .HasColumnType("int");
-
                     b.Property<int>("IdProveedor")
                         .HasColumnType("int");
 
@@ -137,8 +134,6 @@ namespace VeterinariaAPI.Migrations
 
                     b.HasKey("IdCompra")
                         .HasName("PRIMARY");
-
-                    b.HasIndex(new[] { "IdEmpleado" }, "FK_Compra_Empleado");
 
                     b.HasIndex(new[] { "IdProveedor" }, "FK_Compra_Proveedor");
 
@@ -532,6 +527,14 @@ namespace VeterinariaAPI.Migrations
                     b.Property<int>("IdCategoria")
                         .HasColumnType("int");
 
+                    b.Property<string>("ImageKey")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -542,9 +545,6 @@ namespace VeterinariaAPI.Migrations
                         .HasColumnType("decimal(10,2)");
 
                     b.Property<int>("Stock")
-                        .HasColumnType("int");
-
-                    b.Property<int>("StockMinimo")
                         .HasColumnType("int");
 
                     b.HasKey("IdProducto")
@@ -874,9 +874,6 @@ namespace VeterinariaAPI.Migrations
                     b.Property<int>("IdVacuna")
                         .HasColumnType("int");
 
-                    b.Property<int>("IdVeterinario")
-                        .HasColumnType("int");
-
                     b.Property<string>("Observaciones")
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
@@ -895,8 +892,6 @@ namespace VeterinariaAPI.Migrations
 
                     b.HasIndex(new[] { "IdVacuna" }, "FK_Vacunacion_Vacuna");
 
-                    b.HasIndex(new[] { "IdVeterinario" }, "FK_Vacunacion_Veterinario");
-
                     b.ToTable("vacunacion");
                 });
 
@@ -912,9 +907,6 @@ namespace VeterinariaAPI.Migrations
                     b.Property<int?>("IdCliente")
                         .HasColumnType("int");
 
-                    b.Property<int>("IdEmpleado")
-                        .HasColumnType("int");
-
                     b.Property<decimal>("Total")
                         .HasPrecision(10)
                         .HasColumnType("decimal(10,2)");
@@ -923,8 +915,6 @@ namespace VeterinariaAPI.Migrations
                         .HasName("PRIMARY");
 
                     b.HasIndex(new[] { "IdCliente" }, "FK_Venta_Cliente");
-
-                    b.HasIndex(new[] { "IdEmpleado" }, "FK_Venta_Empleado");
 
                     b.ToTable("venta");
                 });
@@ -964,19 +954,11 @@ namespace VeterinariaAPI.Migrations
 
             modelBuilder.Entity("VeterinariaAPI.Models.Compra", b =>
                 {
-                    b.HasOne("VeterinariaAPI.Models.Empleado", "IdEmpleadoNavigation")
-                        .WithMany("Compra")
-                        .HasForeignKey("IdEmpleado")
-                        .IsRequired()
-                        .HasConstraintName("FK_Compra_Empleado");
-
                     b.HasOne("VeterinariaAPI.Models.Proveedor", "IdProveedorNavigation")
                         .WithMany("Compra")
                         .HasForeignKey("IdProveedor")
                         .IsRequired()
                         .HasConstraintName("FK_Compra_Proveedor");
-
-                    b.Navigation("IdEmpleadoNavigation");
 
                     b.Navigation("IdProveedorNavigation");
                 });
@@ -1261,17 +1243,9 @@ namespace VeterinariaAPI.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_Vacunacion_Vacuna");
 
-                    b.HasOne("VeterinariaAPI.Models.Veterinario", "IdVeterinarioNavigation")
-                        .WithMany("Vacunacion")
-                        .HasForeignKey("IdVeterinario")
-                        .IsRequired()
-                        .HasConstraintName("FK_Vacunacion_Veterinario");
-
                     b.Navigation("IdMascotaNavigation");
 
                     b.Navigation("IdVacunaNavigation");
-
-                    b.Navigation("IdVeterinarioNavigation");
                 });
 
             modelBuilder.Entity("VeterinariaAPI.Models.Venta", b =>
@@ -1281,15 +1255,7 @@ namespace VeterinariaAPI.Migrations
                         .HasForeignKey("IdCliente")
                         .HasConstraintName("FK_Venta_Cliente");
 
-                    b.HasOne("VeterinariaAPI.Models.Empleado", "IdEmpleadoNavigation")
-                        .WithMany("Venta")
-                        .HasForeignKey("IdEmpleado")
-                        .IsRequired()
-                        .HasConstraintName("FK_Venta_Empleado");
-
                     b.Navigation("IdClienteNavigation");
-
-                    b.Navigation("IdEmpleadoNavigation");
                 });
 
             modelBuilder.Entity("VeterinariaAPI.Models.Veterinario", b =>
@@ -1342,15 +1308,11 @@ namespace VeterinariaAPI.Migrations
 
             modelBuilder.Entity("VeterinariaAPI.Models.Empleado", b =>
                 {
-                    b.Navigation("Compra");
-
                     b.Navigation("Contratacion");
 
                     b.Navigation("Serviciomascota");
 
                     b.Navigation("Usuario");
-
-                    b.Navigation("Venta");
 
                     b.Navigation("Veterinario");
                 });
@@ -1424,8 +1386,6 @@ namespace VeterinariaAPI.Migrations
                     b.Navigation("Consulta");
 
                     b.Navigation("Turno");
-
-                    b.Navigation("Vacunacion");
                 });
 #pragma warning restore 612, 618
         }

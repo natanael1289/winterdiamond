@@ -1,0 +1,261 @@
+﻿@page "/admin/recetas/{Id:int}/detalles/editar/{IdDetalle:int}"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador,Veterinario")]
+
+@using VeterinariaWeb.Models.Receta
+@using VeterinariaWeb.Models.DetalleReceta
+@using VeterinariaWeb.Models.Producto
+@using VeterinariaWeb.Services
+
+@inject RecetaService RecetaService
+@inject DetalleRecetaService DetalleRecetaService
+@inject ProductoService ProductoService
+@inject NavigationManager Navigation
+
+<PageTitle>Editar detalle de receta</PageTitle>
+
+<div class="container-fluid">
+    <div class="mb-4">
+        <h2 class="mb-1">Editar producto de receta</h2>
+        <p class="text-muted mb-0">
+            Modificá el producto y sus indicaciones de administración.
+        </p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(error))
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-2">Cargando información...</p>
+        </div>
+    }
+    else if (receta == null || detalle == null)
+    {
+        <div class="alert alert-warning">
+            No se encontró la receta o el detalle solicitado.
+        </div>
+
+        <button class="btn btn-light" @onclick="Volver">
+            Volver
+        </button>
+    }
+    else
+    {
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <small class="text-muted">Receta</small>
+                        <h5>#@receta.IdReceta</h5>
+                    </div>
+
+                    <div class="col-md-4">
+                        <small class="text-muted">Mascota</small>
+                        <h5>@receta.NombreMascota</h5>
+                    </div>
+
+                    <div class="col-md-4">
+                        <small class="text-muted">Fecha</small>
+                        <h5>@receta.Fecha.ToString("dd/MM/yyyy")</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <EditForm Model="detalle" OnValidSubmit="Guardar">
+                    <DataAnnotationsValidator />
+
+                    <div class="mb-3">
+                        <label class="form-label">Producto</label>
+
+                        <InputSelect class="form-select"
+                                     @bind-Value="detalle.IdProducto">
+                            <option value="0">Seleccioná un producto</option>
+
+                            @foreach (var producto in productosDisponibles)
+                            {
+                                <option value="@producto.IdProducto">
+                                    @producto.Nombre
+                                </option>
+                            }
+                        </InputSelect>
+
+                        <ValidationMessage For="@(() => detalle.IdProducto)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Cantidad</label>
+
+                        <InputNumber class="form-control"
+                                     @bind-Value="detalle.Cantidad"
+                                     min="1" />
+
+                        <ValidationMessage For="@(() => detalle.Cantidad)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Dosis</label>
+
+                        <InputText class="form-control"
+                                   maxlength="100"
+                                   placeholder="Ej. 1 comprimido"
+                                   @bind-Value="detalle.Dosis" />
+
+                        <ValidationMessage For="@(() => detalle.Dosis)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Frecuencia</label>
+
+                        <InputText class="form-control"
+                                   maxlength="100"
+                                   placeholder="Ej. Cada 12 horas"
+                                   @bind-Value="detalle.Frecuencia" />
+
+                        <ValidationMessage For="@(() => detalle.Frecuencia)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Duración</label>
+
+                        <InputText class="form-control"
+                                   maxlength="100"
+                                   placeholder="Ej. Durante 7 días"
+                                   @bind-Value="detalle.Duracion" />
+
+                        <ValidationMessage For="@(() => detalle.Duracion)" />
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button"
+                                class="btn btn-light"
+                                @onclick="Volver">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                disabled="@guardando">
+                            @(guardando ? "Guardando..." : "Guardar cambios")
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    [Parameter]
+    public int IdDetalle { get; set; }
+
+    private RecetaResponseDTO? receta;
+    private DetalleRecetaUpdateDTO? detalle;
+
+    private List<ProductoResponseDTO> productos = new();
+
+    private readonly List<string> categoriasPermitidas = new()
+    {
+        "Medicamentos",
+        "Antiparasitarios",
+        "Suplementos veterinarios"
+    };
+
+    private List<ProductoResponseDTO> productosDisponibles =>
+        productos
+            .Where(p => categoriasPermitidas.Contains(
+                p.NombreCategoria.Trim(),
+                StringComparer.OrdinalIgnoreCase))
+            .ToList();
+
+    private bool cargando = true;
+    private bool guardando = false;
+
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            receta = await RecetaService.GetById(Id);
+
+            if (receta == null)
+                return;
+
+            var resultado = await DetalleRecetaService.GetById(IdDetalle);
+
+            if (resultado == null || resultado.IdReceta != Id)
+                return;
+
+            detalle = new DetalleRecetaUpdateDTO
+            {
+                IdProducto = resultado.IdProducto,
+                Cantidad = resultado.Cantidad,
+                Dosis = resultado.Dosis,
+                Frecuencia = resultado.Frecuencia,
+                Duracion = resultado.Duracion
+            };
+
+            productos = await ProductoService.GetAll();
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudo cargar la información: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task Guardar()
+    {
+        if (detalle == null)
+            return;
+
+        try
+        {
+            guardando = true;
+            error = null;
+
+            if (!productosDisponibles.Any(p => p.IdProducto == detalle.IdProducto))
+            {
+                error = "Seleccioná un producto de una categoría permitida.";
+                return;
+            }
+
+            var resultado = await DetalleRecetaService.Actualizar(IdDetalle, detalle);
+
+            if (resultado == null)
+            {
+                error = "No se encontró el detalle que intentás modificar.";
+                return;
+            }
+
+            Navigation.NavigateTo($"/admin/recetas/{Id}/detalles");
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudo actualizar el detalle: {ex.Message}";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo($"/admin/recetas/{Id}/detalles");
+    }
+}

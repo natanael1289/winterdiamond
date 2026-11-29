@@ -1,0 +1,199 @@
+﻿@page "/checkout"
+@rendermode InteractiveServer
+@layout PublicLayout
+
+@using Microsoft.AspNetCore.Authorization
+@using VeterinariaWeb.Models.Carrito
+@using VeterinariaWeb.Models.Venta
+@using VeterinariaWeb.Services
+
+@attribute [Authorize(Roles = "Cliente")]
+
+@inject CarritoService CarritoService
+@inject VentaService VentaService
+@inject NavigationManager Navigation
+
+<PageTitle>Finalizar compra | Tramana</PageTitle>
+
+<div class="container py-5">
+    <div class="mb-4">
+        <a href="/carrito" class="text-decoration-none">
+            ← Volver al carrito
+        </a>
+        <h2 class="mt-3">Finalizar compra</h2>
+        <p class="text-muted">
+            Revisá los productos antes de confirmar tu compra.
+        </p>
+    </div>
+
+    @if (cargando)
+    {
+        <p>Cargando resumen de compra...</p>
+    }
+    else if (ventaRealizada != null)
+    {
+        <div class="card border-0 shadow-sm p-4 text-center">
+            <h3 class="text-success">¡Compra realizada!</h3>
+            <p>Tu compra se registró correctamente.</p>
+
+            <p><strong>Número de venta:</strong> @ventaRealizada.IdVenta</p>
+            <p>
+                <strong>Total:</strong>
+                @ventaRealizada.Total.ToString("N2")
+            </p>
+
+            <button class="btn btn-primary"
+                    @onclick="VolverCatalogo">
+                Volver al catálogo
+            </button>
+        </div>
+    }
+    else if (carrito == null || !carrito.Detalles.Any())
+    {
+        <div class="card border-0 shadow-sm p-4 text-center">
+            <h4>Tu carrito está vacío</h4>
+            <p class="text-muted">
+                Agregá productos antes de realizar una compra.
+            </p>
+            <button class="btn btn-primary"
+                    @onclick="VolverCatalogo">
+                Ir al catálogo
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="mb-4">Productos seleccionados</h5>
+
+                        @foreach (var detalle in carrito.Detalles)
+                        {
+                            <div class="d-flex align-items-center gap-3
+                                border-bottom py-3">
+                                @if (!string.IsNullOrWhiteSpace(detalle.ImageUrl))
+                                {
+                                    <img src="@detalle.ImageUrl"
+                                         alt="@detalle.NombreProducto"
+                                         style="width:75px;height:75px;
+                                    object-fit:cover;
+                                    border-radius:10px;" />
+                                }
+
+                                <div class="flex-grow-1">
+                                    <strong>@detalle.NombreProducto</strong>
+                                    <div class="text-muted">
+                                        Cantidad: @detalle.Cantidad
+                                    </div>
+                                </div>
+
+                                <strong>
+                                    $@detalle.Subtotal.ToString("N2")
+                                </strong>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="mb-4">Resumen de compra</h5>                        
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between mb-4">
+                            <strong>Total</strong>
+                            <strong class="fs-4">
+                                $@carrito.Total.ToString("N2")
+                            </strong>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(error))
+                        {
+                            <div class="alert alert-danger">
+                                @error
+                            </div>
+                        }
+
+                        <button class="btn btn-primary w-100"
+                                @onclick="ConfirmarCompra"
+                                disabled="@procesando">
+                            @(procesando
+                                ? "Procesando compra..."
+                                : "Confirmar compra")
+                        </button>
+
+                        <p class="text-muted small mt-3 mb-0">
+                            Al confirmar, se registrará tu compra y se
+                            actualizará el stock de los productos.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private CarritoResponseDTO? carrito;
+    private VentaResponseDTO? ventaRealizada;
+
+    private bool cargando = true;
+    private bool procesando = false;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarCarrito();
+    }
+
+    private async Task CargarCarrito()
+    {
+        try
+        {
+            carrito = await CarritoService.GetMiCarrito();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task ConfirmarCompra()
+    {
+        if (procesando)
+            return;
+
+        procesando = true;
+        error = null;
+
+        try
+        {
+            ventaRealizada = await VentaService.Comprar();
+
+            if (ventaRealizada == null)
+                error = "No se pudo obtener la información de la compra.";
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            procesando = false;
+        }
+    }
+
+    private void VolverCatalogo()
+    {
+        Navigation.NavigateTo("/productos");
+    }
+}

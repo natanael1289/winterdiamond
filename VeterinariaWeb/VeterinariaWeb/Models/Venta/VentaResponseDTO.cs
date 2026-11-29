@@ -1,0 +1,11 @@
+﻿
+namespace VeterinariaWeb.Models.Venta;
+
+public class VentaResponseDTO
+{
+    public int IdVenta { get; set; }
+    public DateTime Fecha { get; set; }
+    public decimal Total { get; set; }
+    public int? IdCliente { get; set; }
+    public string? NombreCliente { get; set; }
+}

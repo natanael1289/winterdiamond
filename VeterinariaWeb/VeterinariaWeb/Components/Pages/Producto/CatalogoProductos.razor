@@ -1,0 +1,420 @@
+﻿@page "/productos"
+@rendermode InteractiveServer
+
+@layout Layout.PublicLayout
+@using VeterinariaWeb.Models.Producto
+@using VeterinariaWeb.Models.Carrito
+@using VeterinariaWeb.Services
+@inject SesionService SesionService
+@inject ProductoService ProductoService
+@inject CarritoService CarritoService
+
+<PageTitle>Productos | Tramana</PageTitle>
+
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h2>Productos</h2>
+        <p class="text-muted">
+            Encontrá todo lo que necesitás para el cuidado de tu mascota.
+        </p>
+    </div>
+
+    @if (cargando)
+    {
+        <p class="text-muted">Cargando productos...</p>
+    }
+    else if (!string.IsNullOrEmpty(errorCarga))
+    {
+        <div class="alert alert-danger">
+            @errorCarga
+        </div>
+    }
+    else if (productos.Count == 0)
+    {
+        <div class="alert alert-info">
+            Actualmente no hay productos disponibles.
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var producto in productos)
+            {
+                <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm">
+
+                        <div class="producto-imagen-container">
+                            @if (!string.IsNullOrWhiteSpace(producto.ImageUrl))
+                            {
+                                <img src="@producto.ImageUrl"
+                                     alt="@producto.Nombre"
+                                     class="producto-imagen" />
+                            }
+                            else
+                            {
+                                <div class="producto-imagen-placeholder">
+                                    <span>🐾</span>
+                                    <small>Imagen no disponible</small>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="card-body d-flex flex-column">
+
+                            <span class="badge bg-light text-dark mb-2 align-self-start">
+                                @producto.NombreCategoria
+                            </span>
+
+                            <h5 class="card-title">
+                                @producto.Nombre
+                            </h5>
+
+                            @if (!string.IsNullOrWhiteSpace(producto.Descripcion))
+                            {
+                                <p class="text-muted">
+                                    @producto.Descripcion
+                                </p>
+                            }
+
+                            <h5 class="mb-3 mt-auto">
+                                @producto.PrecioVenta.ToString("C")
+                            </h5>
+
+                            @if (producto.Disponible)
+                            {
+                                <span class="text-success mb-2">
+                                    Disponible
+                                </span>
+
+                                <button class="btn btn-primary w-100"
+                                        @onclick="() => AbrirModal(producto)">
+                                    Agregar al carrito
+                                </button>
+                            }
+                            else
+                            {
+                                <span class="text-danger">
+                                    Sin stock
+                                </span>
+
+                                <button class="btn btn-secondary w-100 mt-2"
+                                        disabled>
+                                    No disponible
+                                </button>
+                            }
+
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+</div>
+
+@if (mostrarModal)
+{
+    <div class="modal-fondo">
+        <div class="modal-contenido">
+
+            <div class="modal-encabezado">
+                <h5>@tituloModal</h5>
+
+                <button type="button"
+                        class="btn-cerrar"
+                        @onclick="CerrarModal"
+                        disabled="@procesando">
+                    ×
+                </button>
+            </div>
+
+            <div class="modal-cuerpo">
+
+                @if (modoCantidad)
+                {
+                    <p class="mb-3">
+                        ¿Cuántas unidades de
+                        <strong>@productoSeleccionado?.Nombre</strong>
+                        querés agregar?
+                    </p>
+
+                    <label class="form-label">
+                        Cantidad
+                    </label>
+
+                    <input type="number"
+                           class="form-control"
+                           min="1"
+                           @bind="cantidad"
+                           disabled="@procesando" />
+
+                    <p class="text-muted mt-2 mb-0">
+                        Precio unitario:
+                        @productoSeleccionado?.PrecioVenta.ToString("C")
+                    </p>
+                }
+                else
+                {
+                    <p>@mensajeModal</p>
+
+                    @if (mostrarEnlaceLogin)
+                    {
+                        <a href="/login" class="btn btn-primary mt-2">
+                            Iniciar sesión
+                        </a>
+                    }
+                }
+
+            </div>
+
+            <div class="modal-pie">
+
+                @if (modoCantidad)
+                {
+                    <button class="btn btn-outline-secondary"
+                            @onclick="CerrarModal"
+                            disabled="@procesando">
+                        Cancelar
+                    </button>
+
+                    <button class="btn btn-primary"
+                            @onclick="ConfirmarAgregar"
+                            disabled="@(procesando || cantidad <= 0)">
+                        @(procesando ? "Agregando..." : "Agregar al carrito")
+                    </button>
+                }
+                else
+                {
+                    <button class="btn btn-primary"
+                            @onclick="CerrarModal">
+                        Aceptar
+                    </button>
+                }
+
+            </div>
+
+        </div>
+    </div>
+}
+
+@code {
+    private List<ProductoCatalogoDTO> productos = new();
+
+    private bool cargando = true;
+    private string? errorCarga;
+
+    private bool mostrarModal;
+    private bool modoCantidad;
+    private bool procesando;
+    private bool mostrarEnlaceLogin;
+
+    private ProductoCatalogoDTO? productoSeleccionado;
+
+    private int cantidad = 1;
+
+    private string tituloModal = "";
+    private string mensajeModal = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            productos = await ProductoService.GetAllPublico();
+        }
+        catch (Exception ex)
+        {
+            errorCarga = "No se pudieron cargar los productos: " + ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task AbrirModal(ProductoCatalogoDTO producto)
+    {
+        productoSeleccionado = producto;
+        cantidad = 1;
+
+        if (await SesionService.EsClienteAsync())
+        {
+            tituloModal = "Agregar producto al carrito";
+            mensajeModal = string.Empty;
+            modoCantidad = true;
+            mostrarEnlaceLogin = false;
+        }
+        else
+        {
+            tituloModal = "Iniciar sesión";
+            mensajeModal = "Para agregar productos al carrito necesitás iniciar sesión con una cuenta de cliente.";
+            modoCantidad = false;
+            mostrarEnlaceLogin = true;
+        }
+
+        mostrarModal = true;
+    }
+
+    private async Task ConfirmarAgregar()
+    {
+        if (productoSeleccionado == null || cantidad <= 0)
+            return;
+
+        procesando = true;
+        mostrarEnlaceLogin = false;
+
+        try
+        {
+            var dto = new DetalleCarritoClienteCreateDTO
+            {
+                IdProducto = productoSeleccionado.IdProducto,
+                Cantidad = cantidad
+            };
+
+            await CarritoService.AgregarProducto(dto);
+
+            tituloModal = "Producto agregado";
+            mensajeModal = $"Se agregaron {cantidad} unidad(es) de {productoSeleccionado.Nombre} al carrito.";
+
+            modoCantidad = false;
+        }
+        catch (Exception)
+        {
+            tituloModal = "No se pudo agregar el producto";
+            mensajeModal = "Verificá que hayas iniciado sesión con una cuenta de cliente y que haya stock suficiente.";
+
+            mostrarEnlaceLogin = true;
+            modoCantidad = false;
+        }
+        finally
+        {
+            procesando = false;
+        }
+    }
+
+    private void CerrarModal()
+    {
+        if (procesando)
+            return;
+
+        mostrarModal = false;
+        productoSeleccionado = null;
+        cantidad = 1;
+    }
+}
+
+<style>
+    .producto-imagen-container {
+        width: 100%;
+        height: 210px;
+        background-color: #f8f6fb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border-radius: 8px 8px 0 0;
+    }
+
+    .producto-imagen {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 12px;
+    }
+
+    .producto-imagen-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: #8772B5;
+    }
+
+        .producto-imagen-placeholder span {
+            font-size: 42px;
+        }
+
+        .producto-imagen-placeholder small {
+            color: #888;
+        }
+
+    /* Fondo del modal */
+    .modal-fondo {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        background-color: rgba(30, 25, 38, 0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    /* Ventana del modal */
+    .modal-contenido {
+        background-color: #fff;
+        width: 100%;
+        max-width: 450px;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+        animation: aparecer 0.2s ease-out;
+    }
+
+    .modal-encabezado {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 22px;
+        border-bottom: 1px solid #eee;
+    }
+
+        .modal-encabezado h5 {
+            margin: 0;
+            color: #352D3D;
+        }
+
+    .btn-cerrar {
+        border: none;
+        background: transparent;
+        font-size: 26px;
+        color: #777;
+        cursor: pointer;
+        line-height: 1;
+    }
+
+    .modal-cuerpo {
+        padding: 24px 22px;
+    }
+
+    .modal-pie {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 16px 22px;
+        border-top: 1px solid #eee;
+    }
+
+    .modal-contenido .btn-primary {
+        background-color: #8772B5;
+        border-color: #8772B5;
+    }
+
+        .modal-contenido .btn-primary:hover {
+            background-color: #70589F;
+            border-color: #70589F;
+        }
+
+    @@keyframes aparecer {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>

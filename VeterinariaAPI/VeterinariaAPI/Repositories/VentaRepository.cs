@@ -2,6 +2,7 @@
 using VeterinariaAPI.Data;
 using VeterinariaAPI.DTOs.Venta;
 using VeterinariaAPI.Models;
+using System.Data;
 
 namespace VeterinariaAPI.Repositories
 {
@@ -26,10 +27,7 @@ namespace VeterinariaAPI.Repositories
                     NombreCliente = v.IdClienteNavigation == null
                         ? null
                         : v.IdClienteNavigation.Nombre + " "
-                            + v.IdClienteNavigation.Apellido,
-                    IdEmpleado = v.IdEmpleado,
-                    NombreEmpleado = v.IdEmpleadoNavigation.Nombre
-                        + " " + v.IdEmpleadoNavigation.Apellido
+                            + v.IdClienteNavigation.Apellido
                 })
                 .ToListAsync();
         }
@@ -47,22 +45,13 @@ namespace VeterinariaAPI.Repositories
                     NombreCliente = v.IdClienteNavigation == null
                         ? null
                         : v.IdClienteNavigation.Nombre + " "
-                            + v.IdClienteNavigation.Apellido,
-                    IdEmpleado = v.IdEmpleado,
-                    NombreEmpleado = v.IdEmpleadoNavigation.Nombre
-                        + " " + v.IdEmpleadoNavigation.Apellido
+                            + v.IdClienteNavigation.Apellido
                 })
                 .FirstOrDefaultAsync();
         }
 
         public async Task<VentaResponseDTO?> Create(VentaCreateDTO dto)
         {
-            var empleado = await _context.Empleado
-                .FindAsync(dto.IdEmpleado);
-
-            if (empleado == null)
-                return null;
-
             if (dto.IdCliente.HasValue)
             {
                 var cliente = await _context.Cliente
@@ -76,8 +65,7 @@ namespace VeterinariaAPI.Repositories
             {
                 Fecha = dto.Fecha,
                 Total = dto.Total,
-                IdCliente = dto.IdCliente,
-                IdEmpleado = dto.IdEmpleado
+                IdCliente = dto.IdCliente
             };
 
             _context.Venta.Add(venta);
@@ -86,38 +74,31 @@ namespace VeterinariaAPI.Repositories
             return await GetById(venta.IdVenta);
         }
 
-        public async Task<VentaResponseDTO?> Update(
-            int id, VentaUpdateDTO dto)
-        {
-            var venta = await _context.Venta.FindAsync(id);
+        //public async Task<VentaResponseDTO?> Update(
+        //    int id, VentaUpdateDTO dto)
+        //{
+        //    var venta = await _context.Venta.FindAsync(id);
 
-            if (venta == null)
-                return null;
+        //    if (venta == null)
+        //        return null;            
 
-            var empleado = await _context.Empleado
-                .FindAsync(dto.IdEmpleado);
+        //    if (dto.IdCliente.HasValue)
+        //    {
+        //        var cliente = await _context.Cliente
+        //            .FindAsync(dto.IdCliente.Value);
 
-            if (empleado == null)
-                return null;
+        //        if (cliente == null)
+        //            return null;
+        //    }
 
-            if (dto.IdCliente.HasValue)
-            {
-                var cliente = await _context.Cliente
-                    .FindAsync(dto.IdCliente.Value);
+        //    venta.Fecha = dto.Fecha;
+        //    venta.Total = dto.Total;
+        //    venta.IdCliente = dto.IdCliente;            
 
-                if (cliente == null)
-                    return null;
-            }
+        //    await _context.SaveChangesAsync();
 
-            venta.Fecha = dto.Fecha;
-            venta.Total = dto.Total;
-            venta.IdCliente = dto.IdCliente;
-            venta.IdEmpleado = dto.IdEmpleado;
-
-            await _context.SaveChangesAsync();
-
-            return await GetById(id);
-        }
+        //    return await GetById(id);
+        //}
 
         public async Task<bool> Delete(int id)
         {
@@ -130,6 +111,91 @@ namespace VeterinariaAPI.Repositories
             await _context.SaveChangesAsync();
 
             return true;
+        }
+
+        public async Task<VentaResponseDTO> Comprar(int idCliente)
+        {
+            await using var transaccion = await _context.Database
+                .BeginTransactionAsync(IsolationLevel.Serializable);
+
+            try
+            {
+                // Buscar el carrito del cliente con sus productos
+                var carrito = await _context.Carrito
+                    .Include(c => c.Detallecarrito)
+                        .ThenInclude(d => d.IdProductoNavigation)
+                    .FirstOrDefaultAsync(c => c.IdCliente == idCliente);
+
+                if (carrito == null)
+                    throw new InvalidOperationException(
+                        "No se encontró el carrito del cliente.");
+
+                if (!carrito.Detallecarrito.Any())
+                    throw new InvalidOperationException(
+                        "El carrito está vacío.");
+
+                // Validar cantidades y stock antes de modificar nada
+                foreach (var detalle in carrito.Detallecarrito)
+                {
+                    var producto = detalle.IdProductoNavigation;
+
+                    if (detalle.Cantidad <= 0)
+                        throw new InvalidOperationException(
+                            $"La cantidad del producto {producto.Nombre} no es válida.");
+
+                    if (producto.Stock < detalle.Cantidad)
+                        throw new InvalidOperationException(
+                            $"No hay stock suficiente de {producto.Nombre}. " +
+                            $"Stock disponible: {producto.Stock}.");
+                }
+
+                // Crear la venta
+                var venta = new Venta
+                {
+                    Fecha = DateTime.Now,
+                    IdCliente = idCliente,
+                    Total = 0
+                };
+
+                // Generar los detalles y descontar el stock
+                foreach (var detalle in carrito.Detallecarrito)
+                {
+                    var producto = detalle.IdProductoNavigation;
+
+                    decimal subtotal = producto.PrecioVenta * detalle.Cantidad;
+
+                    var detalleVenta = new Detalleventa
+                    {
+                        IdProducto = producto.IdProducto,
+                        Cantidad = detalle.Cantidad,
+                        PrecioVenta = producto.PrecioVenta,
+                        Subtotal = subtotal
+                    };
+
+                    venta.Detalleventa.Add(detalleVenta);
+
+                    producto.Stock -= detalle.Cantidad;
+
+                    venta.Total += subtotal;
+                }
+
+                _context.Venta.Add(venta);
+
+                // Vaciar el carrito
+                _context.Detallecarrito.RemoveRange(carrito.Detallecarrito);
+
+                // Guardar todos los cambios
+                await _context.SaveChangesAsync();
+
+                await transaccion.CommitAsync();
+
+                return (await GetById(venta.IdVenta))!;
+            }
+            catch
+            {
+                await transaccion.RollbackAsync();
+                throw;
+            }
         }
     }
 }

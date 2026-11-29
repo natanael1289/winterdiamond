@@ -11,10 +11,6 @@ namespace VeterinariaAPI.DTOs.Venta
             ErrorMessage = "El total no puede ser negativo")]
         public decimal Total { get; set; }
 
-        public int? IdCliente { get; set; }
-
-        [Range(1, int.MaxValue,
-            ErrorMessage = "El empleado es obligatorio")]
-        public int IdEmpleado { get; set; }
+        public int? IdCliente { get; set; }        
     }
 }

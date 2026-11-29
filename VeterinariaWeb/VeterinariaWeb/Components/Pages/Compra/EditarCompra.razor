@@ -1,0 +1,241 @@
+﻿@page "/admin/compras/editar/{Id:int}"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador, Recepcionista")]
+
+@using VeterinariaWeb.Models.Compra
+@using VeterinariaWeb.Models.Proveedor
+@using VeterinariaWeb.Services
+
+@inject CompraService CompraService
+@inject ProveedorService ProveedorService
+@inject NavigationManager Navigation
+
+<PageTitle>Editar compra</PageTitle>
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Editar compra</h2>
+            <p class="text-muted mb-0">
+                Modificar los datos de una compra registrada
+            </p>
+        </div>
+
+        <button class="btn btn-outline-secondary"
+                @onclick="Volver">
+            <i class="ti ti-arrow-left me-1"></i>
+            Volver
+        </button>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="text-muted mt-2">Cargando compra...</p>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-danger">
+            @error
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title mb-0">
+                    Datos de la compra #@Id
+                </h3>
+            </div>
+
+            <div class="card-body">
+
+                @if (!proveedores.Any())
+                {
+                    <div class="alert alert-warning">
+                        No hay proveedores registrados.
+                    </div>
+                }
+                else
+                {
+                    <EditForm Model="compraEdicion"
+                              OnValidSubmit="Guardar">
+                        <DataAnnotationsValidator />
+
+                        <ValidationSummary class="text-danger mb-3" />
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Fecha de compra
+                                </label>
+
+                                <InputDate class="form-control"
+                                           @bind-Value="compraEdicion.Fecha" />
+
+                                <ValidationMessage For="@(() => compraEdicion.Fecha)"
+                                                   class="text-danger" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Proveedor
+                                </label>
+
+                                <InputSelect class="form-select"
+                                             @bind-Value="compraEdicion.IdProveedor">
+                                    <option value="0">
+                                        Seleccionar proveedor...
+                                    </option>
+
+                                    @foreach (var proveedor in proveedores)
+                                    {
+                                        <option value="@proveedor.IdProveedor">
+                                            @proveedor.Nombre
+                                        </option>
+                                    }
+                                </InputSelect>
+
+                                <ValidationMessage For="@(() => compraEdicion.IdProveedor)"
+                                                   class="text-danger" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Total actual
+                                </label>
+
+                                <input class="form-control"
+                                       value="@totalActual.ToString("C2")"
+                                       disabled />
+
+                                <small class="text-muted">
+                                    El total se calcula a partir de los productos
+                                    asociados a la compra.
+                                </small>
+                            </div>
+
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    @onclick="Volver"
+                                    disabled="@guardando">
+                                Cancelar
+                            </button>
+
+                            <button type="submit"
+                                    class="btn btn-primary"
+                                    disabled="@guardando">
+                                @(guardando ? "Guardando..." : "Guardar compra")
+                            </button>
+
+                        </div>
+
+                    </EditForm>
+                }
+
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private CompraUpdateDTO compraEdicion = new();
+
+    private List<ProveedorResponseDTO> proveedores = new();
+
+    private decimal totalActual;
+
+    private bool cargando = true;
+    private bool guardando = false;
+
+    private string error = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarDatos();
+    }
+
+    private async Task CargarDatos()
+    {
+        try
+        {
+            cargando = true;
+            error = "";
+
+            proveedores = await ProveedorService.GetAll();
+
+            var compra = await CompraService.GetById(Id);
+
+            if (compra == null)
+            {
+                error = "No se encontró la compra solicitada.";
+                return;
+            }
+
+            compraEdicion = new CompraUpdateDTO
+            {
+                Fecha = compra.Fecha,
+                Total = compra.Total,
+                IdProveedor = compra.IdProveedor
+            };
+
+            totalActual = compra.Total;
+        }
+        catch (Exception ex)
+        {
+            error = "No se pudieron cargar los datos de la compra: " + ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task Guardar()
+    {
+        try
+        {
+            guardando = true;
+            error = "";
+
+            // Conservamos el total actual.
+            compraEdicion.Total = totalActual;
+
+            var resultado = await CompraService.Update(Id, compraEdicion);
+
+            if (resultado == null)
+            {
+                error = "No se pudo actualizar la compra.";
+                return;
+            }
+
+            Navigation.NavigateTo("/admin/compras");
+        }
+        catch (Exception ex)
+        {
+            error = "Ocurrió un error al actualizar la compra: " + ex.Message;
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/admin/compras");
+    }
+}

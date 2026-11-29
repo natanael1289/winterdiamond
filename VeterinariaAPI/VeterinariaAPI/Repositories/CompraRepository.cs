@@ -23,10 +23,7 @@ namespace VeterinariaAPI.Repositories
                     Fecha = c.Fecha,
                     Total = c.Total,
                     IdProveedor = c.IdProveedor,
-                    NombreProveedor = c.IdProveedorNavigation.Nombre,
-                    IdEmpleado = c.IdEmpleado,
-                    NombreEmpleado = c.IdEmpleadoNavigation.Nombre
-                        + " " + c.IdEmpleadoNavigation.Apellido
+                    NombreProveedor = c.IdProveedorNavigation.Nombre                    
                 })
                 .ToListAsync();
         }
@@ -41,10 +38,7 @@ namespace VeterinariaAPI.Repositories
                     Fecha = c.Fecha,
                     Total = c.Total,
                     IdProveedor = c.IdProveedor,
-                    NombreProveedor = c.IdProveedorNavigation.Nombre,
-                    IdEmpleado = c.IdEmpleado,
-                    NombreEmpleado = c.IdEmpleadoNavigation.Nombre
-                        + " " + c.IdEmpleadoNavigation.Apellido
+                    NombreProveedor = c.IdProveedorNavigation.Nombre
                 })
                 .FirstOrDefaultAsync();
         }
@@ -56,20 +50,13 @@ namespace VeterinariaAPI.Repositories
                 .FindAsync(dto.IdProveedor);
 
             if (proveedor == null)
-                return null;
-
-            var empleado = await _context.Empleado
-                .FindAsync(dto.IdEmpleado);
-
-            if (empleado == null)
-                return null;
+                return null;            
 
             var compra = new Compra
             {
                 Fecha = dto.Fecha,
                 Total = dto.Total,
-                IdProveedor = dto.IdProveedor,
-                IdEmpleado = dto.IdEmpleado
+                IdProveedor = dto.IdProveedor
             };
 
             _context.Compra.Add(compra);
@@ -77,14 +64,22 @@ namespace VeterinariaAPI.Repositories
 
             return await GetById(compra.IdCompra);
         }
-
-        public async Task<CompraResponseDTO?> Update(
-            int id, CompraUpdateDTO dto)
+        
+        public async Task<CompraResponseDTO?> Update(int id, CompraUpdateDTO dto)
         {
             var compra = await _context.Compra.FindAsync(id);
 
             if (compra == null)
                 return null;
+            
+            if (compra.IdProveedor != dto.IdProveedor)
+            {
+                bool tieneDetalles = await _context.Detallecompra
+                    .AnyAsync(d => d.IdCompra == id);
+
+                if (tieneDetalles)
+                    return null;
+            }
 
             var proveedor = await _context.Proveedor
                 .FindAsync(dto.IdProveedor);
@@ -92,21 +87,15 @@ namespace VeterinariaAPI.Repositories
             if (proveedor == null)
                 return null;
 
-            var empleado = await _context.Empleado
-                .FindAsync(dto.IdEmpleado);
-
-            if (empleado == null)
-                return null;
-
             compra.Fecha = dto.Fecha;
             compra.Total = dto.Total;
             compra.IdProveedor = dto.IdProveedor;
-            compra.IdEmpleado = dto.IdEmpleado;
 
             await _context.SaveChangesAsync();
 
             return await GetById(id);
         }
+
 
         public async Task<bool> Delete(int id)
         {

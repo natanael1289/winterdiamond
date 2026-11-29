@@ -25,8 +25,5 @@ public partial class Veterinario
     public virtual Empleado IdEmpleadoNavigation { get; set; } = null!;
 
     [InverseProperty("IdVeterinarioNavigation")]
-    public virtual ICollection<Turno> Turno { get; set; } = new List<Turno>();
-
-    [InverseProperty("IdVeterinarioNavigation")]
-    public virtual ICollection<Vacunacion> Vacunacion { get; set; } = new List<Vacunacion>();
+    public virtual ICollection<Turno> Turno { get; set; } = new List<Turno>();    
 }

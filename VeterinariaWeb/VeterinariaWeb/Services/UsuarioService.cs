@@ -21,11 +21,6 @@ public class UsuarioService
             PasswordHash = dto.Password
         };
 
-        // Nota: Si Login no usa AuthenticatedApiClient, puedes seguir usando _http o agregar un método público en el cliente si es necesario. 
-        // Asumiendo que _apiClient usa un HttpClient interno, o puedes inyectar HttpClient si Login es anónimo:
-        // Pero si AuthenticatedApiClient usa el mismo HttpClient configurado, puedes usarlo directamente o inyectar HttpClient solo para el login.
-        // Aquí mantenemos la llamada directa o mediante _apiClient si este último permite peticiones anónimas (el cliente actual añade el token si existe, por lo que igual funciona).
-
         using var respuesta = await _apiClient.PostAsJsonAsync("api/Usuario/Login", datos);
 
         if (!respuesta.IsSuccessStatusCode)

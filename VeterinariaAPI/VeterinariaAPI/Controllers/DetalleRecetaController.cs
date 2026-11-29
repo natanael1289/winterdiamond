@@ -44,7 +44,7 @@ namespace VeterinariaAPI.Controllers
         public ActionResult<DetalleRecetaResponseDTO> Create(
             [FromBody] DetalleRecetaCreateDTO dto) // <-- Se añade [FromBody] explícitamente
         {
-            if (!_service.ReferenciasValidas(dto.IdReceta, dto.IdProducto))
+            if (!_service.ReferenciasValidas(dto.IdProducto))
             {
                 return BadRequest(new
                 {
@@ -65,16 +65,19 @@ namespace VeterinariaAPI.Controllers
         [HttpPut("{id}")]
         [Authorize(Roles = "Veterinario, Administrador")]
         public ActionResult<DetalleRecetaResponseDTO> Update(
-            int id, [FromBody] DetalleRecetaUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
+    int id, [FromBody] DetalleRecetaUpdateDTO dto)
         {
             if (_service.GetById(id) == null)
-                return NotFound(new { mensaje = "Detalle de receta no encontrado." });
+                return NotFound(new
+                {
+                    mensaje = "Detalle de receta no encontrado."
+                });
 
-            if (!_service.ReferenciasValidas(dto.IdReceta, dto.IdProducto))
+            if (!_service.ReferenciasValidas(dto.IdProducto))
             {
                 return BadRequest(new
                 {
-                    mensaje = "La receta o el producto no existen."
+                    mensaje = "El producto no existe."
                 });
             }
 

@@ -1,0 +1,238 @@
+﻿@page "/admin/vacunaciones"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador,Recepcionista,Veterinario")]
+
+@using VeterinariaWeb.Models.Vacunacion
+@using VeterinariaWeb.Services
+
+@inject VacunacionService VacunacionService
+@inject NavigationManager Navigation
+
+<PageTitle>Vacunaciones</PageTitle>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Vacunaciones</h2>
+            <p class="text-muted mb-0">Administración de las vacunas aplicadas a las mascotas.</p>
+        </div>
+
+        <button class="btn btn-primary" @onclick="IrACrear">
+            <i class="ti ti-plus me-1"></i>
+            Nueva vacunación
+        </button>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-2">Cargando vacunaciones...</p>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(error))
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body border-bottom">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <input type="text"
+                               class="form-control"
+                               placeholder="Buscar por mascota o vacuna..."
+                               @bind="busqueda"
+                               @bind:event="oninput" />
+                    </div>
+
+                    <div class="col-md-6 text-md-end mt-2 mt-md-0">
+                        <span class="text-muted">
+                            Total: @vacunacionesFiltradas.Count vacunaciones
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>Mascota</th>
+                            <th>Vacuna</th>
+                            <th>Fecha</th>
+                            <th>Próxima fecha</th>
+                            <th>Precio</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (vacunacionesFiltradas.Any())
+                        {
+                            @foreach (var vacunacion in vacunacionesFiltradas)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold">@vacunacion.NombreMascota</div>
+                                        <div class="text-muted small">@vacunacion.EspecieMascota</div>
+                                    </td>
+
+                                    <td>@vacunacion.NombreVacuna</td>
+                                    <td>@vacunacion.Fecha.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        @(vacunacion.ProximaFecha?.ToString("dd/MM/yyyy") ?? "No definida")
+                                    </td>
+                                    <td>$@vacunacion.Precio.ToString("N2")</td>
+                                    <td>
+                                        <div class="btn-list flex-nowrap">
+                                            <button class="btn btn-sm btn-outline-primary"
+                                                    @onclick="() => IrAEditar(vacunacion.IdVacunacion)">
+                                                Editar
+                                            </button>
+
+                                            <button class="btn btn-sm btn-outline-danger"
+                                                    @onclick="() => ConfirmarEliminar(vacunacion)">
+                                                Eliminar
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    No se encontraron vacunaciones.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@if (mostrarModalEliminar)
+{
+    <div class="vet-modal-backdrop">
+        <div class="vet-modal">
+            <div class="modal-header">
+                <h5 class="modal-title">Eliminar vacunación</h5>
+                <button type="button"
+                        class="btn-close"
+                        @onclick="CerrarModalEliminar">
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <p>
+                    ¿Estás seguro de que deseas eliminar el registro de vacunación
+                    de <strong>@nombreMascotaEliminar</strong>?
+                </p>
+
+                @if (!string.IsNullOrWhiteSpace(errorEliminar))
+                {
+                    <div class="alert alert-danger">@errorEliminar</div>
+                }
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-light"
+                        @onclick="CerrarModalEliminar">
+                    Cancelar
+                </button>
+
+                <button class="btn btn-danger"
+                        @onclick="EliminarVacunacion">
+                    Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<VacunacionResponseDTO> vacunaciones = new();    
+
+    private string busqueda = "";
+    private bool cargando = true;
+    private string? error;
+
+    private bool mostrarModalEliminar = false;
+    private int idVacunacionEliminar;
+    private string nombreMascotaEliminar = "";
+    private string? errorEliminar;
+
+    private List<VacunacionResponseDTO> vacunacionesFiltradas =>
+    vacunaciones.Where(v =>
+        v.NombreMascota.Contains(busqueda, StringComparison.OrdinalIgnoreCase) ||
+        v.NombreVacuna.Contains(busqueda, StringComparison.OrdinalIgnoreCase)
+    ).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarVacunaciones();
+    }
+
+    private async Task CargarVacunaciones()
+    {
+        try
+        {
+            cargando = true;
+            error = null;
+
+            vacunaciones = await VacunacionService.GetAll();            
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudieron cargar los datos: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }    
+
+    private void IrACrear()
+    {
+        Navigation.NavigateTo("/admin/vacunaciones/nuevo");
+    }
+
+    private void IrAEditar(int id)
+    {
+        Navigation.NavigateTo($"/admin/vacunaciones/editar/{id}");
+    }
+
+    private void ConfirmarEliminar(VacunacionResponseDTO vacunacion)
+    {
+        idVacunacionEliminar = vacunacion.IdVacunacion;        
+        errorEliminar = null;
+        mostrarModalEliminar = true;
+    }
+
+    private void CerrarModalEliminar()
+    {
+        mostrarModalEliminar = false;
+        errorEliminar = null;
+    }
+
+    private async Task EliminarVacunacion()
+    {
+        try
+        {
+            await VacunacionService.Eliminar(idVacunacionEliminar);
+
+            vacunaciones.RemoveAll(v =>
+                v.IdVacunacion == idVacunacionEliminar);
+
+            mostrarModalEliminar = false;
+        }
+        catch (Exception)
+        {
+            errorEliminar = "No se pudo eliminar la vacunación.";
+        }
+    }
+}

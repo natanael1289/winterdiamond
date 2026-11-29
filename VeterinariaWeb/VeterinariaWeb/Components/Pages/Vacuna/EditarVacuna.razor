@@ -1,0 +1,189 @@
+﻿@page "/admin/vacunas/editar/{id:int}"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador,Recepcionista,Veterinario")]
+
+@using VeterinariaWeb.Models.Vacuna
+@using VeterinariaWeb.Services
+
+@inject VacunaService VacunaService
+@inject NavigationManager Navigation
+
+<PageTitle>Editar vacuna</PageTitle>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Editar vacuna</h2>
+            <p class="text-muted mb-0">Modificar los datos de una vacuna existente.</p>
+        </div>
+
+        <button class="btn btn-outline-secondary"
+                @onclick="Volver">
+            <i class="ti ti-arrow-left me-1"></i>
+            Volver
+        </button>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-2">Cargando vacuna...</p>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorCarga))
+    {
+        <div class="alert alert-danger">
+            @errorCarga
+        </div>
+    }
+    else if (vacuna != null)
+    {
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Datos de la vacuna</h5>
+            </div>
+
+            <div class="card-body">
+                @if (!string.IsNullOrWhiteSpace(error))
+                {
+                    <div class="alert alert-danger">@error</div>
+                }
+
+                <EditForm Model="vacuna" OnValidSubmit="ActualizarVacuna">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Nombre *</label>
+                            <InputText class="form-control"
+                                       @bind-Value="vacuna.Nombre"
+                                       placeholder="Nombre de la vacuna" />
+                            <ValidationMessage For="@(() => vacuna.Nombre)" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Precio *</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="vacuna.Precio"
+                                         step="0.01"
+                                         min="0.01" />
+                            <ValidationMessage For="@(() => vacuna.Precio)" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Duración (meses)</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="vacuna.DuracionMeses"
+                                         min="1"
+                                         max="120" />
+                            <ValidationMessage For="@(() => vacuna.DuracionMeses)" />
+                            <small class="text-muted">
+                                Dejá el campo vacío si no corresponde.
+                            </small>
+                        </div>
+
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Descripción</label>
+                            <InputTextArea class="form-control"
+                                           @bind-Value="vacuna.Descripcion"
+                                           rows="3"
+                                           placeholder="Descripción de la vacuna" />
+                            <ValidationMessage For="@(() => vacuna.Descripcion)" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-3">
+                        <button type="button"
+                                class="btn btn-light"
+                                @onclick="Volver">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                disabled="@guardando">
+                            @(guardando ? "Guardando..." : "Guardar vacuna")
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int id { get; set; }
+
+    private VacunaUpdateDTO? vacuna;
+    private bool cargando = true;
+    private bool guardando = false;
+    private string? error;
+    private string? errorCarga;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarVacuna();
+    }
+
+    private async Task CargarVacuna()
+    {
+        try
+        {
+            cargando = true;
+            errorCarga = null;
+
+            var vacunaExistente = await VacunaService.GetById(id);
+
+            if (vacunaExistente == null)
+            {
+                errorCarga = "No se encontró la vacuna solicitada.";
+                return;
+            }
+
+            vacuna = new VacunaUpdateDTO
+            {
+                Nombre = vacunaExistente.Nombre,
+                Descripcion = vacunaExistente.Descripcion,
+                DuracionMeses = vacunaExistente.DuracionMeses,
+                Precio = vacunaExistente.Precio
+            };
+        }
+        catch (Exception ex)
+        {
+            errorCarga = $"No se pudo cargar la vacuna: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task ActualizarVacuna()
+    {
+        try
+        {
+            guardando = true;
+            error = null;
+
+            await VacunaService.Update(id, vacuna!);
+
+            Navigation.NavigateTo("/admin/vacunas");
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudo actualizar la vacuna: {ex.Message}";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/admin/vacunas");
+    }
+}

@@ -1,0 +1,115 @@
+﻿@page "/admin/proveedores/nuevo"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador,Recepcionista")]
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using VeterinariaWeb.Models.Proveedor
+@using VeterinariaWeb.Services
+@inject ProveedorService ProveedorService
+@inject NavigationManager Navigation
+
+<PageTitle>Nuevo proveedor</PageTitle>
+
+<div class="container-xl">
+    <div class="page-header mb-4">
+        <div>
+            <h2 class="page-title">Nuevo proveedor</h2>
+            <div class="text-secondary">
+                Registrá un nuevo proveedor de la veterinaria.
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <EditForm Model="nuevoProveedor" OnValidSubmit="GuardarProveedor">
+                <DataAnnotationsValidator />
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre *</label>
+                    <InputText class="form-control"
+                               @bind-Value="nuevoProveedor.Nombre"
+                               placeholder="Nombre del proveedor" />
+                    <ValidationMessage For="@(() => nuevoProveedor.Nombre)" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Teléfono</label>
+                    <InputText class="form-control"
+                               @bind-Value="nuevoProveedor.Telefono"
+                               placeholder="Teléfono de contacto" />
+                    <ValidationMessage For="@(() => nuevoProveedor.Telefono)" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Correo electrónico</label>
+                    <InputText class="form-control"
+                               @bind-Value="nuevoProveedor.Mail"
+                               placeholder="correo@ejemplo.com" />
+                    <ValidationMessage For="@(() => nuevoProveedor.Mail)" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Dirección</label>
+                    <InputText class="form-control"
+                               @bind-Value="nuevoProveedor.Direccion"
+                               placeholder="Dirección del proveedor" />
+                    <ValidationMessage For="@(() => nuevoProveedor.Direccion)" />
+                </div>
+
+                @if (!string.IsNullOrEmpty(error))
+                {
+                    <div class="alert alert-danger">@error</div>
+                }
+
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button"
+                            class="btn btn-secondary"
+                            @onclick="Volver">
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            disabled="@guardando">
+                        @(guardando ? "Guardando..." : "Guardar proveedor")
+                    </button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ProveedorCreateDTO nuevoProveedor = new();
+
+    private bool guardando = false;
+    private string? error;
+
+    private async Task GuardarProveedor()
+    {
+        try
+        {
+            guardando = true;
+            error = null;
+
+            await ProveedorService.Create(nuevoProveedor);
+
+            Navigation.NavigateTo("/admin/proveedores");
+        }
+        catch (Exception ex)
+        {
+            error = "No se pudo guardar el proveedor: " + ex.Message;
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/admin/proveedores");
+    }
+}

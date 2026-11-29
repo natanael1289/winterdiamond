@@ -1,0 +1,282 @@
+﻿@page "/admin/vacunaciones/editar/{id:int}"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador,Recepcionista,Veterinario")]
+
+@using VeterinariaWeb.Models.Vacunacion
+@using VeterinariaWeb.Models.Mascota
+@using VeterinariaWeb.Models.Vacuna
+@using VeterinariaWeb.Services
+
+@inject VacunacionService VacunacionService
+@inject MascotaService MascotaService
+@inject VacunaService VacunaService
+@inject NavigationManager Navigation
+
+<PageTitle>Editar vacunación</PageTitle>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Editar vacunación</h2>
+            <p class="text-muted mb-0">Modificar los datos de la vacunación registrada.</p>
+        </div>
+
+        <button class="btn btn-outline-secondary" @onclick="Volver">
+            Volver
+        </button>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-2">Cargando datos...</p>
+        </div>
+    }
+    else if (vacunacion == null)
+    {
+        <div class="alert alert-warning">
+            No se encontró la vacunación solicitada.
+        </div>
+
+        <button class="btn btn-outline-secondary" @onclick="Volver">
+            Volver al listado
+        </button>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Datos de la vacunación</h5>
+            </div>
+
+            <div class="card-body">
+                @if (!string.IsNullOrWhiteSpace(error))
+                {
+                    <div class="alert alert-danger">@error</div>
+                }
+
+                <EditForm Model="vacunacion" OnValidSubmit="GuardarCambios">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Mascota *</label>
+                            <InputSelect TValue="int"
+                                         class="form-select"
+                                         @bind-Value="vacunacion.IdMascota">
+                                <option value="0">Seleccione una mascota</option>
+
+                                @foreach (var mascota in mascotas)
+                                {
+                                    <option value="@mascota.IdMascota">
+                                        @mascota.Nombre - @mascota.Especie
+                                        (@mascota.NombreCliente)
+                                    </option>
+                                }
+                            </InputSelect>
+
+                            <ValidationMessage For="@(() => vacunacion.IdMascota)" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Vacuna *</label>
+
+                            <InputSelect TValue="int"
+                                         class="form-select"
+                                         @bind-Value="vacunacion.IdVacuna"
+                                         @bind-Value:after="ActualizarDatosVacuna">
+                                <option value="0">Seleccione una vacuna</option>
+
+                                @foreach (var vacuna in vacunas)
+                                {
+                                    <option value="@vacuna.IdVacuna">
+                                        @vacuna.Nombre
+                                    </option>
+                                }
+                            </InputSelect>
+
+                            <ValidationMessage For="@(() => vacunacion.IdVacuna)" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Fecha de aplicación *</label>
+
+                            <InputDate TValue="DateTime"
+                                       class="form-control"
+                                       @bind-Value="vacunacion.Fecha"
+                                       @bind-Value:after="ActualizarFechaProxima"
+                                       Type="InputDateType.Date" />
+
+                            <ValidationMessage For="@(() => vacunacion.Fecha)" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Próxima fecha</label>
+
+                            <InputDate TValue="DateTime?"
+                                       class="form-control"
+                                       @bind-Value="vacunacion.ProximaFecha"
+                                       Type="InputDateType.Date" 
+                                       disabled/>
+
+                            <ValidationMessage For="@(() => vacunacion.ProximaFecha)" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Precio *</label>
+
+                            <InputNumber class="form-control"
+                                         @bind-Value="vacunacion.Precio"
+                                         step="0.01"
+                                         min="0.01" />
+
+                            <ValidationMessage For="@(() => vacunacion.Precio)" />
+                        </div>
+
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Observaciones</label>
+
+                            <InputTextArea class="form-control"
+                                           @bind-Value="vacunacion.Observaciones"
+                                           rows="3"
+                                           placeholder="Observaciones sobre la aplicación..." />
+
+                            <ValidationMessage For="@(() => vacunacion.Observaciones)" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-3">
+                        <button type="button"
+                                class="btn btn-light"
+                                @onclick="Volver">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                disabled="@guardando">
+                            @(guardando ? "Guardando..." : "Guardar cambios")
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int id { get; set; }
+
+    private VacunacionUpdateDTO? vacunacion;
+    private List<MascotaResponseDTO> mascotas = new();
+    private List<VacunaResponseDTO> vacunas = new();
+
+    private bool cargando = true;
+    private bool guardando = false;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarDatos();
+    }
+
+    private async Task CargarDatos()
+    {
+        try
+        {
+            cargando = true;
+            error = null;
+
+            mascotas = await MascotaService.GetAll();
+            vacunas = await VacunaService.GetAll();
+
+            var vacunacionActual = await VacunacionService.GetById(id);
+
+            if (vacunacionActual == null)
+            {
+                vacunacion = null;
+                return;
+            }
+
+            vacunacion = new VacunacionUpdateDTO
+            {
+                Fecha = vacunacionActual.Fecha,
+                ProximaFecha = vacunacionActual.ProximaFecha,
+                Precio = vacunacionActual.Precio,
+                Observaciones = vacunacionActual.Observaciones,
+                IdMascota = vacunacionActual.IdMascota,
+                IdVacuna = vacunacionActual.IdVacuna
+            };
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudieron cargar los datos: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void ActualizarDatosVacuna()
+    {
+        var vacunaSeleccionada = vacunas
+            .FirstOrDefault(v => v.IdVacuna == vacunacion!.IdVacuna);
+
+        if (vacunaSeleccionada == null)
+        {
+            vacunacion!.Precio = 0;
+            vacunacion.ProximaFecha = null;
+            return;
+        }
+
+        vacunacion!.Precio = vacunaSeleccionada.Precio;
+
+        ActualizarFechaProxima();
+    }
+
+    private void ActualizarFechaProxima()
+    {
+        var vacunaSeleccionada = vacunas
+            .FirstOrDefault(v => v.IdVacuna == vacunacion!.IdVacuna);
+
+        if (vacunaSeleccionada?.DuracionMeses.HasValue == true)
+        {
+            vacunacion!.ProximaFecha = vacunacion.Fecha.AddMonths(
+                vacunaSeleccionada.DuracionMeses.Value);
+        }
+        else
+        {
+            vacunacion!.ProximaFecha = null;
+        }
+    }
+
+    private async Task GuardarCambios()
+    {
+        try
+        {
+            guardando = true;
+            error = null;
+
+            await VacunacionService.Actualizar(id, vacunacion!);
+
+            Navigation.NavigateTo("/admin/vacunaciones");
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudieron guardar los cambios: {ex.Message}";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/admin/vacunaciones");
+    }
+}

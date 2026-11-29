@@ -5,7 +5,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace VeterinariaAPI.Models;
 
 [Table("compra")]
-[Index("IdEmpleado", Name = "FK_Compra_Empleado")]
 [Index("IdProveedor", Name = "FK_Compra_Proveedor")]
 public partial class Compra
 {
@@ -18,16 +17,10 @@ public partial class Compra
     [Precision(10)]
     public decimal Total { get; set; }
 
-    public int IdProveedor { get; set; }
-
-    public int IdEmpleado { get; set; }
+    public int IdProveedor { get; set; }    
 
     [InverseProperty("IdCompraNavigation")]
-    public virtual ICollection<Detallecompra> Detallecompra { get; set; } = new List<Detallecompra>();
-
-    [ForeignKey("IdEmpleado")]
-    [InverseProperty("Compra")]
-    public virtual Empleado IdEmpleadoNavigation { get; set; } = null!;
+    public virtual ICollection<Detallecompra> Detallecompra { get; set; } = new List<Detallecompra>();    
 
     [ForeignKey("IdProveedor")]
     [InverseProperty("Compra")]

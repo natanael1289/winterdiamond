@@ -6,8 +6,6 @@
         public DateTime Fecha { get; set; }
         public decimal Total { get; set; }
         public int? IdCliente { get; set; }
-        public string? NombreCliente { get; set; }
-        public int IdEmpleado { get; set; }
-        public string NombreEmpleado { get; set; } = null!;
+        public string? NombreCliente { get; set; }        
     }
 }

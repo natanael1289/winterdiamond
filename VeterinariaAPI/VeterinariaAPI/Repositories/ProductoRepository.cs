@@ -24,10 +24,10 @@ namespace VeterinariaAPI.Repositories
                     Descripcion = p.Descripcion,
                     CostoCompra = p.CostoCompra,
                     PrecioVenta = p.PrecioVenta,
-                    Stock = p.Stock,
-                    StockMinimo = p.StockMinimo,
+                    Stock = p.Stock,                    
                     IdCategoria = p.IdCategoria,
-                    NombreCategoria = p.IdCategoriaNavigation.Nombre
+                    NombreCategoria = p.IdCategoriaNavigation.Nombre,
+                    ImageUrl = p.ImageUrl
                 })
                 .ToListAsync();
         }
@@ -43,10 +43,10 @@ namespace VeterinariaAPI.Repositories
                     Descripcion = p.Descripcion,
                     CostoCompra = p.CostoCompra,
                     PrecioVenta = p.PrecioVenta,
-                    Stock = p.Stock,
-                    StockMinimo = p.StockMinimo,
+                    Stock = p.Stock,                    
                     IdCategoria = p.IdCategoria,
-                    NombreCategoria = p.IdCategoriaNavigation.Nombre
+                    NombreCategoria = p.IdCategoriaNavigation.Nombre,
+                    ImageUrl = p.ImageUrl
                 })
                 .FirstOrDefaultAsync();
         }
@@ -66,8 +66,7 @@ namespace VeterinariaAPI.Repositories
                 Descripcion = dto.Descripcion,
                 CostoCompra = dto.CostoCompra,
                 PrecioVenta = dto.PrecioVenta,
-                Stock = dto.Stock,
-                StockMinimo = dto.StockMinimo,
+                Stock = dto.Stock,                
                 IdCategoria = dto.IdCategoria
             };
 
@@ -82,8 +81,7 @@ namespace VeterinariaAPI.Repositories
                 Descripcion = producto.Descripcion,
                 CostoCompra = producto.CostoCompra,
                 PrecioVenta = producto.PrecioVenta,
-                Stock = producto.Stock,
-                StockMinimo = producto.StockMinimo,
+                Stock = producto.Stock,                
                 IdCategoria = producto.IdCategoria,
                 NombreCategoria = categoria.Nombre
             };
@@ -107,8 +105,7 @@ namespace VeterinariaAPI.Repositories
             producto.Descripcion = dto.Descripcion;
             producto.CostoCompra = dto.CostoCompra;
             producto.PrecioVenta = dto.PrecioVenta;
-            producto.Stock = dto.Stock;
-            producto.StockMinimo = dto.StockMinimo;
+            producto.Stock = dto.Stock;            
             producto.IdCategoria = dto.IdCategoria;
 
             await _context.SaveChangesAsync();
@@ -120,8 +117,7 @@ namespace VeterinariaAPI.Repositories
                 Descripcion = producto.Descripcion,
                 CostoCompra = producto.CostoCompra,
                 PrecioVenta = producto.PrecioVenta,
-                Stock = producto.Stock,
-                StockMinimo = producto.StockMinimo,
+                Stock = producto.Stock,                
                 IdCategoria = producto.IdCategoria,
                 NombreCategoria = categoria.Nombre
             };
@@ -135,6 +131,24 @@ namespace VeterinariaAPI.Repositories
                 return false;
 
             _context.Producto.Remove(producto);
+
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+        public async Task<bool> UpdateImage(
+    int id,
+    string imageUrl,
+    string imageKey)
+        {
+            var producto = await _context.Producto.FindAsync(id);
+
+            if (producto == null)
+                return false;
+
+            producto.ImageUrl = imageUrl;
+            producto.ImageKey = imageKey;
 
             await _context.SaveChangesAsync();
 

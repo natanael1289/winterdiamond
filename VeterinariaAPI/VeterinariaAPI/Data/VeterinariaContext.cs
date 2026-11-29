@@ -89,11 +89,7 @@ public partial class VeterinariaContext : DbContext
 
         modelBuilder.Entity<Compra>(entity =>
         {
-            entity.HasKey(e => e.IdCompra).HasName("PRIMARY");
-
-            entity.HasOne(d => d.IdEmpleadoNavigation).WithMany(p => p.Compra)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Compra_Empleado");
+            entity.HasKey(e => e.IdCompra).HasName("PRIMARY");            
 
             entity.HasOne(d => d.IdProveedorNavigation).WithMany(p => p.Compra)
                 .OnDelete(DeleteBehavior.ClientSetNull)
@@ -318,22 +314,14 @@ public partial class VeterinariaContext : DbContext
 
             entity.HasOne(d => d.IdVacunaNavigation).WithMany(p => p.Vacunacion)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Vacunacion_Vacuna");
-
-            entity.HasOne(d => d.IdVeterinarioNavigation).WithMany(p => p.Vacunacion)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Vacunacion_Veterinario");
+                .HasConstraintName("FK_Vacunacion_Vacuna");            
         });
 
         modelBuilder.Entity<Venta>(entity =>
         {
             entity.HasKey(e => e.IdVenta).HasName("PRIMARY");
 
-            entity.HasOne(d => d.IdClienteNavigation).WithMany(p => p.Venta).HasConstraintName("FK_Venta_Cliente");
-
-            entity.HasOne(d => d.IdEmpleadoNavigation).WithMany(p => p.Venta)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Venta_Empleado");
+            entity.HasOne(d => d.IdClienteNavigation).WithMany(p => p.Venta).HasConstraintName("FK_Venta_Cliente");            
         });
 
         modelBuilder.Entity<Veterinario>(entity =>

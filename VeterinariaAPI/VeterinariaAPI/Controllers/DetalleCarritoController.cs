@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
+﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VeterinariaAPI.DTOs.DetalleCarrito;
 using VeterinariaAPI.Services;
@@ -7,7 +8,7 @@ namespace VeterinariaAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize] // Exige que cualquier petición tenga un token JWT válido por defecto
+    [Authorize]
     public class DetalleCarritoController : ControllerBase
     {
         private readonly DetalleCarritoService _service;
@@ -17,18 +18,18 @@ namespace VeterinariaAPI.Controllers
             _service = service;
         }
 
-        // Ver todos los detalles de carritos: Tarea de supervisión para Recepcionistas y Administradores
+        // Ver todos los detalles de carritos
         [HttpGet]
-        [Authorize(Roles = "Recepcionista, Administrador")]
+        [Authorize(Roles = "Recepcionista,Administrador")]
         public async Task<ActionResult<List<DetalleCarritoResponseDTO>>> GetAll()
         {
             var detalles = await _service.GetAll();
             return Ok(detalles);
         }
 
-        // Ver un detalle específico por ID: Accesible para Clientes y Personal autorizado
+        // Ver un detalle específico
         [HttpGet("{id}")]
-        [Authorize(Roles = "Cliente, Recepcionista, Administrador")]
+        [Authorize(Roles = "Recepcionista,Administrador")]
         public async Task<ActionResult<DetalleCarritoResponseDTO>> GetById(int id)
         {
             var detalle = await _service.GetById(id);
@@ -39,17 +40,17 @@ namespace VeterinariaAPI.Controllers
             return Ok(detalle);
         }
 
-        // Agregar un producto al carrito: Permitido para Clientes y Personal
+        // Crear un detalle
         [HttpPost]
-        [Authorize(Roles = "Cliente, Recepcionista, Administrador")]
+        [Authorize(Roles = "Recepcionista,Administrador")]
         public async Task<ActionResult<DetalleCarritoResponseDTO>> Create(
-            [FromBody] DetalleCarritoCreateDTO dto) // <-- Se añade [FromBody] explícitamente
+            [FromBody] DetalleCarritoCreateDTO dto)
         {
             var detalle = await _service.Create(dto);
 
             if (detalle == null)
                 return BadRequest(
-                    "El carrito o el producto no existen, o el producto ya está en ese carrito.");
+                    "No se pudo agregar el producto. Verifique el carrito, el producto y el stock disponible.");
 
             return CreatedAtAction(
                 nameof(GetById),
@@ -57,24 +58,25 @@ namespace VeterinariaAPI.Controllers
                 detalle);
         }
 
-        // Actualizar la cantidad o datos de un ítem en el carrito: Permitido para Clientes y Personal
+        // Actualizar un detalle
         [HttpPut("{id}")]
-        [Authorize(Roles = "Cliente, Recepcionista, Administrador")]
+        [Authorize(Roles = "Recepcionista,Administrador")]
         public async Task<ActionResult<DetalleCarritoResponseDTO>> Update(
-            int id, [FromBody] DetalleCarritoUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
+            int id,
+            [FromBody] DetalleCarritoUpdateDTO dto)
         {
             var detalle = await _service.Update(id, dto);
 
             if (detalle == null)
                 return BadRequest(
-                    "No se encontró el detalle, el carrito o el producto, o el producto ya está en ese carrito.");
+                    "No se pudo actualizar el detalle. Verifique los datos y el stock disponible.");
 
             return Ok(detalle);
         }
 
-        // Eliminar un producto del carrito: Permitido para Clientes y Personal
+        // Eliminar un detalle
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Cliente, Recepcionista, Administrador")]
+        [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Delete(int id)
         {
             bool eliminado = await _service.Delete(id);

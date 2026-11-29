@@ -1,0 +1,281 @@
+﻿@page "/admin/productos"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador,Recepcionista")]
+
+@using VeterinariaWeb.Models.Producto
+@using VeterinariaWeb.Services
+@inject ProductoService ProductoService
+@inject NavigationManager Navigation
+
+<PageTitle>Productos</PageTitle>
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="mb-1">Productos</h3>
+            <p class="text-muted mb-0">
+                Administración del catálogo y control de stock.
+            </p>
+        </div>
+
+        <button class="btn btn-primary"
+                @onclick="IrACrear">
+            <i class="ti ti-plus me-1"></i>
+            Nuevo producto
+        </button>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-2">Cargando productos...</p>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-danger">
+            @error
+        </div>
+    }
+    else
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <label class="form-label">Buscar producto</label>
+                        <input class="form-control"
+                               placeholder="Nombre o categoría..."
+                               @bind="busqueda"
+                               @bind:event="oninput" />
+                    </div>
+
+                    <div class="col-md-6 mt-3 mt-md-0">
+                        <div class="d-flex gap-3 flex-wrap">
+                            <div>
+                                <small class="text-muted">Total de productos</small>
+                                <h4 class="mb-0">@productos.Count</h4>
+                            </div>                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Costo compra</th>
+                            <th>Precio venta</th>
+                            <th>Stock</th>                      
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (productosFiltrados.Any())
+                        {
+                            @foreach (var producto in productosFiltrados)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">
+                                            @producto.Nombre
+                                        </div>
+                                        @if (!string.IsNullOrWhiteSpace(producto.Descripcion))
+                                        {
+                                            <small class="text-muted">
+                                                @producto.Descripcion
+                                            </small>
+                                        }
+                                    </td>
+
+                                    <td>@producto.NombreCategoria</td>
+
+                                    <td>
+                                        @producto.CostoCompra.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        @producto.PrecioVenta.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        <span class="fw-semibold">
+                                            @producto.Stock
+                                        </span>
+                                    </td>                                       
+
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-outline-primary me-1"
+                                                @onclick="() => IrAEditar(producto.IdProducto)">
+                                            Editar
+                                        </button>
+
+                                        <button class="btn btn-sm btn-outline-danger"
+                                                @onclick="() => ConfirmarEliminar(producto.IdProducto, producto.Nombre)">
+                                            Eliminar
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    No se encontraron productos.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@if (mostrarModalEliminar)
+{
+    <div class="vet-modal-backdrop">
+        <div class="vet-modal">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Eliminar producto</h5>
+
+                <button class="btn-close"
+                        @onclick="CerrarModalEliminar">
+                </button>
+            </div>
+
+            <p>
+                ¿Estás seguro de que querés eliminar el producto
+                <strong>@nombreProductoEliminar</strong>?
+            </p>
+
+            <p class="text-muted small">
+                Esta acción puede no estar permitida si el producto tiene
+                registros asociados, como ventas o compras.
+            </p>
+
+            @if (!string.IsNullOrEmpty(errorEliminar))
+            {
+                <div class="alert alert-danger">
+                    @errorEliminar
+                </div>
+            }
+
+            <div class="d-flex justify-content-end gap-2">
+                <button class="btn btn-light"
+                        @onclick="CerrarModalEliminar"
+                        disabled="@eliminando">
+                    Cancelar
+                </button>
+
+                <button class="btn btn-danger"
+                        disabled="@eliminando"
+                        @onclick="EliminarProducto">
+                    @(eliminando ? "Eliminando..." : "Eliminar")
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<ProductoResponseDTO> productos = new();
+
+    private string busqueda = string.Empty;
+    private bool cargando = true;
+    private string? error;
+
+    private bool mostrarModalEliminar;
+    private bool eliminando;
+    private int idProductoEliminar;
+    private string nombreProductoEliminar = string.Empty;
+    private string? errorEliminar;
+
+    private IEnumerable<ProductoResponseDTO> productosFiltrados =>
+        productos.Where(p =>
+            p.Nombre.Contains(busqueda, StringComparison.OrdinalIgnoreCase) ||
+            (p.NombreCategoria ?? "").Contains(busqueda, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarProductos();
+    }
+
+    private async Task CargarProductos()
+    {
+        try
+        {
+            cargando = true;
+            error = null;
+
+            productos = await ProductoService.GetAll();
+        }
+        catch (Exception ex)
+        {
+            error = "No se pudieron cargar los productos: " + ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void IrACrear()
+    {
+        Navigation.NavigateTo("/admin/productos/nuevo");
+    }
+
+    private void IrAEditar(int id)
+    {
+        Navigation.NavigateTo($"/admin/productos/editar/{id}");
+    }
+
+    private void ConfirmarEliminar(int id, string nombre)
+    {
+        idProductoEliminar = id;
+        nombreProductoEliminar = nombre;
+        errorEliminar = null;
+        mostrarModalEliminar = true;
+    }
+
+    private void CerrarModalEliminar()
+    {
+        if (eliminando)
+            return;
+
+        mostrarModalEliminar = false;
+        errorEliminar = null;
+    }
+
+    private async Task EliminarProducto()
+    {
+        try
+        {
+            eliminando = true;
+            errorEliminar = null;
+
+            await ProductoService.Delete(idProductoEliminar);
+
+            productos.RemoveAll(p => p.IdProducto == idProductoEliminar);
+
+            mostrarModalEliminar = false;
+        }
+        catch (Exception ex)
+        {
+            errorEliminar = "No se pudo eliminar el producto: " + ex.Message;
+        }
+        finally
+        {
+            eliminando = false;
+        }
+    }
+}

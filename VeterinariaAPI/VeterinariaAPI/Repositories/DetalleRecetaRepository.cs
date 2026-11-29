@@ -49,10 +49,9 @@ public class DetalleRecetaRepository
             .FirstOrDefault();
     }
 
-    public bool ReferenciasValidas(int idReceta, int idProducto)
+    public bool ReferenciasValidas(int idProducto)
     {
-        return _context.Receta.Any(r => r.IdReceta == idReceta)
-            && _context.Producto.Any(p => p.IdProducto == idProducto);
+        return _context.Producto.Any(p => p.IdProducto == idProducto);
     }
 
     public DetalleRecetaResponseDTO Create(DetalleRecetaCreateDTO dto)
@@ -80,8 +79,7 @@ public class DetalleRecetaRepository
 
         if (detalle == null)
             return null;
-
-        detalle.IdReceta = dto.IdReceta;
+        
         detalle.IdProducto = dto.IdProducto;
         detalle.Cantidad = dto.Cantidad;
         detalle.Dosis = dto.Dosis;

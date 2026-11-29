@@ -23,11 +23,15 @@ public partial class Producto
     [Precision(10)]
     public decimal PrecioVenta { get; set; }
 
-    public int Stock { get; set; }
-
-    public int StockMinimo { get; set; }
+    public int Stock { get; set; }    
 
     public int IdCategoria { get; set; }
+
+    [StringLength(500)]
+    public string? ImageUrl { get; set; } = string.Empty;
+
+    [StringLength(255)]
+    public string? ImageKey { get; set; } = string.Empty;
 
     [InverseProperty("IdProductoNavigation")]
     public virtual ICollection<Detallecarrito> Detallecarrito { get; set; } = new List<Detallecarrito>();

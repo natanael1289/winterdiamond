@@ -1,23 +1,30 @@
-﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
+﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using VeterinariaAPI.DTOs.Carrito;
+using VeterinariaAPI.DTOs.DetalleCarrito;
 using VeterinariaAPI.Services;
 
 namespace VeterinariaAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize] // Exige que cualquier petición tenga un token JWT válido por defecto
+    [Authorize]
     public class CarritoController : ControllerBase
     {
         private readonly CarritoService _service;
+        private readonly DetalleCarritoService _detalleService;
 
-        public CarritoController(CarritoService service)
+        public CarritoController(
+            CarritoService service,
+            DetalleCarritoService detalleService)
         {
             _service = service;
+            _detalleService = detalleService;
         }
 
-        // Ver todos los carritos: Generalmente una tarea de supervisión para Administradores y Recepcionistas
+        // Ver todos los carritos: Administradores y Recepcionistas.
         [HttpGet]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> GetAll([FromQuery] string? orden = null)
@@ -26,9 +33,9 @@ namespace VeterinariaAPI.Controllers
             return Ok(carritos);
         }
 
-        // Ver un carrito por ID: Accesible para el personal o el cliente dueño del carrito
-        [HttpGet("{id}")]
-        [Authorize(Roles = "Cliente, Recepcionista, Administrador")]
+        // Consultar un carrito por ID: solamente personal autorizado.
+        [HttpGet("{id:int}")]
+        [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> GetById(int id)
         {
             var carrito = await _service.GetById(id);
@@ -39,11 +46,10 @@ namespace VeterinariaAPI.Controllers
             return Ok(carrito);
         }
 
-        // Crear un carrito: Permitido para Clientes (al armar su compra) y Recepcionistas/Administradores
+        // Crear carritos manualmente: solamente personal autorizado.
         [HttpPost]
-        [Authorize(Roles = "Cliente, Recepcionista, Administrador")]
-        public async Task<IActionResult> Create(
-            [FromBody] CarritoCreateDTO dto) // <-- Se añade [FromBody] explícitamente
+        [Authorize(Roles = "Recepcionista, Administrador")]
+        public async Task<IActionResult> Create([FromBody] CarritoCreateDTO dto)
         {
             var nuevo = await _service.Create(dto);
 
@@ -57,11 +63,11 @@ namespace VeterinariaAPI.Controllers
                 nuevo);
         }
 
-        // Actualizar un carrito: Accesible para Clientes y Personal autorizado
-        [HttpPut("{id}")]
-        [Authorize(Roles = "Cliente, Recepcionista, Administrador")]
+        // Actualizar carritos: solamente personal autorizado.
+        [HttpPut("{id:int}")]
+        [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Update(
-            int id, [FromBody] CarritoUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
+            int id, [FromBody] CarritoUpdateDTO dto)
         {
             var carrito = await _service.Update(id, dto);
 
@@ -72,15 +78,104 @@ namespace VeterinariaAPI.Controllers
             return Ok(carrito);
         }
 
-        // Eliminar un carrito: Permitido para el Cliente (vaciar/borrar carrito) o el Administrador
-        [HttpDelete("{id}")]
-        [Authorize(Roles = "Cliente, Recepcionista, Administrador")]
+        // Eliminar carritos: solamente Administradores.
+        [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Delete(int id)
         {
             var eliminado = await _service.Delete(id);
 
             if (!eliminado)
                 return NotFound("No se encontró el carrito a eliminar.");
+
+            return NoContent();
+        }
+
+        // Obtener el carrito del cliente autenticado.
+        // Si no existe, se crea automáticamente.
+        [HttpGet("mio")]
+        [Authorize(Roles = "Cliente")]
+        public async Task<IActionResult> GetMiCarrito()
+        {
+            var claim = User.FindFirstValue("IdCliente");
+
+            if (!int.TryParse(claim, out var idCliente))
+                return Unauthorized(
+                    "La cuenta no está vinculada a un cliente.");
+
+            var carrito = await _service.GetOrCreateByCliente(idCliente);
+
+            if (carrito == null)
+                return NotFound(
+                    "No se encontró el cliente asociado a la cuenta.");
+
+            return Ok(carrito);
+        }
+
+        // Agregar un producto al carrito del cliente autenticado.
+        [HttpPost("mio/productos")]
+        [Authorize(Roles = "Cliente")]
+        public async Task<IActionResult> AgregarProducto(
+            [FromBody] DetalleCarritoClienteCreateDTO dto)
+        {
+            var claim = User.FindFirstValue("IdCliente");
+
+            if (!int.TryParse(claim, out var idCliente))
+                return Unauthorized("La cuenta no está vinculada a un cliente.");
+
+            var carrito = await _service.GetOrCreateByCliente(idCliente);
+
+            if (carrito == null)
+                return NotFound("No se encontró el carrito del cliente.");
+
+            var detalle = await _detalleService.AgregarProductoCliente(
+                carrito.IdCarrito, dto);
+
+            if (detalle == null)
+                return BadRequest(
+                    "No se pudo agregar el producto. Verifique que exista y que haya stock suficiente.");
+
+            return Ok(detalle);
+        }
+
+        // Modificar la cantidad de un producto del carrito.
+        [HttpPut("mio/productos/{idProducto:int}")]
+        [Authorize(Roles = "Cliente")]
+        public async Task<IActionResult> ActualizarCantidad(
+            int idProducto,
+            [FromBody] DetalleCarritoCantidadDTO dto)
+        {
+            var claim = User.FindFirstValue("IdCliente");
+
+            if (!int.TryParse(claim, out var idCliente))
+                return Unauthorized("La cuenta no está vinculada a un cliente.");
+
+            var detalle = await _detalleService.ActualizarCantidadCliente(
+                idCliente, idProducto, dto.Cantidad);
+
+            if (detalle == null)
+                return BadRequest(
+                    "No se pudo actualizar el producto. Verifique que pertenezca a su carrito y que haya stock suficiente.");
+
+            return Ok(detalle);
+        }
+
+        // Eliminar un producto del carrito.
+        [HttpDelete("mio/productos/{idProducto:int}")]
+        [Authorize(Roles = "Cliente")]
+        public async Task<IActionResult> EliminarProducto(int idProducto)
+        {
+            var claim = User.FindFirstValue("IdCliente");
+
+            if (!int.TryParse(claim, out var idCliente))
+                return Unauthorized("La cuenta no está vinculada a un cliente.");
+
+            var eliminado = await _detalleService.EliminarProductoCliente(
+                idCliente, idProducto);
+
+            if (!eliminado)
+                return NotFound(
+                    "No se encontró ese producto en tu carrito.");
 
             return NoContent();
         }

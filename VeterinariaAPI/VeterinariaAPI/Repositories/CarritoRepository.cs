@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
 using VeterinariaAPI.DTOs.Carrito;
+using VeterinariaAPI.DTOs.DetalleCarrito;
 using VeterinariaAPI.Models;
 
 namespace VeterinariaAPI.Repositories
@@ -23,7 +24,23 @@ namespace VeterinariaAPI.Repositories
                     IdCliente = c.IdCliente,
                     NombreCliente = c.IdClienteNavigation.Nombre + " "
                         + c.IdClienteNavigation.Apellido,
-                    FechaCreacion = c.FechaCreacion
+                    FechaCreacion = c.FechaCreacion,
+
+                    Detalles = c.Detallecarrito.Select(d =>
+                        new DetalleCarritoResponseDTO
+                        {
+                            IdDetalleCarrito = d.IdDetalleCarrito,
+                            IdCarrito = d.IdCarrito,
+                            IdProducto = d.IdProducto,
+                            NombreProducto = d.IdProductoNavigation.Nombre,
+                            ImageUrl = d.IdProductoNavigation.ImageUrl,
+                            PrecioVenta = d.IdProductoNavigation.PrecioVenta,
+                            Cantidad = d.Cantidad,
+                            Subtotal = d.IdProductoNavigation.PrecioVenta * d.Cantidad
+                        }).ToList(),
+
+                    Total = c.Detallecarrito.Sum(d =>
+                        (decimal?)(d.IdProductoNavigation.PrecioVenta * d.Cantidad)) ?? 0m
                 });
 
             if (string.Equals(orden, "az", StringComparison.OrdinalIgnoreCase))
@@ -42,16 +59,90 @@ namespace VeterinariaAPI.Repositories
                     IdCliente = c.IdCliente,
                     NombreCliente = c.IdClienteNavigation.Nombre + " "
                         + c.IdClienteNavigation.Apellido,
-                    FechaCreacion = c.FechaCreacion
+                    FechaCreacion = c.FechaCreacion,
+
+                    Detalles = c.Detallecarrito.Select(d =>
+                        new DetalleCarritoResponseDTO
+                        {
+                            IdDetalleCarrito = d.IdDetalleCarrito,
+                            IdCarrito = d.IdCarrito,
+                            IdProducto = d.IdProducto,
+                            NombreProducto = d.IdProductoNavigation.Nombre,
+                            ImageUrl = d.IdProductoNavigation.ImageUrl,
+                            PrecioVenta = d.IdProductoNavigation.PrecioVenta,
+                            Cantidad = d.Cantidad,
+                            Subtotal = d.IdProductoNavigation.PrecioVenta * d.Cantidad
+                        }).ToList(),
+
+                    Total = c.Detallecarrito.Sum(d =>
+                        (decimal?)(d.IdProductoNavigation.PrecioVenta * d.Cantidad)) ?? 0m
                 })
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<CarritoResponseDTO?> Create(
-            CarritoCreateDTO dto)
+        // Busca el carrito correspondiente a un cliente.
+        public async Task<CarritoResponseDTO?> GetByCliente(int idCliente)
         {
-            var cliente = await _context.Cliente
-                .FindAsync(dto.IdCliente);
+            return await _context.Carrito
+                .Where(c => c.IdCliente == idCliente)
+                .Select(c => new CarritoResponseDTO
+                {
+                    IdCarrito = c.IdCarrito,
+                    IdCliente = c.IdCliente,
+                    NombreCliente = c.IdClienteNavigation.Nombre + " "
+                        + c.IdClienteNavigation.Apellido,
+                    FechaCreacion = c.FechaCreacion,
+
+                    Detalles = c.Detallecarrito.Select(d =>
+                        new DetalleCarritoResponseDTO
+                        {
+                            IdDetalleCarrito = d.IdDetalleCarrito,
+                            IdCarrito = d.IdCarrito,
+                            IdProducto = d.IdProducto,
+                            NombreProducto = d.IdProductoNavigation.Nombre,
+                            ImageUrl = d.IdProductoNavigation.ImageUrl,
+                            PrecioVenta = d.IdProductoNavigation.PrecioVenta,
+                            Cantidad = d.Cantidad,
+                            Subtotal = d.IdProductoNavigation.PrecioVenta * d.Cantidad
+                        }).ToList(),
+
+                    Total = c.Detallecarrito.Sum(d =>
+                        (decimal?)(d.IdProductoNavigation.PrecioVenta * d.Cantidad)) ?? 0m
+                })
+                .FirstOrDefaultAsync();
+        }
+
+        // Obtiene el carrito del cliente o lo crea si todavía no existe.
+        public async Task<CarritoResponseDTO?> GetOrCreateByCliente(int idCliente)
+        {
+            var carritoExistente = await GetByCliente(idCliente);
+
+            if (carritoExistente != null)
+                return carritoExistente;
+
+            var clienteExiste = await _context.Cliente
+                .AnyAsync(c => c.IdCliente == idCliente);
+
+            if (!clienteExiste)
+                return null;
+
+            var carrito = new Carrito
+            {
+                IdCliente = idCliente,
+                FechaCreacion = DateTime.UtcNow
+            };
+
+            _context.Carrito.Add(carrito);
+
+            await _context.SaveChangesAsync();
+
+            return await GetByCliente(idCliente);
+        }
+
+        // CRUD administrativo existente.
+        public async Task<CarritoResponseDTO?> Create(CarritoCreateDTO dto)
+        {
+            var cliente = await _context.Cliente.FindAsync(dto.IdCliente);
 
             if (cliente == null)
                 return null;
@@ -69,16 +160,9 @@ namespace VeterinariaAPI.Repositories
             };
 
             _context.Carrito.Add(carrito);
-
             await _context.SaveChangesAsync();
 
-            return new CarritoResponseDTO
-            {
-                IdCarrito = carrito.IdCarrito,
-                IdCliente = carrito.IdCliente,
-                NombreCliente = cliente.Nombre + " " + cliente.Apellido,
-                FechaCreacion = carrito.FechaCreacion
-            };
+            return await GetById(carrito.IdCarrito);
         }
 
         public async Task<CarritoResponseDTO?> Update(
@@ -89,8 +173,7 @@ namespace VeterinariaAPI.Repositories
             if (carrito == null)
                 return null;
 
-            var cliente = await _context.Cliente
-                .FindAsync(dto.IdCliente);
+            var cliente = await _context.Cliente.FindAsync(dto.IdCliente);
 
             if (cliente == null)
                 return null;
@@ -108,13 +191,7 @@ namespace VeterinariaAPI.Repositories
 
             await _context.SaveChangesAsync();
 
-            return new CarritoResponseDTO
-            {
-                IdCarrito = carrito.IdCarrito,
-                IdCliente = carrito.IdCliente,
-                NombreCliente = cliente.Nombre + " " + cliente.Apellido,
-                FechaCreacion = carrito.FechaCreacion
-            };
+            return await GetById(id);
         }
 
         public async Task<bool> Delete(int id)
@@ -125,7 +202,6 @@ namespace VeterinariaAPI.Repositories
                 return false;
 
             _context.Carrito.Remove(carrito);
-
             await _context.SaveChangesAsync();
 
             return true;

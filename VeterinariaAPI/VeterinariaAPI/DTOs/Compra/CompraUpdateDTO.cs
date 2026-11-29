@@ -12,9 +12,6 @@ namespace VeterinariaAPI.DTOs.Compra
         public decimal Total { get; set; }
 
         [Required(ErrorMessage = "El proveedor es obligatorio")]
-        public int IdProveedor { get; set; }
-
-        [Required(ErrorMessage = "El empleado es obligatorio")]
-        public int IdEmpleado { get; set; }
+        public int IdProveedor { get; set; }        
     }
 }

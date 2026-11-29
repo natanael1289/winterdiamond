@@ -23,9 +23,9 @@ public class DetalleRecetaService
         return _repository.GetById(id);
     }
 
-    public bool ReferenciasValidas(int idReceta, int idProducto)
+    public bool ReferenciasValidas(int idProducto)
     {
-        return _repository.ReferenciasValidas(idReceta, idProducto);
+        return _repository.ReferenciasValidas(idProducto);
     }
 
     public DetalleRecetaResponseDTO Create(DetalleRecetaCreateDTO dto)

@@ -22,8 +22,17 @@ namespace VeterinariaAPI.Services
             return await _repository.GetById(id);
         }
 
-        public async Task<CarritoResponseDTO?> Create(
-            CarritoCreateDTO dto)
+        public async Task<CarritoResponseDTO?> GetByCliente(int idCliente)
+        {
+            return await _repository.GetByCliente(idCliente);
+        }
+
+        public async Task<CarritoResponseDTO?> GetOrCreateByCliente(int idCliente)
+        {
+            return await _repository.GetOrCreateByCliente(idCliente);
+        }
+
+        public async Task<CarritoResponseDTO?> Create(CarritoCreateDTO dto)
         {
             return await _repository.Create(dto);
         }

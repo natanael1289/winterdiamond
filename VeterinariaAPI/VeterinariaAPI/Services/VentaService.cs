@@ -22,20 +22,25 @@ namespace VeterinariaAPI.Services
             return await _repository.GetById(id);
         }
 
-        public async Task<VentaResponseDTO?> Create(VentaCreateDTO dto)
-        {
-            return await _repository.Create(dto);
-        }
+        //public async Task<VentaResponseDTO?> Create(VentaCreateDTO dto)
+        //{
+        //    return await _repository.Create(dto);
+        //}
 
-        public async Task<VentaResponseDTO?> Update(
-            int id, VentaUpdateDTO dto)
-        {
-            return await _repository.Update(id, dto);
-        }
+        //public async Task<VentaResponseDTO?> Update(
+        //    int id, VentaUpdateDTO dto)
+        //{
+        //    return await _repository.Update(id, dto);
+        //}
 
         public async Task<bool> Delete(int id)
         {
             return await _repository.Delete(id);
+        }
+
+        public async Task<VentaResponseDTO> Comprar(int idCliente)
+        {
+            return await _repository.Comprar(idCliente);
         }
     }
 }

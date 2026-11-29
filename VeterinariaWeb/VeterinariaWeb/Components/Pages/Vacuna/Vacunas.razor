@@ -1,0 +1,438 @@
+﻿@page "/admin/vacunas"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador,Recepcionista,Veterinario")]
+
+@using VeterinariaWeb.Models.Vacuna
+@using VeterinariaWeb.Services
+@inject NavigationManager Navigation
+@inject VacunaService VacunaService
+
+<PageTitle>Vacunas</PageTitle>
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="mb-1">Vacunas</h3>
+            <p class="text-muted mb-0">
+                Administración del catálogo de vacunas.
+            </p>
+        </div>
+
+        <button class="btn btn-primary"
+                @onclick="IrACrear">
+            <i class="ti ti-plus me-1"></i>
+            Nueva vacuna
+        </button>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-2">Cargando vacunas...</p>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-danger">
+            @error
+        </div>
+    }
+    else
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <label class="form-label">Buscar vacuna</label>
+                        <input class="form-control"
+                               placeholder="Nombre o descripción..."
+                               @bind="busqueda"
+                               @bind:event="oninput" />
+                    </div>
+
+                    <div class="col-md-6 mt-3 mt-md-0">
+                        <small class="text-muted">Total de vacunas</small>
+                        <h4 class="mb-0">@vacunas.Count</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Vacuna</th>
+                            <th>Descripción</th>
+                            <th>Duración</th>
+                            <th>Precio</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (vacunasFiltradas.Any())
+                        {
+                            @foreach (var vacuna in vacunasFiltradas)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">
+                                            @vacuna.Nombre
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(vacuna.Descripcion)
+                                            ? "Sin descripción"
+                                            : vacuna.Descripcion)
+                                    </td>
+
+                                    <td>
+                                        @(vacuna.DuracionMeses.HasValue
+                                            ? $"{vacuna.DuracionMeses} meses"
+                                            : "No especificada")
+                                    </td>
+
+                                    <td>
+                                        @vacuna.Precio.ToString("N2")
+                                    </td>
+
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-outline-primary me-1"
+                                                @onclick="() => IrAEditar(vacuna.IdVacuna)">
+                                            Editar
+                                        </button>
+
+                                        <button class="btn btn-sm btn-outline-danger"
+                                                @onclick="() => ConfirmarEliminar(vacuna.IdVacuna, vacuna.Nombre)">
+                                            Eliminar
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    No se encontraron vacunas.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@if (mostrarModalFormulario)
+{
+    <div class="vet-modal-backdrop">
+        <div class="vet-modal">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">
+                    @(editando ? "Editar vacuna" : "Nueva vacuna")
+                </h5>
+
+                <button class="btn-close"
+                        @onclick="CerrarModalFormulario"
+                        disabled="@guardando">
+                </button>
+            </div>
+
+            <EditForm Model="vacunaFormulario" OnValidSubmit="GuardarVacuna">
+                <DataAnnotationsValidator />
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <InputText class="form-control"
+                               @bind-Value="vacunaFormulario.Nombre" />
+                    <ValidationMessage For="@(() => vacunaFormulario.Nombre)" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <InputTextArea class="form-control"
+                                   rows="3"
+                                   @bind-Value="vacunaFormulario.Descripcion" />
+                    <ValidationMessage For="@(() => vacunaFormulario.Descripcion)" />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Duración (meses)</label>
+                        <InputNumber class="form-control"
+                                     @bind-Value="vacunaFormulario.DuracionMeses" />
+                        <ValidationMessage For="@(() => vacunaFormulario.DuracionMeses)" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Precio</label>
+                        <InputNumber class="form-control"
+                                     @bind-Value="vacunaFormulario.Precio" />
+                        <ValidationMessage For="@(() => vacunaFormulario.Precio)" />
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(errorFormulario))
+                {
+                    <div class="alert alert-danger">
+                        @errorFormulario
+                    </div>
+                }
+
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button"
+                            class="btn btn-light"
+                            @onclick="CerrarModalFormulario"
+                            disabled="@guardando">
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            disabled="@guardando">
+                        @(guardando ? "Guardando..." : "Guardar")
+                    </button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
+
+@if (mostrarModalEliminar)
+{
+    <div class="vet-modal-backdrop">
+        <div class="vet-modal">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Eliminar vacuna</h5>
+
+                <button class="btn-close"
+                        @onclick="CerrarModalEliminar">
+                </button>
+            </div>
+
+            <p>
+                ¿Estás seguro de que querés eliminar la vacuna
+                <strong>@nombreVacunaEliminar</strong>?
+            </p>
+
+            <p class="text-muted small">
+                No se podrá eliminar si ya existen vacunaciones asociadas.
+            </p>
+
+            @if (!string.IsNullOrEmpty(errorEliminar))
+            {
+                <div class="alert alert-danger">
+                    @errorEliminar
+                </div>
+            }
+
+            <div class="d-flex justify-content-end gap-2">
+                <button class="btn btn-light"
+                        @onclick="CerrarModalEliminar"
+                        disabled="@eliminando">
+                    Cancelar
+                </button>
+
+                <button class="btn btn-danger"
+                        disabled="@eliminando"
+                        @onclick="EliminarVacuna">
+                    @(eliminando ? "Eliminando..." : "Eliminar")
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<VacunaResponseDTO> vacunas = new();
+
+    private string busqueda = string.Empty;
+    private bool cargando = true;
+    private string? error;
+
+    private bool mostrarModalFormulario;
+    private bool editando;
+    private bool guardando;
+    private int idVacunaEdicion;
+
+    private VacunaCreateDTO vacunaFormulario = new();
+    private string? errorFormulario;
+
+    private bool mostrarModalEliminar;
+    private bool eliminando;
+    private int idVacunaEliminar;
+    private string nombreVacunaEliminar = string.Empty;
+    private string? errorEliminar;
+
+    private IEnumerable<VacunaResponseDTO> vacunasFiltradas =>
+        vacunas.Where(v =>
+            v.Nombre.Contains(busqueda, StringComparison.OrdinalIgnoreCase) ||
+            (v.Descripcion ?? "").Contains(busqueda, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarVacunas();
+    }
+
+    private async Task CargarVacunas()
+    {
+        try
+        {
+            cargando = true;
+            error = null;
+
+            vacunas = await VacunaService.GetAll();
+        }
+        catch (Exception ex)
+        {
+            error = "No se pudieron cargar las vacunas: " + ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void AbrirModalCrear()
+    {
+        editando = false;
+        idVacunaEdicion = 0;
+        vacunaFormulario = new VacunaCreateDTO();
+        errorFormulario = null;
+        mostrarModalFormulario = true;
+    }
+
+    private void AbrirModalEditar(VacunaResponseDTO vacuna)
+    {
+        editando = true;
+        idVacunaEdicion = vacuna.IdVacuna;
+
+        vacunaFormulario = new VacunaCreateDTO
+        {
+            Nombre = vacuna.Nombre,
+            Descripcion = vacuna.Descripcion,
+            DuracionMeses = vacuna.DuracionMeses,
+            Precio = vacuna.Precio
+        };
+
+        errorFormulario = null;
+        mostrarModalFormulario = true;
+    }
+
+    private void CerrarModalFormulario()
+    {
+        if (guardando)
+            return;
+
+        mostrarModalFormulario = false;
+        errorFormulario = null;
+    }
+
+    private async Task GuardarVacuna()
+    {
+        try
+        {
+            guardando = true;
+            errorFormulario = null;
+
+            if (editando)
+            {
+                var dto = new VacunaUpdateDTO
+                {
+                    Nombre = vacunaFormulario.Nombre,
+                    Descripcion = vacunaFormulario.Descripcion,
+                    DuracionMeses = vacunaFormulario.DuracionMeses,
+                    Precio = vacunaFormulario.Precio
+                };
+
+                var resultado = await VacunaService.Update(idVacunaEdicion, dto);
+
+                if (resultado == null)
+                {
+                    errorFormulario = "No se pudo actualizar la vacuna.";
+                    return;
+                }
+            }
+            else
+            {
+                var resultado = await VacunaService.Create(vacunaFormulario);
+
+                if (resultado == null)
+                {
+                    errorFormulario = "No se pudo registrar la vacuna.";
+                    return;
+                }
+            }
+
+            mostrarModalFormulario = false;
+            await CargarVacunas();
+        }
+        catch (Exception ex)
+        {
+            errorFormulario = "Ocurrió un error al guardar la vacuna: " + ex.Message;
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void ConfirmarEliminar(int id, string nombre)
+    {
+        idVacunaEliminar = id;
+        nombreVacunaEliminar = nombre;
+        errorEliminar = null;
+        mostrarModalEliminar = true;
+    }
+
+    private void CerrarModalEliminar()
+    {
+        if (eliminando)
+            return;
+
+        mostrarModalEliminar = false;
+        errorEliminar = null;
+    }
+
+    private async Task EliminarVacuna()
+    {
+        try
+        {
+            eliminando = true;
+            errorEliminar = null;
+
+            await VacunaService.Delete(idVacunaEliminar);
+
+            vacunas.RemoveAll(v => v.IdVacuna == idVacunaEliminar);
+            mostrarModalEliminar = false;
+
+            vacunas.RemoveAll(v => v.IdVacuna == idVacunaEliminar);
+            mostrarModalEliminar = false;
+        }
+        catch (Exception ex)
+        {
+            errorEliminar = "No se pudo eliminar la vacuna: " + ex.Message;
+        }
+        finally
+        {
+            eliminando = false;
+        }
+    }
+
+    private void IrACrear()
+    {
+        Navigation.NavigateTo("/admin/vacunas/nueva");
+    }
+
+    private void IrAEditar(int id)
+    {
+        Navigation.NavigateTo($"/admin/vacunas/editar/{id}");
+    }
+}

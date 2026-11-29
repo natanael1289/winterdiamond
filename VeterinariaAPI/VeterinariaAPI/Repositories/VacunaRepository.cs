@@ -101,6 +101,12 @@ namespace VeterinariaAPI.Repositories
             if (vacuna == null)
                 return false;
 
+            bool tieneVacunaciones = await _context.Vacunacion
+                .AnyAsync(v => v.IdVacuna == id);
+
+            if (tieneVacunaciones)
+                return false;
+
             _context.Vacuna.Remove(vacuna);
 
             await _context.SaveChangesAsync();

@@ -1,0 +1,516 @@
+﻿@page "/admin/compras/{IdCompra:int}/detalles"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador,Recepcionista")]
+
+@using VeterinariaWeb.Models.Compra
+@using VeterinariaWeb.Models.DetalleCompra
+@using VeterinariaWeb.Models.Producto
+@using VeterinariaWeb.Services
+
+@inject CompraService CompraService
+@inject DetalleCompraService DetalleCompraService
+@inject ProductoService ProductoService
+@inject NavigationManager Navigation
+
+<PageTitle>Detalles de compra</PageTitle>
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Detalles de compra</h2>
+            <p class="text-muted mb-0">
+                Productos de la compra #@IdCompra
+            </p>
+        </div>
+
+        <button class="btn btn-outline-secondary"
+                @onclick="Volver">
+            <i class="ti ti-arrow-left me-1"></i>
+            Volver
+        </button>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="text-muted mt-2">Cargando detalles...</p>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-danger">
+            @error
+        </div>
+    }
+    else if (compra == null)
+    {
+        <div class="alert alert-warning">
+            No se encontró la compra solicitada.
+        </div>
+    }
+    else
+    {
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row align-items-center g-3">
+
+                    <div class="col-md-4">
+                        <div class="text-muted">Proveedor</div>
+                        <h3 class="mb-0">@compra.NombreProveedor</h3>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="text-muted">Fecha</div>
+                        <h3 class="mb-0">
+                            @compra.Fecha.ToString("dd/MM/yyyy")
+                        </h3>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="text-muted">Total de compra</div>
+                        <h3 class="mb-0 text-primary">
+                            @compra.Total.ToString("N2")
+                        </h3>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title mb-0">Productos de la compra</h3>
+
+                <button class="btn btn-primary"
+                        @onclick="AbrirNuevoDetalle">
+                    <i class="ti ti-plus me-1"></i>
+                    Agregar producto
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Precio de compra</th>
+                            <th>Subtotal</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (!detalles.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    Todavía no se agregaron productos a esta compra.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var detalle in detalles)
+                            {
+                                <tr>
+                                    <td>@detalle.NombreProducto</td>
+                                    <td>@detalle.Cantidad</td>
+                                    <td>@detalle.PrecioCompra.ToString("N2")</td>
+                                    <td>@detalle.Subtotal.ToString("N2")</td>
+
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-outline-primary me-1"
+                                                @onclick="() => AbrirEditarDetalle(detalle)">
+                                            Editar
+                                        </button>
+
+                                        <button class="btn btn-sm btn-outline-danger"
+                                                @onclick="() => ConfirmarEliminar(detalle)">
+                                            Eliminar
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+
+                    @if (detalles.Any())
+                    {
+                        <tfoot>
+                            <tr>
+                                <th colspan="3" class="text-end">
+                                    Total
+                                </th>
+                                <th>
+                                    @compra.Total.ToString("N2")
+                                </th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    }
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@if (mostrarModalDetalle)
+{
+    <div class="vet-modal-backdrop">
+        <div class="vet-modal">
+
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    @(modoEdicion ? "Editar producto" : "Agregar producto")
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        @onclick="CerrarModalDetalle">
+                </button>
+            </div>
+
+            <EditForm Model="detalleFormulario"
+                      OnValidSubmit="GuardarDetalle">
+
+                <DataAnnotationsValidator />
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label class="form-label">Producto</label>
+
+                        <InputSelect class="form-select"
+                                     @bind-Value="detalleFormulario.IdProducto"
+                                     @bind-Value:after="ActualizarPrecioProducto"
+                                     disabled="@modoEdicion">
+                            <option value="0">
+                                Seleccionar producto...
+                            </option>
+
+                            @foreach (var producto in productos)
+                            {
+                                <option value="@producto.IdProducto">
+                                    @producto.Nombre
+                                </option>
+                            }
+                        </InputSelect>
+
+                        <ValidationMessage For="@(() => detalleFormulario.IdProducto)"
+                                           class="text-danger" />
+
+                        @if (modoEdicion)
+                        {
+                            <small class="text-muted">
+                                No se puede cambiar el producto de un detalle existente.
+                            </small>
+                        }
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Cantidad</label>
+
+                        <InputNumber class="form-control"
+                                     @bind-Value="detalleFormulario.Cantidad"
+                                     min="1" />
+
+                        <ValidationMessage For="@(() => detalleFormulario.Cantidad)"
+                                           class="text-danger" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Precio de compra unitario</label>
+
+                        <InputNumber class="form-control"
+                                     @bind-Value="detalleFormulario.PrecioCompra"
+                                     min="0"
+                                     step="0.01"/>
+
+                        <ValidationMessage For="@(() => detalleFormulario.PrecioCompra)"
+                                           class="text-danger" />
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(errorModal))
+                    {
+                        <div class="alert alert-danger">
+                            @errorModal
+                        </div>
+                    }
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            @onclick="CerrarModalDetalle"
+                            disabled="@guardando">
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            disabled="@guardando">
+                        @(guardando ? "Guardando..." : "Guardar compra")
+                    </button>
+                </div>
+
+            </EditForm>
+        </div>
+    </div>
+}
+
+@if (mostrarModalEliminar)
+{
+    <div class="vet-modal-backdrop">
+        <div class="vet-modal">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Eliminar producto</h5>
+
+                <button type="button"
+                        class="btn-close"
+                        @onclick="CerrarModalEliminar">
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <p>
+                    ¿Estás seguro de que querés eliminar
+                    <strong>@nombreProductoEliminar</strong>
+                    de esta compra?
+                </p>
+
+                @if (!string.IsNullOrEmpty(errorEliminar))
+                {
+                    <div class="alert alert-danger">
+                        @errorEliminar
+                    </div>
+                }
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary"
+                        @onclick="CerrarModalEliminar">
+                    Cancelar
+                </button>
+
+                <button class="btn btn-danger"
+                        disabled="@eliminando"
+                        @onclick="EliminarDetalle">
+                    @(eliminando ? "Eliminando..." : "Eliminar")
+                </button>
+            </div>
+
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int IdCompra { get; set; }
+
+    private CompraResponseDTO? compra;
+
+    private List<DetalleCompraResponseDTO> detalles = new();
+    private List<ProductoResponseDTO> productos = new();
+
+    private DetalleCompraCreateDTO detalleFormulario = new();
+
+    private bool cargando = true;
+    private bool guardando = false;
+    private bool eliminando = false;
+    private bool modoEdicion = false;
+
+    private bool mostrarModalDetalle = false;
+    private bool mostrarModalEliminar = false;
+
+    private int idDetalleEliminar;
+    private string nombreProductoEliminar = "";
+
+    private string error = "";
+    private string errorModal = "";
+    private string errorEliminar = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarDatos();
+    }
+
+    private async Task CargarDatos()
+    {
+        try
+        {
+            cargando = true;
+            error = "";
+
+            compra = await CompraService.GetById(IdCompra);
+
+            if (compra == null)
+                return;
+
+            var todosLosDetalles = await DetalleCompraService.GetAll();
+
+            detalles = todosLosDetalles
+                .Where(d => d.IdCompra == IdCompra)
+                .ToList();
+
+            productos = await ProductoService.GetAll();
+        }
+        catch (Exception ex)
+        {
+            error = "No se pudieron cargar los datos: " + ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void AbrirNuevoDetalle()
+    {
+        modoEdicion = false;
+        errorModal = "";
+
+        detalleFormulario = new DetalleCompraCreateDTO
+        {
+            IdCompra = IdCompra,
+            Cantidad = 1,
+            PrecioCompra = 0
+        };
+
+        mostrarModalDetalle = true;
+    }
+
+    private void AbrirEditarDetalle(DetalleCompraResponseDTO detalle)
+    {
+        modoEdicion = true;
+        errorModal = "";
+
+        detalleFormulario = new DetalleCompraCreateDTO
+        {
+            IdCompra = detalle.IdCompra,
+            IdProducto = detalle.IdProducto,
+            Cantidad = detalle.Cantidad,
+            PrecioCompra = detalle.PrecioCompra
+        };
+
+        idDetalleEliminar = detalle.IdDetalleCompra;
+
+        mostrarModalDetalle = true;
+    }
+
+    private void ActualizarPrecioProducto()
+    {
+        var producto = productos.FirstOrDefault(
+            p => p.IdProducto == detalleFormulario.IdProducto);
+
+        if (producto != null && !modoEdicion)
+        {
+            detalleFormulario.PrecioCompra = producto.CostoCompra;
+        }
+    }
+
+    private async Task GuardarDetalle()
+    {
+        try
+        {
+            guardando = true;
+            errorModal = "";
+
+            if (modoEdicion)
+            {
+                var dto = new DetalleCompraUpdateDTO
+                {
+                    IdCompra = IdCompra,
+                    IdProducto = detalleFormulario.IdProducto,
+                    Cantidad = detalleFormulario.Cantidad,
+                    PrecioCompra = detalleFormulario.PrecioCompra
+                };
+
+                await DetalleCompraService.Update(idDetalleEliminar, dto);
+            }
+            else
+            {
+                detalleFormulario.IdCompra = IdCompra;
+
+                await DetalleCompraService.Create(detalleFormulario);
+            }
+
+            mostrarModalDetalle = false;
+
+            await ActualizarDatos();
+        }
+        catch (Exception ex)
+        {
+            errorModal = "No se pudo guardar el detalle: " + ex.Message;
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void ConfirmarEliminar(DetalleCompraResponseDTO detalle)
+    {
+        idDetalleEliminar = detalle.IdDetalleCompra;
+        nombreProductoEliminar = detalle.NombreProducto;
+
+        errorEliminar = "";
+        mostrarModalEliminar = true;
+    }
+
+    private async Task EliminarDetalle()
+    {
+        try
+        {
+            eliminando = true;
+            errorEliminar = "";
+
+            await DetalleCompraService.Delete(idDetalleEliminar);
+
+            mostrarModalEliminar = false;
+
+            await ActualizarDatos();
+        }
+        catch (Exception ex)
+        {
+            errorEliminar = "No se pudo eliminar el detalle: " + ex.Message;
+        }
+        finally
+        {
+            eliminando = false;
+        }
+    }
+
+    private async Task ActualizarDatos()
+    {
+        compra = await CompraService.GetById(IdCompra);
+
+        var todosLosDetalles = await DetalleCompraService.GetAll();
+
+        detalles = todosLosDetalles
+            .Where(d => d.IdCompra == IdCompra)
+            .ToList();
+    }
+
+    private void CerrarModalDetalle()
+    {
+        mostrarModalDetalle = false;
+        errorModal = "";
+    }
+
+    private void CerrarModalEliminar()
+    {
+        mostrarModalEliminar = false;
+        errorEliminar = "";
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/admin/compras");
+    }
+}

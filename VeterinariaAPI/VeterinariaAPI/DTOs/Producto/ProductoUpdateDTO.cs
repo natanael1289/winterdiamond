@@ -20,10 +20,7 @@ namespace VeterinariaAPI.DTOs.Producto
         public decimal PrecioVenta { get; set; }
 
         [Range(0, int.MaxValue)]
-        public int Stock { get; set; }
-
-        [Range(0, int.MaxValue)]
-        public int StockMinimo { get; set; }
+        public int Stock { get; set; }        
 
         [Required(ErrorMessage = "La categoría es obligatoria")]
         public int IdCategoria { get; set; }

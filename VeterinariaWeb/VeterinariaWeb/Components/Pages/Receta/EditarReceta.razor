@@ -1,0 +1,161 @@
+﻿@page "/admin/recetas/editar/{Id:int}"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador,Veterinario")]
+
+@using VeterinariaWeb.Models.Receta
+@using VeterinariaWeb.Services
+
+@inject RecetaService RecetaService
+@inject NavigationManager Navigation
+
+<PageTitle>Editar receta</PageTitle>
+
+<div class="container-fluid">
+    <div class="mb-4">
+        <h2 class="mb-1">Editar receta</h2>
+        <p class="text-muted mb-0">
+            Modificá la fecha y las indicaciones de la receta.
+        </p>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-2">Cargando receta...</p>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(error))
+    {
+        <div class="alert alert-danger">@error</div>
+
+        <button class="btn btn-light" @onclick="Volver">
+            Volver
+        </button>
+    }
+    else if (receta != null)
+    {
+        <div class="card">
+            <div class="card-body">
+                <EditForm Model="receta" OnValidSubmit="Guardar">
+                    <DataAnnotationsValidator />
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Consulta asociada</label>
+                            <input class="form-control"
+                                   value="@($"Consulta #{receta.IdConsulta}")"
+                                   disabled />
+                            <small class="text-muted">
+                                La consulta asociada no se puede modificar.
+                            </small>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Fecha</label>
+                            <InputDate class="form-control"
+                                       @bind-Value="receta.Fecha" 
+                                       disabled/>
+                            <ValidationMessage For="@(() => receta.Fecha)" />
+                        </div>
+
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Indicaciones generales</label>
+                            <InputTextArea class="form-control"
+                                           rows="4"
+                                           maxlength="500"
+                                           @bind-Value="receta.Indicaciones" />
+                            <ValidationMessage For="@(() => receta.Indicaciones)" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button"
+                                class="btn btn-light"
+                                @onclick="Volver">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                disabled="@guardando">
+                            @(guardando ? "Guardando..." : "Guardar cambios")
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private RecetaUpdateDTO receta = new();
+
+    private bool cargando = true;
+    private bool guardando = false;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var resultado = await RecetaService.GetById(Id);
+
+            if (resultado == null)
+            {
+                error = "No se encontró la receta solicitada.";
+                return;
+            }
+
+            receta = new RecetaUpdateDTO
+            {
+                Fecha = resultado.Fecha,
+                Indicaciones = resultado.Indicaciones,
+                IdConsulta = resultado.IdConsulta
+            };
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudo cargar la receta: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task Guardar()
+    {
+        try
+        {
+            guardando = true;
+            error = null;
+
+            var resultado = await RecetaService.Actualizar(Id, receta);
+
+            if (resultado == null)
+            {
+                error = "No se encontró la receta que intentás modificar.";
+                return;
+            }
+
+            Navigation.NavigateTo("/admin/recetas");
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudo actualizar la receta: {ex.Message}";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/admin/recetas");
+    }
+}

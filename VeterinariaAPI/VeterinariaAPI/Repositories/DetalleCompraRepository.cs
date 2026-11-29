@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
 using VeterinariaAPI.DTOs.DetalleCompra;
 using VeterinariaAPI.Models;
@@ -47,9 +48,16 @@ namespace VeterinariaAPI.Repositories
                 .FirstOrDefaultAsync();
         }
 
+        // CREAR DETALLE
         public async Task<DetalleCompraResponseDTO?> Create(
             DetalleCompraCreateDTO dto)
         {
+            if (dto.Cantidad <= 0 || dto.PrecioCompra < 0)
+                return null;
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
             var compra = await _context.Compra
                 .FindAsync(dto.IdCompra);
 
@@ -71,10 +79,15 @@ namespace VeterinariaAPI.Repositories
                 Subtotal = dto.Cantidad * dto.PrecioCompra
             };
 
+            producto.Stock += dto.Cantidad;
+
             _context.Detallecompra.Add(detalle);
+
             await _context.SaveChangesAsync();
 
             await ActualizarTotalCompra(dto.IdCompra);
+
+            await transaction.CommitAsync();
 
             return await GetById(detalle.IdDetalleCompra);
         }
@@ -82,6 +95,12 @@ namespace VeterinariaAPI.Repositories
         public async Task<DetalleCompraResponseDTO?> Update(
             int id, DetalleCompraUpdateDTO dto)
         {
+            if (dto.Cantidad <= 0 || dto.PrecioCompra < 0)
+                return null;
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
             var detalle = await _context.Detallecompra
                 .FindAsync(id);
 
@@ -94,13 +113,40 @@ namespace VeterinariaAPI.Repositories
             if (compra == null)
                 return null;
 
-            var producto = await _context.Producto
+            var productoAnterior = await _context.Producto
+                .FindAsync(detalle.IdProducto);
+
+            var productoNuevo = await _context.Producto
                 .FindAsync(dto.IdProducto);
 
-            if (producto == null)
+            if (productoAnterior == null || productoNuevo == null)
                 return null;
 
             int compraAnterior = detalle.IdCompra;
+
+            if (detalle.IdProducto == dto.IdProducto)
+            {
+                int stockNuevo =
+                    productoAnterior.Stock - detalle.Cantidad + dto.Cantidad;
+
+                if (stockNuevo < 0)
+                    return null;
+
+                productoAnterior.Stock = stockNuevo;
+            }
+            else
+            {
+                int stockAnterior =
+                    productoAnterior.Stock - detalle.Cantidad;
+
+                if (stockAnterior < 0)
+                    return null;
+
+                productoAnterior.Stock = stockAnterior;
+
+                // Sumamos las unidades al nuevo producto.
+                productoNuevo.Stock += dto.Cantidad;
+            }
 
             detalle.IdCompra = dto.IdCompra;
             detalle.IdProducto = dto.IdProducto;
@@ -115,23 +161,42 @@ namespace VeterinariaAPI.Repositories
             if (compraAnterior != dto.IdCompra)
                 await ActualizarTotalCompra(dto.IdCompra);
 
+            await transaction.CommitAsync();
+
             return await GetById(id);
         }
 
         public async Task<bool> Delete(int id)
         {
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
             var detalle = await _context.Detallecompra
                 .FindAsync(id);
 
             if (detalle == null)
                 return false;
 
+            var producto = await _context.Producto
+                .FindAsync(detalle.IdProducto);
+
+            if (producto == null)
+                return false;
+
             int idCompra = detalle.IdCompra;
 
+            if (producto.Stock < detalle.Cantidad)
+                return false;
+
+            producto.Stock -= detalle.Cantidad;
+
             _context.Detallecompra.Remove(detalle);
+
             await _context.SaveChangesAsync();
 
             await ActualizarTotalCompra(idCompra);
+
+            await transaction.CommitAsync();
 
             return true;
         }

@@ -1,0 +1,131 @@
+﻿@page "/admin/vacunas/nueva"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador,Recepcionista,Veterinario")]
+
+@using VeterinariaWeb.Models.Vacuna
+@using VeterinariaWeb.Services
+@using System.ComponentModel.DataAnnotations
+
+@inject VacunaService VacunaService
+@inject NavigationManager Navigation
+
+<PageTitle>Nueva vacuna</PageTitle>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Nueva vacuna</h2>
+            <p class="text-muted mb-0">Registrar una vacuna en el catálogo.</p>
+        </div>
+
+        <button class="btn btn-outline-secondary"
+                @onclick="Volver">
+            <i class="ti ti-arrow-left me-1"></i>
+            Volver
+        </button>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Datos de la vacuna</h5>
+        </div>
+
+        <div class="card-body">
+            @if (!string.IsNullOrWhiteSpace(error))
+            {
+                <div class="alert alert-danger">@error</div>
+            }
+
+            <EditForm Model="vacuna" OnValidSubmit="GuardarVacuna">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Nombre *</label>
+                        <InputText class="form-control"
+                                   @bind-Value="vacuna.Nombre"
+                                   placeholder="Nombre de la vacuna" />
+                        <ValidationMessage For="@(() => vacuna.Nombre)" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Precio *</label>
+                        <InputNumber class="form-control"
+                                     @bind-Value="vacuna.Precio"
+                                     step="0.01"
+                                     min="0.01" />
+                        <ValidationMessage For="@(() => vacuna.Precio)" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Duración (meses)</label>
+                        <InputNumber class="form-control"
+                                     @bind-Value="vacuna.DuracionMeses"
+                                     min="1"
+                                     max="120" />
+                        <ValidationMessage For="@(() => vacuna.DuracionMeses)" />
+                        <small class="text-muted">
+                            Dejá el campo vacío si no corresponde.
+                        </small>
+                    </div>
+
+                    <div class="col-12 mb-3">
+                        <label class="form-label">Descripción</label>
+                        <InputTextArea class="form-control"
+                                       @bind-Value="vacuna.Descripcion"
+                                       rows="3"
+                                       placeholder="Descripción de la vacuna" />
+                        <ValidationMessage For="@(() => vacuna.Descripcion)" />
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <button type="button"
+                            class="btn btn-light"
+                            @onclick="Volver">
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            disabled="@guardando">
+                        @(guardando ? "Guardando..." : "Guardar vacuna")
+                    </button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    private VacunaCreateDTO vacuna = new();
+    private bool guardando = false;
+    private string? error;
+
+    private async Task GuardarVacuna()
+    {
+        try
+        {
+            guardando = true;
+            error = null;
+
+            await VacunaService.Create(vacuna);
+
+            Navigation.NavigateTo("/admin/vacunas");
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudo registrar la vacuna: {ex.Message}";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/admin/vacunas");
+    }
+}

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using VeterinariaAPI.DTOs.Venta;
 using VeterinariaAPI.Services;
+using System.Security.Claims;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -40,37 +41,37 @@ namespace VeterinariaAPI.Controllers
         }
 
         // Registrar una venta: Tarea principal de Recepcionistas y Administradores en caja
-        [HttpPost]
-        [Authorize(Roles = "Recepcionista, Administrador")]
-        public async Task<ActionResult<VentaResponseDTO>> Create(
-            [FromBody] VentaCreateDTO dto) // <-- Se añade [FromBody] explícitamente
-        {
-            var venta = await _service.Create(dto);
+        //[HttpPost]
+        //[Authorize(Roles = "Recepcionista, Administrador")]
+        //public async Task<ActionResult<VentaResponseDTO>> Create(
+        //    [FromBody] VentaCreateDTO dto) // <-- Se añade [FromBody] explícitamente
+        //{
+        //    var venta = await _service.Create(dto);
 
-            if (venta == null)
-                return BadRequest(
-                    "El empleado o el cliente indicado no existen.");
+        //    if (venta == null)
+        //        return BadRequest(
+        //            "El empleado o el cliente indicado no existen.");
 
-            return CreatedAtAction(
-                nameof(GetById),
-                new { id = venta.IdVenta },
-                venta);
-        }
+        //    return CreatedAtAction(
+        //        nameof(GetById),
+        //        new { id = venta.IdVenta },
+        //        venta);
+        //}
 
         // Actualizar una venta: Exclusivo para Recepcionistas y Administradores
-        [HttpPut("{id}")]
-        [Authorize(Roles = "Recepcionista, Administrador")]
-        public async Task<ActionResult<VentaResponseDTO>> Update(
-            int id, [FromBody] VentaUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
-        {
-            var venta = await _service.Update(id, dto);
+        //[HttpPut("{id}")]
+        //[Authorize(Roles = "Recepcionista, Administrador")]
+        //public async Task<ActionResult<VentaResponseDTO>> Update(
+        //    int id, [FromBody] VentaUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
+        //{
+        //    var venta = await _service.Update(id, dto);
 
-            if (venta == null)
-                return BadRequest(
-                    "No se encontró la venta, el empleado o el cliente indicado.");
+        //    if (venta == null)
+        //        return BadRequest(
+        //            "No se encontró la venta, el empleado o el cliente indicado.");
 
-            return Ok(venta);
-        }
+        //    return Ok(venta);
+        //}
 
         // Eliminar o anular una venta: Reservado estrictamente para el Administrador por seguridad contable
         [HttpDelete("{id}")]
@@ -83,6 +84,27 @@ namespace VeterinariaAPI.Controllers
                 return NotFound("No se encontró la venta.");
 
             return NoContent();
+        }
+
+        [HttpPost("comprar")]
+        [Authorize(Roles = "Cliente")]
+        public async Task<ActionResult<VentaResponseDTO>> Comprar()
+        {
+            var idClienteClaim = User.FindFirstValue("IdCliente");
+
+            if (!int.TryParse(idClienteClaim, out int idCliente))
+                return Unauthorized("No se pudo identificar al cliente.");
+
+            try
+            {
+                var venta = await _service.Comprar(idCliente);
+
+                return Ok(venta);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
     }
 }

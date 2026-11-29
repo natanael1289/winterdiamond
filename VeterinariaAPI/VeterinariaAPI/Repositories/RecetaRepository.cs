@@ -22,7 +22,9 @@ public class RecetaRepository
                 IdReceta = r.IdReceta,
                 Fecha = r.Fecha,
                 Indicaciones = r.Indicaciones,
-                IdConsulta = r.IdConsulta
+                IdConsulta = r.IdConsulta,
+                NombreMascota = r.IdConsultaNavigation
+                    .IdMascotaNavigation.Nombre
             })
             .ToList();
     }
@@ -36,7 +38,9 @@ public class RecetaRepository
                 IdReceta = r.IdReceta,
                 Fecha = r.Fecha,
                 Indicaciones = r.Indicaciones,
-                IdConsulta = r.IdConsulta
+                IdConsulta = r.IdConsulta,
+                NombreMascota = r.IdConsultaNavigation
+                    .IdMascotaNavigation.Nombre
             })
             .FirstOrDefault();
     }

@@ -1,0 +1,231 @@
+﻿@page "/admin/recetas/{Id:int}/detalles/nuevo"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador,Veterinario")]
+
+@using VeterinariaWeb.Models.Receta
+@using VeterinariaWeb.Models.DetalleReceta
+@using VeterinariaWeb.Models.Producto
+@using VeterinariaWeb.Services
+
+@inject RecetaService RecetaService
+@inject DetalleRecetaService DetalleRecetaService
+@inject ProductoService ProductoService
+@inject NavigationManager Navigation
+
+<PageTitle>Agregar producto a receta</PageTitle>
+
+<div class="container-fluid">
+    <div class="mb-4">
+        <h2 class="mb-1">Agregar producto a receta</h2>
+        <p class="text-muted mb-0">
+            Indicá el producto y las instrucciones de administración.
+        </p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(error))
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-2">Cargando información...</p>
+        </div>
+    }
+    else if (receta == null)
+    {
+        <div class="alert alert-warning">
+            No se encontró la receta solicitada.
+        </div>
+    }
+    else
+    {
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <small class="text-muted">Receta</small>
+                        <h5>#@receta.IdReceta</h5>
+                    </div>
+
+                    <div class="col-md-4">
+                        <small class="text-muted">Mascota</small>
+                        <h5>@receta.NombreMascota</h5>
+                    </div>
+
+                    <div class="col-md-4">
+                        <small class="text-muted">Fecha</small>
+                        <h5>@receta.Fecha.ToString("dd/MM/yyyy")</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <EditForm Model="detalle" OnValidSubmit="Guardar">
+                    <DataAnnotationsValidator />
+
+                    <div class="mb-3">
+                        <label class="form-label">Producto</label>
+
+                        <InputSelect class="form-select"
+                                     @bind-Value="detalle.IdProducto">
+                            <option value="0">Seleccioná un producto</option>
+
+                            @foreach (var producto in productosDisponibles)
+                            {
+                                <option value="@producto.IdProducto">
+                                    @producto.Nombre
+                                </option>
+                            }
+                        </InputSelect>
+
+                        <ValidationMessage For="@(() => detalle.IdProducto)" />
+                    </div>                    
+
+                    <div class="mb-3">
+                        <label class="form-label">Cantidad</label>
+
+                        <InputNumber class="form-control"
+                                     @bind-Value="detalle.Cantidad"
+                                     min="1" />
+
+                        <ValidationMessage For="@(() => detalle.Cantidad)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Dosis</label>
+
+                        <InputText class="form-control"
+                                   maxlength="100"
+                                   placeholder="Ej. 1 comprimido"
+                                   @bind-Value="detalle.Dosis" />
+
+                        <ValidationMessage For="@(() => detalle.Dosis)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Frecuencia</label>
+
+                        <InputText class="form-control"
+                                   maxlength="100"
+                                   placeholder="Ej. Cada 12 horas"
+                                   @bind-Value="detalle.Frecuencia" />
+
+                        <ValidationMessage For="@(() => detalle.Frecuencia)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Duración</label>
+
+                        <InputText class="form-control"
+                                   maxlength="100"
+                                   placeholder="Ej. Durante 7 días"
+                                   @bind-Value="detalle.Duracion" />
+
+                        <ValidationMessage For="@(() => detalle.Duracion)" />
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button"
+                                class="btn btn-light"
+                                @onclick="Volver">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                disabled="@guardando">
+                            @(guardando ? "Guardando..." : "Agregar producto")
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private RecetaResponseDTO? receta;
+    private List<ProductoResponseDTO> productos = new();
+
+    private DetalleRecetaCreateDTO detalle = new();
+
+    private bool cargando = true;
+    private bool guardando = false;
+
+    private string? error;
+
+    private ProductoResponseDTO? productoSeleccionado =>
+        productos.FirstOrDefault(p => p.IdProducto == detalle.IdProducto);
+
+    private readonly List<string> categoriasPermitidas = new()
+    {
+        "Medicamentos",
+        "Antiparasitarios",
+        "Suplementos veterinarios"
+    };
+
+    private List<ProductoResponseDTO> productosDisponibles =>
+        productos
+            .Where(p => categoriasPermitidas.Contains(
+                p.NombreCategoria.Trim(),
+                StringComparer.OrdinalIgnoreCase))
+            .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            receta = await RecetaService.GetById(Id);
+
+            if (receta == null)
+                return;
+
+            productos = await ProductoService.GetAll();
+
+            detalle.IdReceta = Id;
+            detalle.Cantidad = 1;
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudo cargar la información: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task Guardar()
+    {
+        try
+        {
+            guardando = true;
+            error = null;
+
+            await DetalleRecetaService.Crear(detalle);
+
+            Navigation.NavigateTo($"/admin/recetas/{Id}/detalles");
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudo agregar el producto: {ex.Message}";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo($"/admin/recetas/{Id}/detalles");
+    }
+}

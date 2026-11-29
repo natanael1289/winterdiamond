@@ -38,5 +38,25 @@ namespace VeterinariaAPI.Services
         {
             return await _repository.Delete(id);
         }
+
+        public Task<DetalleCarritoResponseDTO?> AgregarProductoCliente(
+    int idCarrito, DetalleCarritoClienteCreateDTO dto)
+        {
+            return _repository.AgregarProductoCliente(idCarrito, dto);
+        }
+
+        public Task<DetalleCarritoResponseDTO?> ActualizarCantidadCliente(
+            int idCliente, int idProducto, int cantidad)
+        {
+            return _repository.ActualizarCantidadCliente(
+                idCliente, idProducto, cantidad);
+        }
+
+        public Task<bool> EliminarProductoCliente(
+            int idCliente, int idProducto)
+        {
+            return _repository.EliminarProductoCliente(
+                idCliente, idProducto);
+        }
     }
 }

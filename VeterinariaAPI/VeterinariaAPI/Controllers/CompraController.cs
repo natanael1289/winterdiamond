@@ -40,22 +40,23 @@ namespace VeterinariaAPI.Controllers
         }
 
         // Registrar una compra a un proveedor: Permitido para Recepcionistas y Administradores
+
         [HttpPost]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<ActionResult<CompraResponseDTO>> Create(
-            [FromBody] CompraCreateDTO dto) // <-- Se añade [FromBody] explícitamente
+            [FromBody] CompraCreateDTO dto)
         {
             var compra = await _service.Create(dto);
 
             if (compra == null)
-                return BadRequest(
-                    "El proveedor o el empleado no existen.");
+                return BadRequest("El proveedor o el empleado no existen.");
 
             return CreatedAtAction(
                 nameof(GetById),
                 new { id = compra.IdCompra },
                 compra);
         }
+
 
         // Actualizar una compra: Exclusivo para Recepcionistas y Administradores
         [HttpPut("{id}")]

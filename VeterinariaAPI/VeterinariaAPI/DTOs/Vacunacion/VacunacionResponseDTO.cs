@@ -1,4 +1,5 @@
-﻿namespace VeterinariaAPI.DTOs.Vacunacion
+﻿
+namespace VeterinariaAPI.DTOs.Vacunacion
 {
     public class VacunacionResponseDTO
     {
@@ -7,8 +8,12 @@
         public DateTime? ProximaFecha { get; set; }
         public decimal Precio { get; set; }
         public string? Observaciones { get; set; }
+
         public int IdMascota { get; set; }
+        public string NombreMascota { get; set; } = string.Empty;
+        public string EspecieMascota { get; set; } = string.Empty;
+
         public int IdVacuna { get; set; }
-        public int IdVeterinario { get; set; }
+        public string NombreVacuna { get; set; } = string.Empty;
     }
 }

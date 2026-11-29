@@ -38,5 +38,14 @@ namespace VeterinariaAPI.Services
         {
             return await _repository.Delete(id);
         }
+
+        public async Task<bool> UpdateImage(
+    int id,
+    string imageUrl,
+    string imageKey)
+        {
+            return await _repository.UpdateImage(
+                id, imageUrl, imageKey);
+        }
     }
 }

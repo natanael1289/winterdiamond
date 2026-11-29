@@ -206,8 +206,6 @@ namespace VeterinariaAPI.Controllers
             }
         }
 
-
-
         [HttpGet("mis-mascotas")]
         [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> GetMyPets()

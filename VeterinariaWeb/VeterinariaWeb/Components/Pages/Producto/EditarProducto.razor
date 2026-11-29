@@ -1,0 +1,284 @@
+﻿@page "/admin/productos/editar/{Id:int}"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador,Recepcionista")]
+
+@using VeterinariaWeb.Models.Producto
+@using VeterinariaWeb.Models.CategoriaProducto
+@using VeterinariaWeb.Services
+@using Microsoft.AspNetCore.Components.Forms
+@inject ProductoService ProductoService
+@inject CategoriaProductoService CategoriaProductoService
+@inject NavigationManager Navigation
+
+<PageTitle>Editar producto</PageTitle>
+
+<div class="container-fluid">
+
+    <div class="d-flex align-items-center mb-4">
+        <button class="btn btn-light me-3"
+                @onclick="Volver">
+            <i class="ti ti-arrow-left"></i>
+        </button>
+
+        <div>
+            <h3 class="mb-1">Editar producto</h3>
+            <p class="text-muted mb-0">
+                Modificá la información del producto.
+            </p>
+        </div>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-2">Cargando producto...</p>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorCarga))
+    {
+        <div class="alert alert-danger">
+            @errorCarga
+        </div>
+
+        <button class="btn btn-outline-secondary"
+                @onclick="Volver">
+            Volver a productos
+        </button>
+    }
+    else if (productoEdicion != null)
+    {
+        <div class="card">
+            <div class="card-body">
+
+                <EditForm Model="productoEdicion"
+                          OnValidSubmit="GuardarCambios">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <h5 class="mb-3">Información del producto</h5>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Nombre *</label>
+                            <InputText class="form-control"
+                                       @bind-Value="productoEdicion.Nombre"
+                                       placeholder="Nombre del producto" />
+                            <ValidationMessage For="@(() => productoEdicion.Nombre)" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Categoría *</label>
+                            <InputSelect class="form-select"
+                                         @bind-Value="productoEdicion.IdCategoria">
+                                <option value="0">Seleccioná una categoría</option>
+
+                                @foreach (var categoria in categorias)
+                                {
+                                    <option value="@categoria.IdCategoria">
+                                        @categoria.Nombre
+                                    </option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="@(() => productoEdicion.IdCategoria)" />
+                        </div>
+
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Descripción</label>
+                            <InputTextArea class="form-control"
+                                           rows="3"
+                                           @bind-Value="productoEdicion.Descripcion"
+                                           placeholder="Descripción del producto" />
+                            <ValidationMessage For="@(() => productoEdicion.Descripcion)" />
+                        </div>
+
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Cambiar imagen del producto</label>
+
+                            <InputFile class="form-control"
+                                       accept="image/jpeg,image/png,image/webp"
+                                       OnChange="SeleccionarImagen" />
+
+                            <small class="text-muted">
+                                Si no seleccionás una imagen, se conservará la actual.
+                                Formatos permitidos: JPG, PNG y WEBP. Máximo 5 MB.
+                            </small>
+
+                            @if (archivoImagen != null)
+                            {
+                                <p class="mt-2 mb-0">
+                                    Nueva imagen seleccionada: @archivoImagen.Name
+                                </p>
+                            }
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <h5 class="mb-3">Precios y stock</h5>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Costo de compra *</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="productoEdicion.CostoCompra"
+                                         step="0.01" />
+                            <ValidationMessage For="@(() => productoEdicion.CostoCompra)" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Precio de venta *</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="productoEdicion.PrecioVenta"
+                                         step="0.01" />
+                            <ValidationMessage For="@(() => productoEdicion.PrecioVenta)" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Stock actual</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="productoEdicion.Stock" />
+                            <ValidationMessage For="@(() => productoEdicion.Stock)" />
+                        </div>                        
+
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(errorGuardar))
+                    {
+                        <div class="alert alert-danger mt-3">
+                            @errorGuardar
+                        </div>
+                    }
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <button type="button"
+                                class="btn btn-light"
+                                @onclick="Volver"
+                                disabled="@guardando">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                disabled="@guardando">
+                            @(guardando ? "Guardando..." : "Guardar categoría")
+                        </button>
+                    </div>
+
+                </EditForm>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private ProductoUpdateDTO? productoEdicion;
+
+    private List<CategoriaProductoResponseDTO> categorias = new();
+
+    private bool cargando = true;
+    private bool guardando;
+
+    private string? errorCarga;
+    private string? errorGuardar;
+
+    private IBrowserFile? archivoImagen;
+    private const long MaximoImagen = 5 * 1024 * 1024;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            // Cargar categorías disponibles.
+            categorias = await CategoriaProductoService.GetAll();
+
+            // Buscar el producto que se quiere editar.
+            var producto = await ProductoService.GetById(Id);
+
+            if (producto == null)
+            {
+                errorCarga = "No se encontró el producto solicitado.";
+                return;
+            }
+            
+            productoEdicion = new ProductoUpdateDTO
+            {
+                Nombre = producto.Nombre,
+                Descripcion = producto.Descripcion,
+                CostoCompra = producto.CostoCompra,
+                PrecioVenta = producto.PrecioVenta,
+                Stock = producto.Stock,                
+                IdCategoria = producto.IdCategoria
+            };
+        }
+        catch (Exception ex)
+        {
+            errorCarga = "No se pudo cargar el producto: " + ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task GuardarCambios()
+    {
+        if (productoEdicion == null)
+            return;
+
+        try
+        {
+            guardando = true;
+            errorGuardar = null;
+
+            if (productoEdicion.IdCategoria <= 0)
+            {
+                errorGuardar = "Debés seleccionar una categoría.";
+                return;
+            }
+
+            // 1. Actualizar los datos del producto.
+            await ProductoService.Update(Id, productoEdicion);
+
+            // 2. Si se seleccionó una nueva imagen, subirla.
+            if (archivoImagen != null)
+            {
+                await ProductoService.SubirImagen(Id, archivoImagen);
+            }
+
+            // 3. Volver al listado.
+            Navigation.NavigateTo("/admin/productos");
+        }
+        catch (Exception ex)
+        {
+            errorGuardar = "No se pudieron guardar los cambios: " + ex.Message;
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void SeleccionarImagen(InputFileChangeEventArgs e)
+    {
+        archivoImagen = e.File;
+        errorGuardar = null;
+
+        if (archivoImagen.Size > MaximoImagen)
+        {
+            errorGuardar = "La imagen no puede superar los 5 MB.";
+            archivoImagen = null;
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/admin/productos");
+    }
+}

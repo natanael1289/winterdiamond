@@ -7,7 +7,6 @@ namespace VeterinariaAPI.Models;
 [Table("vacunacion")]
 [Index("IdMascota", Name = "FK_Vacunacion_Mascota")]
 [Index("IdVacuna", Name = "FK_Vacunacion_Vacuna")]
-[Index("IdVeterinario", Name = "FK_Vacunacion_Veterinario")]
 public partial class Vacunacion
 {
     [Key]
@@ -27,9 +26,7 @@ public partial class Vacunacion
 
     public int IdMascota { get; set; }
 
-    public int IdVacuna { get; set; }
-
-    public int IdVeterinario { get; set; }
+    public int IdVacuna { get; set; }    
 
     [ForeignKey("IdMascota")]
     [InverseProperty("Vacunacion")]
@@ -37,9 +34,5 @@ public partial class Vacunacion
 
     [ForeignKey("IdVacuna")]
     [InverseProperty("Vacunacion")]
-    public virtual Vacuna IdVacunaNavigation { get; set; } = null!;
-
-    [ForeignKey("IdVeterinario")]
-    [InverseProperty("Vacunacion")]
-    public virtual Veterinario IdVeterinarioNavigation { get; set; } = null!;
+    public virtual Vacuna IdVacunaNavigation { get; set; } = null!;    
 }
