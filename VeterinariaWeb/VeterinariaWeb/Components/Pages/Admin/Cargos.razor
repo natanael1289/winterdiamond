@@ -1,0 +1,326 @@
+﻿@page "/admin/cargos"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
+@using VeterinariaWeb.Models.Cargo
+@using VeterinariaWeb.Services
+@using Microsoft.AspNetCore.Components.Forms
+@inject CargoService CargoService
+<PageTitle>Cargos | Tramana</PageTitle>
+<div class="tram-cargos">
+    <header class="tc-hero">
+        <div><span class="tc-eyebrow">TRAMANA · GESTIÓN DEL PERSONAL</span><h1>Cargos laborales</h1><p>Organizá las funciones de tu equipo, sin modificar sus permisos de acceso.</p></div>
+        <button class="tc-primary" type="button" @onclick="Nuevo" disabled="@(ocupado || cargando)">+ Nuevo cargo</button>
+    </header>
+    <div class="tc-stats">
+        <div><small>Total de cargos</small><strong>@cargos.Count</strong></div>
+        <div><small>Activos</small><strong class="tc-green">@cargos.Count(c => c.Activo)</strong></div>
+        <div><small>Inactivos</small><strong>@cargos.Count(c => !c.Activo)</strong></div>
+        <div><small>Empleados asociados</small><strong>@cargos.Sum(c => c.CantidadEmpleados)</strong></div>
+    </div>
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+    @if (!string.IsNullOrEmpty(aviso))
+    {
+        <div class="alert alert-success" role="status">@aviso</div>
+    }
+    @if (formNuevo != null)
+    {
+        <section class="tc-card tc-form">
+            <h3>Nuevo cargo</h3>
+            <EditForm Model="formNuevo" OnValidSubmit="Crear" FormName="CrearCargo">
+                <DataAnnotationsValidator /><ValidationSummary />
+                <label for="nombreCargo">Nombre *</label><InputText id="nombreCargo" class="form-control" @bind-Value="formNuevo.Nombre" />
+                <label for="descripcionCargo">Descripción</label><InputTextArea id="descripcionCargo" class="form-control" @bind-Value="formNuevo.Descripcion" />
+                <p class="tc-note">El nombre se conserva como identificador de la relación con empleados. No concede roles de acceso.</p>
+                <div class="tc-actions"><button type="button" class="tc-outline" @onclick="Cerrar" disabled="@ocupado">Cancelar</button><button class="tc-primary" type="submit" disabled="@ocupado">Guardar cargo</button></div>
+            </EditForm>
+        </section>
+    }
+    @if (formEditar != null)
+    {
+        <section class="tc-card tc-form">
+            <h3>Editar · @nombreEditar</h3>
+            <EditForm Model="formEditar" OnValidSubmit="Editar" FormName="EditarCargo">
+                <DataAnnotationsValidator /><ValidationSummary />
+                <label for="editarDescripcion">Descripción</label><InputTextArea id="editarDescripcion" class="form-control" @bind-Value="formEditar.Descripcion" />
+                <label class="tc-check"><InputCheckbox @bind-Value="formEditar.Activo" disabled="@(nombreEditar is "Veterinario" or "Recepcionista")" /> Cargo activo</label>
+                <p class="tc-note">Desactivar un cargo impide nuevas asignaciones; conserva los empleados existentes. Los cargos base permanecen activos.</p>
+                <div class="tc-actions"><button type="button" class="tc-outline" @onclick="Cerrar" disabled="@ocupado">Cancelar</button><button class="tc-primary" type="submit" disabled="@ocupado">Guardar cambios</button></div>
+            </EditForm>
+        </section>
+    }
+    <section class="tc-card">
+        <div class="tc-filters">
+            <div><label for="buscarCargo">Buscar cargo</label><input id="buscarCargo" class="form-control" placeholder="Nombre o descripción..." @bind="busqueda" @bind:event="oninput" /></div>
+            <div><label for="estadoCargo">Estado</label><select id="estadoCargo" class="form-select" @bind="estado"><option value="">Todos</option><option value="activo">Activos</option><option value="inactivo">Inactivos</option></select></div>
+            <button type="button" class="tc-outline" @onclick="Limpiar">Limpiar filtros</button>
+            <button type="button" class="tc-outline" @onclick="Cargar" disabled="@(ocupado || cargando)">Actualizar ↻</button>
+        </div>
+        @if (cargando)
+        {
+            <p class="tc-note">Cargando catálogo...</p>
+        }
+        else if (Filtrados.Count == 0)
+        {
+
+            <p class="tc-note">No hay cargos que coincidan con la búsqueda.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Cargo</th><th>Descripción</th><th>Empleados</th><th>Estado</th><th>Acciones</th></tr></thead>
+                    <tbody>
+                        @foreach (var cargo in Filtrados)
+                        {
+                            <tr @key="cargo.IdCargo"><td><strong>@cargo.Nombre</strong></td><td>@(cargo.Descripcion ?? "—")</td><td>@cargo.CantidadEmpleados</td><td><span class="tc-badge @(cargo.Activo ? "tc-active" : "tc-inactive")">@(cargo.Activo ? "Activo" : "Inactivo")</span></td><td><button type="button" class="tc-outline" @onclick="() => AbrirEditar(cargo)" disabled="@ocupado">Editar</button></td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <div class="tc-note">Mostrando @Filtrados.Count de @cargos.Count cargos.</div>
+    </section>
+</div>
+<style>
+    .tram-cargos {
+        --tc-ink: #473225;
+        --tc-green: #526b42;
+        --tc-purple: #70458b;
+        --tc-border: #e5d3c2;
+        color: var(--tc-ink);
+        display: grid;
+        gap: 18px;
+        max-width: 1440px;
+        margin: auto;
+        padding: 8px 0 28px
+    }
+
+        .tram-cargos .tc-hero {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--tc-border);
+            background: radial-gradient(ellipse at 88% 110%,#dce4c8 0 26%,transparent 26.5%),radial-gradient(ellipse at 70% 115%,#e7d5ed 0 36%,transparent 36.5%),#fcf7ef
+        }
+
+        .tram-cargos h1 {
+            font-size: clamp(26px,3vw,38px);
+            font-weight: 800;
+            margin: 6px 0;
+            color: var(--tc-ink)
+        }
+
+        .tram-cargos h3 {
+            font-size: 18px;
+            color: var(--tc-purple);
+            font-weight: 750
+        }
+
+        .tram-cargos p {
+            margin: 0
+        }
+
+        .tram-cargos .tc-eyebrow {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--tc-purple)
+        }
+
+        .tram-cargos .tc-stats {
+            display: grid;
+            grid-template-columns: repeat(4,minmax(0,1fr));
+            gap: 12px
+        }
+
+            .tram-cargos .tc-stats > div, .tram-cargos .tc-card {
+                background: #fffdfa;
+                border: 1px solid var(--tc-border);
+                border-radius: 15px;
+                padding: 18px;
+                box-shadow: 0 5px 18px #4732250a
+            }
+
+            .tram-cargos .tc-stats small {
+                display: block;
+                font-size: 12px;
+                font-weight: 650
+            }
+
+            .tram-cargos .tc-stats strong {
+                display: block;
+                font-size: 30px;
+                color: var(--tc-purple);
+                margin-top: 7px
+            }
+
+            .tram-cargos .tc-stats .tc-green {
+                color: var(--tc-green)
+            }
+
+        .tram-cargos .tc-primary, .tram-cargos .tc-outline {
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        .tram-cargos .tc-primary {
+            border: 1px solid var(--tc-green);
+            background: var(--tc-green);
+            color: #fff
+        }
+
+        .tram-cargos .tc-outline {
+            border: 1px solid var(--tc-purple);
+            background: #fffdfa;
+            color: var(--tc-purple)
+        }
+
+        .tram-cargos button:disabled {
+            opacity: .55;
+            cursor: not-allowed
+        }
+
+        .tram-cargos button:focus-visible {
+            outline: 3px solid #a98bc3;
+            outline-offset: 2px
+        }
+
+        .tram-cargos .tc-filters {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto auto;
+            align-items: end;
+            gap: 12px;
+            margin-bottom: 16px
+        }
+
+        .tram-cargos label {
+            display: block;
+            font-weight: 650;
+            margin-bottom: 6px
+        }
+
+        .tram-cargos .form-control, .tram-cargos .form-select {
+            border-color: var(--tc-border);
+            background: #fffdfa;
+            color: var(--tc-ink);
+            border-radius: 9px
+        }
+
+        .tram-cargos .tc-form label {
+            margin-top: 12px
+        }
+
+        .tram-cargos .tc-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 16px
+        }
+
+        .tram-cargos .tc-check {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .tram-cargos .table th {
+            background: #efe3f1;
+            color: var(--tc-purple);
+            white-space: nowrap
+        }
+
+        .tram-cargos .table td {
+            color: var(--tc-ink);
+            padding: 12px
+        }
+
+        .tram-cargos .tc-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700
+        }
+
+        .tram-cargos .tc-active {
+            background: #e6eddc;
+            color: #405733
+        }
+
+        .tram-cargos .tc-inactive {
+            background: #f2e5d9;
+            color: #765238
+        }
+
+        .tram-cargos .tc-note {
+            font-size: 12px;
+            color: #756454;
+            padding: 12px 0
+        }
+
+    @@media(max-width:850px) {
+        .tram-cargos .tc-stats, .tram-cargos .tc-filters {
+            grid-template-columns: repeat(2,minmax(0,1fr))
+        }
+    }
+
+    @@media(max-width:480px) {
+        .tram-cargos .tc-stats, .tram-cargos .tc-filters {
+            grid-template-columns: 1fr
+        }
+
+        .tram-cargos .tc-hero {
+            padding: 20px
+        }
+    }
+</style>
+@code {
+    private List<CargoResponseDTO> cargos = new();
+    private CargoCreateDTO? formNuevo;
+    private CargoUpdateDTO? formEditar;
+    private int idEditar;
+    private string nombreEditar = string.Empty;
+    private string busqueda = string.Empty, estado = string.Empty, error = string.Empty, aviso = string.Empty;
+    private bool cargando = true, ocupado;
+    private List<CargoResponseDTO> Filtrados => cargos.Where(c =>
+        (estado == "" || c.Activo == (estado == "activo")) &&
+        $"{c.Nombre} {c.Descripcion}".Contains(busqueda.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+    protected override Task OnInitializedAsync() => Cargar();
+    private async Task Cargar()
+    {
+        cargando = true; error = string.Empty;
+        try { cargos = await CargoService.GetAll(); }
+        catch (Exception ex) { error = $"No se pudo consultar el catálogo: {ex.Message}"; }
+        finally { cargando = false; }
+    }
+    private void Limpiar() { busqueda = ""; estado = ""; }
+    private void Nuevo() { formEditar = null; formNuevo = new(); error = aviso = ""; }
+    private void AbrirEditar(CargoResponseDTO cargo) { formNuevo = null; idEditar = cargo.IdCargo; nombreEditar = cargo.Nombre; formEditar = new() { Descripcion = cargo.Descripcion, Activo = cargo.Activo }; error = aviso = ""; }
+    private void Cerrar() { formNuevo = null; formEditar = null; }
+    private async Task Crear()
+    {
+        if (ocupado || formNuevo == null) return;
+        ocupado = true; error = aviso = "";
+        try { await CargoService.Create(formNuevo); Cerrar(); aviso = "Cargo registrado correctamente."; await Cargar(); }
+        catch (Exception ex) { error = ex.Message; }
+        finally { ocupado = false; }
+    }
+    private async Task Editar()
+    {
+        if (ocupado || formEditar == null) return;
+        ocupado = true; error = aviso = "";
+        try { await CargoService.Update(idEditar, formEditar); Cerrar(); aviso = "Cargo actualizado correctamente."; await Cargar(); }
+        catch (Exception ex) { error = ex.Message; }
+        finally { ocupado = false; }
+    }
+}

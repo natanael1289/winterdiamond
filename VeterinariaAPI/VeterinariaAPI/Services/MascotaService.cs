@@ -50,5 +50,16 @@ namespace VeterinariaAPI.Services
         {
             return await _repository.Delete(id);
         }
+
+        public async Task<bool> UpdateMyPet(
+    int id,
+    int idCliente,
+    MascotaClienteCreateDTO dto)
+        {
+            return await _repository.UpdateMyPet(
+                id,
+                idCliente,
+                dto);
+        }
     }
 }

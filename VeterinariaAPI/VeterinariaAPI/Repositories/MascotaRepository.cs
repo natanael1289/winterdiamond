@@ -3,6 +3,7 @@ using VeterinariaAPI.Data;
 using VeterinariaAPI.DTOs.Mascota;
 using VeterinariaAPI.Models;
 
+
 namespace VeterinariaAPI.Repositories
 {
     public class MascotaRepository
@@ -178,6 +179,37 @@ namespace VeterinariaAPI.Repositories
 
             return true;
         }
+        public async Task<bool> UpdateMyPet(
+    int id,
+    int idCliente,
+    MascotaClienteCreateDTO dto)
+        {
+            await using var transaccion = await _context.Database
+                .BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
 
+            var mascota = await _context.Mascota
+                .AsTracking()
+                .FirstOrDefaultAsync(m =>
+                    m.IdMascota == id &&
+                    m.IdCliente == idCliente);
+
+            if (mascota == null)
+                return false;
+
+            mascota.Nombre = dto.Nombre;
+            mascota.Especie = dto.Especie;
+            mascota.Raza = dto.Raza;
+            mascota.Sexo = dto.Sexo;
+            mascota.FechaNacimiento = dto.FechaNacimiento;
+            mascota.Peso = dto.Peso;
+            mascota.Observaciones = dto.Observaciones;
+
+            await _context.SaveChangesAsync();
+            await transaccion.CommitAsync();
+
+            return true;
+        }
     }
+
 }

@@ -1,0 +1,382 @@
+﻿@namespace VeterinariaWeb.Components
+
+@* Solo estilos; no agrega encabezados ni formularios. *@
+<style>
+    /* Estilos exclusivos de las pantallas de acceso. */
+    .public-site:has(.tram-auth) {
+        --public-purple: #694582;
+        --public-lavender: #8b6b9e;
+        --public-cream: #faf6ef;
+        --public-text: #473225;
+        --public-muted: #625c54;
+    }
+
+        .public-site:has(.tram-auth) .public-header, .public-site:has(.tram-auth) .public-footer {
+            background: #fffaf4;
+            border-color: #e5d5c6;
+        }
+
+        .public-site:has(.tram-auth) .public-brand strong, .public-site:has(.tram-auth) .public-nav a {
+            color: #473225 !important;
+        }
+
+        .public-site:has(.tram-auth) .public-brand small {
+            color: #526b42;
+        }
+
+        .public-site:has(.tram-auth) .public-brand-icon {
+            background: #eee4f0;
+            color: #694582;
+        }
+
+        .public-site:has(.tram-auth) .public-login {
+            background: #694582;
+            color: white !important;
+            border-color: #694582;
+        }
+
+        .public-site:has(.tram-auth) .public-register-link {
+            color: #405b34 !important;
+            border-color: #526b42;
+            background: transparent;
+        }
+
+    .tram-auth, .tram-auth * {
+        box-sizing: border-box;
+    }
+
+    .tram-auth {
+        --auth-purple: #694582;
+        --auth-green: #526b42;
+        --auth-brown: #473225;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        min-height: 76vh;
+        padding: 38px 20px 46px;
+        width: 100%;
+        color: var(--auth-brown);
+        background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201600%20700%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%20410C290%20140%20420%20360%20700%20430S1150%20540%201600%20240V700H0Z%22%20fill%3D%22%23e2e8d4%22%20stroke%3D%22%23fffaf4%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M0%20470C280%20250%20490%20450%20760%20490S1280%20350%201600%20300V700H0Z%22%20fill%3D%22%23f8eee4%22%20stroke%3D%22%23fffaf4%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M0%20580C300%20455%20490%20650%20790%20590S1350%20400%201600%20480V700H0Z%22%20fill%3D%22%23e9ddec%22%20stroke%3D%22%23fffaf4%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M0%20620C300%20540%20490%20690%20790%20640S1400%20530%201600%20560V700H0Z%22%20fill%3D%22%23f3e2d1%22%20stroke%3D%22%23fffaf4%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M1000%20700Q1400%20520%201600%20650V700Z%22%20fill%3D%22%23dce5cb%22%2F%3E%3C%2Fsvg%3E") center bottom/100% 100% no-repeat,radial-gradient(ellipse at 50% 20%,#fffaf5,#f5e5d7);
+    }
+
+        .tram-auth::before, .tram-auth::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            pointer-events: none;
+            width: clamp(85px,13vw,190px);
+            aspect-ratio: 1;
+            background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20fill%3D%22%238b6b9e%22%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%2232%22%20rx%3D%2212%22%20ry%3D%2217%22%20transform%3D%22rotate%28-25%2020%2032%29%22%2F%3E%3Cellipse%20cx%3D%2243%22%20cy%3D%2218%22%20rx%3D%2212%22%20ry%3D%2217%22%2F%3E%3Cellipse%20cx%3D%2268%22%20cy%3D%2221%22%20rx%3D%2212%22%20ry%3D%2217%22%2F%3E%3Cellipse%20cx%3D%2286%22%20cy%3D%2242%22%20rx%3D%2211%22%20ry%3D%2215%22%20transform%3D%22rotate%2826%2086%2042%29%22%2F%3E%3Cpath%20d%3D%22M50%2047C35%2047%2017%2066%2018%2080s15%2015%2032%207c17%208%2032%207%2032-7S65%2047%2050%2047Z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
+            opacity: .15;
+        }
+
+        .tram-auth::before {
+            top: 12%;
+            left: 9%;
+            transform: rotate(-23deg);
+        }
+
+        .tram-auth::after {
+            top: 39%;
+            right: 8%;
+            width: clamp(70px,9vw,140px);
+            transform: rotate(24deg);
+        }
+
+        .tram-auth .tram-auth-card {
+            width: 100%;
+            max-width: 460px;
+            padding: 30px 36px 27px;
+            border: 1px solid #e2cbb6;
+            border-radius: 26px;
+            background: #fffcf8;
+            box-shadow: 0 18px 48px #50321e1c;
+        }
+
+        .tram-auth .tram-auth-brand {
+            display: flex;
+            align-items: center;
+            flex-direction: column;
+            gap: 3px;
+            text-decoration: none;
+            color: #473225;
+            line-height: 1.2;
+        }
+
+            .tram-auth .tram-auth-brand strong {
+                font-size: 27px;
+                font-weight: 800;
+                letter-spacing: -.5px;
+            }
+
+            .tram-auth .tram-auth-brand small {
+                font-size: 13px;
+                color: #526b42;
+                font-weight: 600;
+            }
+
+        .tram-auth .tram-auth-paw {
+            display: grid;
+            place-items: center;
+            width: 54px;
+            height: 54px;
+            margin-bottom: 5px;
+            border-radius: 17px;
+            background: #eee4f0;
+            color: #694582;
+        }
+
+            .tram-auth .tram-auth-paw svg {
+                width: 32px;
+                height: 32px;
+            }
+
+        .tram-auth .tram-auth-heading {
+            text-align: center;
+            margin: 21px 0 24px;
+        }
+
+        .tram-auth .tram-auth-eyebrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: #694582;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+        }
+
+            .tram-auth .tram-auth-eyebrow::before, .tram-auth .tram-auth-eyebrow::after {
+                content: "";
+                width: 26px;
+                height: 1px;
+                background: #aa8bb7;
+            }
+
+        .tram-auth .tram-auth-heading h1 {
+            margin: 13px 0 8px;
+            color: #473225;
+            font-size: clamp(26px,3vw,34px);
+            font-weight: 800;
+            letter-spacing: -.8px;
+            line-height: 1.16;
+        }
+
+            .tram-auth .tram-auth-heading h1 span {
+                color: #694582;
+            }
+
+        .tram-auth .tram-auth-heading p {
+            color: #625c54;
+            font-size: 14px;
+            line-height: 1.55;
+            margin: 8px 0 0;
+        }
+
+        .tram-auth .tram-auth-field {
+            margin: 0 0 15px;
+        }
+
+            .tram-auth .tram-auth-field label {
+                display: block;
+                color: #473225;
+                font-weight: 700;
+                font-size: 13px;
+                margin: 0 0 7px;
+            }
+
+        .tram-auth .tram-auth-input {
+            width: 100%;
+            min-height: 46px;
+            padding: 10px 14px 10px 42px;
+            border: 1px solid #d9c5b1;
+            border-radius: 11px;
+            background: #fcf7ef url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23526b42%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%227%22%20r%3D%224%22%2F%3E%3Cpath%20d%3D%22M4%2021v-3a8%208%200%200%201%2016%200v3Z%22%2F%3E%3C%2Fsvg%3E") 13px center/20px 20px no-repeat;
+            color: #352820;
+            font: inherit;
+            font-size: 14px;
+        }
+
+            .tram-auth .tram-auth-input::placeholder {
+                color: #786f65;
+                opacity: 1;
+            }
+
+            .tram-auth .tram-auth-input:focus {
+                outline: 2px solid #8b6b9e;
+                outline-offset: 1px;
+                border-color: #8b6b9e;
+            }
+
+            .tram-auth .tram-auth-input.invalid {
+                border-color: #a33143;
+            }
+
+        .tram-auth .validation-message {
+            color: #a33143;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .tram-auth .tram-auth-password {
+            position: relative;
+        }
+
+            .tram-auth .tram-auth-password .tram-auth-input {
+                background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23526b42%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%225%22%20y%3D%2210%22%20width%3D%2214%22%20height%3D%2211%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M8%2010V7a4%204%200%200%201%208%200v3m-4%204v3%22%2F%3E%3C%2Fsvg%3E");
+                padding-right: 48px;
+            }
+
+        .tram-auth .tram-auth-eye {
+            position: absolute;
+            right: 7px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: #694582;
+            cursor: pointer;
+        }
+
+            .tram-auth .tram-auth-eye:hover {
+                background: #eee4f0;
+            }
+
+        .tram-auth .tram-auth-submit, .tram-auth .tram-auth-secondary {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 46px;
+            padding: 11px 15px;
+            border-radius: 11px;
+            font-size: 14px;
+            font-weight: 750;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .tram-auth .tram-auth-submit {
+            border: 1px solid #694582;
+            background: linear-gradient(120deg,#79518e,#694582);
+            color: white;
+            box-shadow: 0 5px 12px #69458221;
+            margin-top: 22px;
+        }
+
+        .tram-auth.tram-auth-register .tram-auth-submit {
+            border-color: #405b34;
+            background: linear-gradient(120deg,#607b4d,#405b34);
+            box-shadow: 0 5px 12px #405b3421;
+        }
+
+        .tram-auth .tram-auth-submit:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+        .tram-auth .tram-auth-secondary {
+            border: 1px solid #526b42;
+            color: #405b34;
+            background: transparent;
+        }
+
+        .tram-auth.tram-auth-register .tram-auth-secondary {
+            border-color: #694582;
+            color: #694582;
+        }
+
+        .tram-auth .tram-auth-secondary:hover {
+            background: #f0ece5;
+        }
+
+        .tram-auth .tram-auth-links {
+            display: grid;
+            gap: 12px;
+            margin-top: 13px;
+            text-align: center;
+        }
+
+        .tram-auth .tram-auth-back {
+            color: #694582;
+            font-weight: 650;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .tram-auth .tram-auth-divider, .tram-auth .tram-auth-footer-mark {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            justify-content: center;
+            color: #625c54;
+            font-size: 12px;
+        }
+
+        .tram-auth .tram-auth-divider {
+            margin-top: 21px;
+        }
+
+            .tram-auth .tram-auth-divider::before, .tram-auth .tram-auth-divider::after, .tram-auth .tram-auth-footer-mark::before, .tram-auth .tram-auth-footer-mark::after {
+                content: "";
+                flex: 1;
+                height: 1px;
+                background: #e2cbb6;
+            }
+
+        .tram-auth .tram-auth-footer {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .tram-auth .tram-auth-footer-mark {
+            color: #526b42;
+            font-size: 25px;
+        }
+
+        .tram-auth .tram-auth-footer p {
+            margin: 12px 0 0;
+            color: #625c54;
+            font-size: 12px;
+            font-style: italic;
+        }
+
+        .tram-auth .tram-auth-error {
+            padding: 11px 13px;
+            margin: 13px 0;
+            background: #fff1f1;
+            border: 1px solid #e6b9be;
+            border-radius: 9px;
+            color: #a33143;
+            font-size: 13px;
+        }
+
+        .tram-auth a:focus-visible, .tram-auth button:focus-visible {
+            outline: 3px solid #8b6b9e;
+            outline-offset: 3px;
+        }
+
+    @@media(max-width:600px) {
+        .tram-auth {
+            min-height: 70vh;
+            padding: 25px 16px 32px;
+        }
+
+            .tram-auth .tram-auth-card {
+                padding: 25px 22px;
+            }
+
+            .tram-auth::before, .tram-auth::after {
+                opacity: .07;
+            }
+    }
+</style>

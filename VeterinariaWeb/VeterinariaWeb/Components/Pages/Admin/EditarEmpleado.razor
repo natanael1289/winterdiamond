@@ -1,12 +1,14 @@
 ﻿@page "/admin/empleados/editar/{Id:int}"
-@rendermode InteractiveServer
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
 
 @using VeterinariaWeb.Models.Empleado
+@using VeterinariaWeb.Models.Cargo
 @using VeterinariaWeb.Services
 @using Microsoft.AspNetCore.Components.Forms
 
 @inject EmpleadoService EmpleadoService
+@inject CargoService CargoService
 @inject VeterinarioService VeterinarioService
 @inject NavigationManager Navigation
 
@@ -114,9 +116,16 @@
 
                         <div class="col-md-6">
                             <label class="form-label">Cargo</label>
-                            <input class="form-control"
-                                   value="@empleado.Cargo"
-                                   disabled />
+                            <InputSelect class="form-select" @bind-Value="empleado.Cargo"
+                                         disabled="@(guardando || cargoOriginal == "Veterinario")">
+                                <option value="@cargoOriginal">@cargoOriginal (actual)</option>
+                                @foreach (var cargo in cargos.Where(c => c.Activo && c.Nombre != cargoOriginal && c.Nombre != "Veterinario"))
+                                {
+                                    <option value="@cargo.Nombre">@cargo.Nombre</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="@(() => empleado.Cargo)" />
+                            <small class="text-muted">Los cambios de cargo de veterinarios o empleados con cuenta vinculada requieren una revisión de seguridad.</small>
                         </div>
 
                         @* Datos específicos del veterinario *@
@@ -197,6 +206,8 @@
     public int Id { get; set; }
 
     private EmpleadoUpdateDTO? empleado;
+    private List<CargoResponseDTO> cargos = new();
+    private string cargoOriginal = string.Empty;
 
     private string? especialidadVeterinario;
     private string? matriculaVeterinario;
@@ -236,6 +247,9 @@
                 Mail = empleadoEncontrado.Mail,
                 Cargo = empleadoEncontrado.Cargo
             };
+
+            cargoOriginal = empleado.Cargo;
+            cargos = await CargoService.GetAll();
 
             // Si es veterinario, cargamos también sus datos profesionales.
             if (empleado.Cargo == "Veterinario")
@@ -279,7 +293,8 @@
                     : null
             };
 
-            await EmpleadoService.UpdateConPerfil(Id, dto);
+            var actualizado = await EmpleadoService.UpdateConPerfil(Id, dto);
+            if (actualizado == null) { mensajeError = "No se encontró el empleado."; return; }
 
             Navigation.NavigateTo("/admin/empleados");
         }

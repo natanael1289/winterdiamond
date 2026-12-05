@@ -1,0 +1,714 @@
+﻿@page "/cliente/salud"
+@layout PublicLayout
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@attribute [Authorize(Roles = "Cliente")]
+@using System.Net.Http.Json
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Forms
+@using VeterinariaWeb.Components.Layout
+@using VeterinariaWeb.Models.Mascota
+@using VeterinariaWeb.Models.Turno
+@using VeterinariaWeb.Models.Vacunacion
+@using VeterinariaWeb.Models.Receta
+@using VeterinariaWeb.Models.DetalleReceta
+@using VeterinariaWeb.Services
+@inject AuthenticatedApiClient Api
+
+<PageTitle>Salud de mis mascotas | Tramana</PageTitle>
+
+<style>
+    .tram-salud {
+        max-width: 1120px;
+        margin: auto;
+        padding: 28px 18px 48px;
+        color: #352542;
+        display: grid;
+        gap: 18px;
+    }
+
+        .tram-salud .salud-hero {
+            padding: 32px;
+            border-radius: 22px;
+            background: linear-gradient(110deg,#fffaf7,#eee3f8);
+            border: 1px solid #e8ddf4;
+        }
+
+            .tram-salud .salud-hero h1 {
+                font-size: 32px;
+                margin: 8px 0;
+            }
+
+        .tram-salud .salud-label {
+            color: #70589f;
+            font-size: 11px;
+            letter-spacing: 1.3px;
+            font-weight: 750;
+        }
+
+        .tram-salud .salud-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tram-salud .salud-btn {
+            border: 1px solid #dfd2ef;
+            border-radius: 10px;
+            background: #fff;
+            color: #70589f;
+            font-weight: 650;
+            padding: 10px 16px;
+            text-decoration: none;
+        }
+
+            .tram-salud .salud-btn.active, .tram-salud .salud-btn.primary {
+                background: #70589f;
+                color: white;
+            }
+
+            .tram-salud .salud-btn:disabled {
+                opacity: .55;
+            }
+
+        .tram-salud .salud-card {
+            background: white;
+            border: 1px solid #e8ddf4;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 7px 22px #5b467910;
+        }
+
+        .tram-salud .salud-grid {
+            display: grid;
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 14px;
+        }
+
+        .tram-salud .salud-fields {
+            display: grid;
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 14px;
+        }
+
+            .tram-salud .salud-fields label {
+                display: block;
+                margin-bottom: 6px;
+                font-weight: 600;
+            }
+
+        .tram-salud .salud-full {
+            grid-column: 1/-1;
+        }
+
+        .tram-salud .salud-item {
+            border-bottom: 1px solid #eee7f4;
+            padding: 12px 0;
+        }
+
+            .tram-salud .salud-item:last-child {
+                border: 0;
+            }
+
+            .tram-salud .salud-item h3 {
+                font-size: 16px;
+                margin: 0 0 5px;
+            }
+
+        .tram-salud .salud-muted {
+            color: #756b80;
+            font-size: 13px;
+        }
+
+        .tram-salud .salud-badge {
+            background: #eee6f8;
+            color: #70589f;
+            padding: 5px 9px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+    @@media(max-width:760px) {
+        .tram-salud .salud-grid, .tram-salud .salud-fields {
+            grid-template-columns: 1fr;
+        }
+    }
+
+
+    /* Fondos exclusivos de estas páginas, sin modificar PublicLayout ni App.razor. */
+    .tram-fondo-portal {
+        position: relative;
+        min-height: 72vh;
+        background: linear-gradient(145deg, #f5ebfa 0%, #fff8f3 48%, #f3e9fa 100%);
+        color: #38234c;
+    }
+
+        .tram-fondo-portal::before, .tram-fondo-portal::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            pointer-events: none;
+            background-repeat: no-repeat;
+        }
+
+        .tram-fondo-portal::before {
+            left: 0;
+            width: min(29%, 360px);
+            height: 390px;
+            background-image: url('/images/tram-portal-lateral.jpg');
+            background-size: cover;
+            background-position: left top;
+            mask-image: linear-gradient(to right, #000 55%, transparent), linear-gradient(to bottom, #000 65%, transparent);
+            mask-composite: intersect;
+        }
+
+        .tram-fondo-portal::after {
+            right: 0;
+            width: min(48%, 760px);
+            height: 390px;
+            background-image: var(--tram-foto);
+            background-size: cover;
+            background-position: right top;
+            mask-image: linear-gradient(to right, transparent, #000 36%), linear-gradient(to bottom, #000 70%, transparent);
+            mask-composite: intersect;
+        }
+
+        .tram-fondo-portal .mascotas-pagina, .tram-fondo-portal .tram-salud {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 30px 24px 64px;
+            box-sizing: border-box;
+        }
+
+        .tram-fondo-portal .mascotas-encabezado, .tram-fondo-portal .salud-hero {
+            min-height: 178px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 26px 0;
+            margin: 0;
+            background: none;
+            border: 0;
+            border-radius: 0;
+        }
+
+            .tram-fondo-portal .mascotas-encabezado > div {
+                max-width: 62%;
+            }
+
+            .tram-fondo-portal .salud-hero > p {
+                max-width: 62%;
+            }
+
+        .tram-fondo-portal .mascotas-etiqueta, .tram-fondo-portal .salud-label {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+            color: #68418d;
+        }
+
+        .tram-fondo-portal .mascotas-encabezado h1, .tram-fondo-portal .salud-hero h1 {
+            color: #392050;
+            font-size: clamp(30px, 4vw, 44px);
+            font-weight: 800;
+            margin: 9px 0;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .tram-fondo-portal h1 svg {
+            width: 35px;
+            height: 35px;
+            color: #75469b;
+            flex-shrink: 0;
+        }
+
+        .tram-fondo-portal .mascotas-encabezado p, .tram-fondo-portal .salud-hero p {
+            color: #594563;
+            line-height: 1.55;
+            margin: 0 0 12px;
+        }
+
+        .tram-fondo-portal .tram-cliente-nav {
+            background: rgba(255,255,255,.97);
+            box-shadow: 0 8px 28px #53366e14;
+        }
+
+            .tram-fondo-portal .tram-cliente-nav .tram-cliente-tab.is-current {
+                background: linear-gradient(120deg,#51216f,#76489d);
+            }
+
+    @@media (max-width: 800px) {
+        .tram-fondo-portal::before {
+            width: 24%;
+            height: 210px;
+            opacity: .45;
+        }
+
+        .tram-fondo-portal::after {
+            width: 48%;
+            height: 230px;
+            opacity: .34;
+        }
+
+        .tram-fondo-portal .mascotas-pagina, .tram-fondo-portal .tram-salud {
+            padding: 22px 16px 44px;
+        }
+
+        .tram-fondo-portal .mascotas-encabezado, .tram-fondo-portal .salud-hero {
+            min-height: 145px;
+            padding: 18px 0;
+        }
+
+            .tram-fondo-portal .mascotas-encabezado > div, .tram-fondo-portal .salud-hero > p {
+                max-width: 100%;
+            }
+    }
+
+    .tram-fondo-turnos {
+        --tram-foto: url('/images/tram-portal-turnos.jpg');
+    }
+
+    .tram-fondo-salud {
+        --tram-foto: url('/images/tram-portal-salud.jpg');
+    }
+
+    .tram-fondo-portal .tram-salud {
+        gap: 16px;
+    }
+
+        .tram-fondo-portal .tram-salud .tram-cliente-nav {
+            margin-bottom: 0;
+        }
+
+    .tram-fondo-portal .salud-card {
+        background: #fff;
+        border: 1px solid #e5d8ef;
+        box-shadow: 0 8px 24px #57326b14;
+    }
+
+        .tram-fondo-portal .salud-card h2, .tram-fondo-portal .salud-card h3 {
+            color: #392050;
+            font-weight: 750;
+        }
+
+        .tram-fondo-portal .salud-card h2 {
+            font-size: 18px;
+        }
+
+        .tram-fondo-portal .salud-card .form-control, .tram-fondo-portal .salud-card .form-select {
+            border: 1px solid #ded2e9;
+            border-radius: 10px;
+            min-height: 42px;
+        }
+
+            .tram-fondo-portal .salud-card .form-control:focus, .tram-fondo-portal .salud-card .form-select:focus {
+                border-color: #9872bb;
+                box-shadow: 0 0 0 3px #b597ce33;
+            }
+
+    .tram-fondo-portal .salud-btn.active, .tram-fondo-portal .salud-btn.primary {
+        background: #67368b;
+        border-color: #67368b;
+        color: white;
+    }
+
+    .tram-fondo-portal .salud-badge {
+        display: inline-block;
+    }
+
+    .tram-fondo-portal .salud-badge-pendiente {
+        background: #fff0d8;
+        color: #91520e;
+    }
+</style>
+
+<div class='tram-fondo-portal @(seccion == "turnos" ? "tram-fondo-turnos" : "tram-fondo-salud")'>
+    <div class="tram-salud">
+        <header class="salud-hero">
+            <span class="salud-label">TRAMANA · MI ESPACIO</span>
+            <h1>
+                @(seccion == "turnos" ? "Mis turnos" : "Mi salud")
+                <ClienteIcono Nombre='@(seccion == "turnos" ? "turnos" : "salud")' />
+            </h1>
+            <p>@(seccion == "turnos" ? "Solicitá y consultá los turnos de tus mascotas." : "Vacunaciones y recetas de tus mascotas en un solo lugar.")</p>
+        </header>
+        <ClienteNavegacion Seccion='@(seccion == "turnos" ? "turnos" : "salud")' />
+        <nav class="salud-tabs" aria-label="Opciones de salud">
+            @if (seccion != "turnos")
+            {
+                <a href="/cliente/salud?seccion=vacunas" class='@ClaseTab("vacunas")' aria-current='@(seccion == "vacunas" ? "page" : null)'>Vacunaciones</a>
+                <a href="/cliente/salud?seccion=recetas" class='@ClaseTab("recetas")' aria-current='@(seccion == "recetas" ? "page" : null)'>Recetas</a>
+            }
+            <button type="button" class="salud-btn" disabled="@(cargando || guardando || detalleCargando)" @onclick="Cargar">Actualizar ↻</button>
+        </nav>
+        @if (cargando)
+        {
+            <div class="salud-card" role="status">Cargando información...</div>
+        }
+        else if (seccion == "turnos")
+        {
+            <section class="salud-grid">
+                <article class="salud-card">
+                    <h2 class="h4">Solicitar un turno</h2>
+                    <p class="salud-muted">Elegí el tipo de atención, la mascota y un horario. La solicitud quedará pendiente hasta que la veterinaria la confirme.</p>
+                    @if (errores.ContainsKey("mascotas"))
+                    {
+                        <div class="alert alert-warning">@errores["mascotas"]</div>
+                    }
+                    else if (mascotas.Count == 0)
+                    {
+                        <p>Primero necesitás registrar una mascota.</p>
+                        <a href="/cliente/mis-mascotas" class="salud-btn">Mis mascotas →</a>
+                    }
+                    else if (errores.ContainsKey("turnos"))
+                    {
+                        <div class="alert alert-warning">@errores["turnos"]</div>
+                    }
+                    else
+                    {
+                        <EditForm Model="solicitud" OnValidSubmit="Solicitar">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary />
+                            <div class="salud-fields">
+                                <div class="salud-full"><label for="salud-mascota">Mascota</label><InputSelect id="salud-mascota" class="form-select" @bind-Value="solicitud.IdMascota"><option value="0">Seleccioná tu mascota</option>@foreach (var m in mascotas) {
+                                    <option value="@m.IdMascota">@m.Nombre</option>
+                                }
+                            </InputSelect></div>
+                            <div class="salud-full">
+                                <label for="salud-tipo">Tipo de atención</label>
+                                <InputSelect id="salud-tipo" class="form-select" @bind-Value="solicitud.TipoTurno" @bind-Value:after="CambiarTipo">
+                                    <option value="Consulta">Consulta veterinaria</option>
+                                    <option value="Servicio">Servicio para mascotas</option>
+                                </InputSelect>
+                            </div>
+                            @if (solicitud.TipoTurno == "Consulta")
+                            {
+                                <div class="salud-full">
+                                    <label for="salud-veterinario">Veterinario</label>
+                                    <InputSelect id="salud-veterinario" class="form-select" @bind-Value="solicitud.IdVeterinario">
+                                        <option value="">Seleccioná un veterinario</option>
+                                        @foreach (var v in veterinarios)
+                                        {
+                                            <option value="@v.Id">@v.Nombre</option>
+                                        }
+                                    </InputSelect>
+                                    @if (errores.ContainsKey("veterinarios"))
+                                    {
+                                        <p class="salud-muted" role="alert">@errores["veterinarios"]</p>
+                                    }
+                                    else if (veterinarios.Count == 0)
+                                    {
+                                        <p class="salud-muted">No hay veterinarios registrados para seleccionar.</p>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="salud-full">
+                                    <label for="salud-servicio">Servicio</label>
+                                    <InputSelect id="salud-servicio" class="form-select" @bind-Value="solicitud.IdServicio">
+                                        <option value="">Seleccioná un servicio</option>
+                                        @foreach (var item in servicios)
+                                        {
+                                            <option value="@item.Id">@item.Nombre</option>
+                                        }
+                                    </InputSelect>
+                                    @if (errores.ContainsKey("servicios"))
+                                    {
+                                        <p class="salud-muted" role="alert">@errores["servicios"]</p>
+                                    }
+                                    else if (servicios.Count == 0)
+                                    {
+                                        <p class="salud-muted">No hay servicios registrados para seleccionar.</p>
+                                    }
+                                </div>
+                            }
+                            <div><label for="salud-fecha">Fecha</label><InputDate id="salud-fecha" class="form-control" @bind-Value="solicitud.Fecha" min="@FechaMinima" /></div>
+                            <div><label for="salud-hora">Hora solicitada</label><InputText id="salud-hora" type="time" class="form-control" @bind-Value="hora" /></div>
+                            <div class="salud-full"><label for="salud-motivo">Motivo de la solicitud</label><InputTextArea id="salud-motivo" class="form-control" rows="3" maxlength="300" @bind-Value="solicitud.Motivo" /></div>
+                            <div class="salud-full"><button type="submit" class="salud-btn primary" disabled="@(guardando || !OpcionSeleccionada)">@(guardando ? "Enviando..." : "Solicitar turno →")</button></div>
+                        </div>
+                    </EditForm>
+                }
+                @if (!string.IsNullOrWhiteSpace(mensaje))
+                {
+                    <div class="@(exito ? "alert alert-success mt-3" : "alert alert-warning mt-3")" role="status">@mensaje</div>
+                }
+            </article>
+            <article class="salud-card">
+                <h2 class="h4">Mis turnos</h2>
+                @if (errores.ContainsKey("turnos"))
+                {
+                    <p class="salud-muted">@errores["turnos"]</p>
+                }
+                else if (turnos.Count == 0)
+                {
+
+                    <p class="salud-muted">Todavía no tenés turnos registrados.</p>
+                }
+                else
+                {
+                    @foreach (var t in turnos.OrderByDescending(t => t.Fecha).ThenByDescending(t => t.Hora))
+                    {
+                        <div class="salud-item" @key="t.IdTurno">
+                            <h3>@t.NombreMascota · @t.Fecha.ToString("dd/MM/yyyy") · @(t.Hora.ToString(@"hh\:mm"))</h3>
+                            <p class="salud-muted">@t.TipoTurno · @(t.TipoTurno == "Consulta" ? t.NombreVeterinario : t.NombreServicio)</p><p class="salud-muted">@t.Motivo</p><span class='salud-badge @(string.Equals(t.Estado, "Pendiente", StringComparison.OrdinalIgnoreCase) ? "salud-badge-pendiente" : "")'>@t.Estado</span>
+                        </div>
+                    }
+                }
+            </article>
+        </section>
+    }
+    else if (seccion == "vacunas")
+    {
+        <section class="salud-card">
+            <h2 class="h4">Carné de vacunación</h2>
+            @if (errores.ContainsKey("vacunas"))
+            {
+                <p class="salud-muted">@errores["vacunas"]</p>
+            }
+            else if (vacunas.Count == 0)
+            {
+
+                <p class="salud-muted">Todavía no hay vacunaciones registradas.</p>
+            }
+            else
+            {
+                @foreach (var v in vacunas.OrderByDescending(v => v.Fecha))
+                {
+                    <div class="salud-item" @key="v.IdVacunacion">
+                        <h3>@v.NombreMascota · @v.NombreVacuna</h3>
+                        <p>Aplicada: @v.Fecha.ToString("dd/MM/yyyy")</p>
+                        <span class="salud-badge">Próxima dosis: @(v.ProximaFecha?.ToString("dd/MM/yyyy") ?? "Sin fecha indicada")</span>
+                    </div>
+                }
+            }
+        </section>
+    }
+    else
+    {
+        <section class="salud-card">
+            <h2 class="h4">Recetas veterinarias</h2>
+            @if (errores.ContainsKey("recetas"))
+            {
+                <p class="salud-muted">@errores["recetas"]</p>
+            }
+            else if (recetas.Count == 0)
+            {
+
+                <p class="salud-muted">Todavía no tenés recetas registradas.</p>
+            }
+            else
+            {
+                @foreach (var r in recetas.OrderByDescending(r => r.Fecha))
+                {
+                    <div class="salud-item" @key="r.IdReceta">
+                        <h3>@r.NombreMascota · @r.Fecha.ToString("dd/MM/yyyy")</h3>
+                        <p>@r.Indicaciones</p>
+                        <button type="button" class="salud-btn" disabled="@detalleCargando" @onclick="() => VerDetalle(r.IdReceta)">Ver medicación</button>
+                        @if (recetaAbierta == r.IdReceta)
+                        {
+                            @if (detalleCargando)
+                            {
+                                <p>Cargando medicación...</p>
+                            }
+                            else if (detalleError != null)
+                            {
+
+                                <p class="salud-muted">@detalleError</p>
+                            }
+                            else if (detalles.Count == 0)
+                            {
+
+                                <p class="salud-muted">Sin medicación registrada.</p>
+                            }
+                            else
+                            {
+                                @foreach (var d in detalles)
+                                {
+                                    <div class="salud-item"><strong>@d.NombreProducto</strong><p>Cantidad: @d.Cantidad · Dosis: @d.Dosis · Frecuencia: @d.Frecuencia · Duración: @d.Duracion</p></div>
+                                }
+                            }
+                        }
+                    </div>
+                }
+            }
+        </section>
+    }
+</div>
+</div>
+
+@code {
+    // Endpoints exclusivos del cliente implementados en ClienteSaludController.
+    private const string RutaMascotas = "api/Mascota/mis-mascotas"; // existente
+    private const string RutaTurnos = "api/Turno/mis-turnos";
+    private const string RutaSolicitud = "api/Turno/mi-turno";
+    private const string RutaVacunas = "api/Vacunacion/mis-vacunaciones";
+    private const string RutaRecetas = "api/Receta/mis-recetas";
+    private string seccion = "turnos";
+    private bool cargando = true, guardando, exito, detalleCargando;
+    private string mensaje = string.Empty, hora = "09:00";
+    private int? recetaAbierta;
+    private string? detalleError;
+    private SolicitudTurno solicitud = new();
+    private List<MascotaResponseDTO> mascotas = new();
+    private List<TurnoResponseDTO> turnos = new();
+    private List<VacunacionResponseDTO> vacunas = new();
+    private List<RecetaResponseDTO> recetas = new();
+    private List<DetalleRecetaResponseDTO> detalles = new();
+    private List<OpcionTurno> veterinarios = new();
+    private List<OpcionTurno> servicios = new();
+    private bool OpcionSeleccionada => solicitud.TipoTurno == "Consulta"
+        ? !errores.ContainsKey("veterinarios") && veterinarios.Any(v => v.Id == solicitud.IdVeterinario)
+        : solicitud.TipoTurno == "Servicio" && !errores.ContainsKey("servicios") && servicios.Any(v => v.Id == solicitud.IdServicio);
+
+    private void CambiarTipo()
+    {
+        solicitud.IdVeterinario = null;
+        solicitud.IdServicio = null;
+        mensaje = string.Empty;
+        exito = false;
+    }
+    private readonly Dictionary<string, string> errores = new();
+    private string FechaMinima => DateTime.Today.ToString("yyyy-MM-dd");
+    private string ClaseTab(string tab) => seccion == tab ? "salud-btn active" : "salud-btn";
+    [SupplyParameterFromQuery(Name = "seccion")]
+    public string? SeccionUrl { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        seccion = SeccionUrl switch
+        {
+            "vacunas" => "vacunas",
+            "recetas" => "recetas",
+            _ => "turnos"
+        };
+    }
+    protected override async Task OnInitializedAsync() => await Cargar();
+
+    private async Task Cargar()
+    {
+        cargando = true;
+        recetaAbierta = null;
+        try
+        {
+            mascotas = await Leer<MascotaResponseDTO>("mascotas", RutaMascotas);
+            turnos = await Leer<TurnoResponseDTO>("turnos", RutaTurnos);
+            veterinarios = await Leer<OpcionTurno>("veterinarios", "api/Turno/veterinarios-cliente");
+            servicios = await Leer<OpcionTurno>("servicios", "api/Turno/servicios-cliente");
+            vacunas = await Leer<VacunacionResponseDTO>("vacunas", RutaVacunas);
+            recetas = await Leer<RecetaResponseDTO>("recetas", RutaRecetas);
+        }
+        finally { cargando = false; }
+    }
+    private async Task<List<T>> Leer<T>(string modulo, string ruta)
+    {
+        errores.Remove(modulo);
+        try
+        {
+            using var respuesta = await Api.GetAsync(ruta);
+            if (!respuesta.IsSuccessStatusCode)
+            {
+                errores[modulo] = $"{modulo}: {DescribirError(respuesta.StatusCode)}";
+                return new();
+            }
+            return await respuesta.Content.ReadFromJsonAsync<List<T>>() ?? new();
+        }
+        catch (System.Net.Http.HttpRequestException ex)
+        {
+            errores[modulo] = $"{modulo}: " + (ex.StatusCode.HasValue
+                ? DescribirError(ex.StatusCode.Value)
+                : "No se pudo establecer comunicación con la API.");
+            return new();
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            errores[modulo] = $"{modulo}: La respuesta de la API no coincide con el modelo esperado.";
+            return new();
+        }
+        catch (Exception)
+        {
+            errores[modulo] = $"{modulo}: No se pudo consultar esta sección.";
+            return new();
+        }
+    }
+
+    private static string DescribirError(System.Net.HttpStatusCode estado) => estado switch
+    {
+        System.Net.HttpStatusCode.Unauthorized => "HTTP 401: iniciá sesión nuevamente.",
+        System.Net.HttpStatusCode.Forbidden => "HTTP 403: no tenés permiso para consultar esta sección.",
+        System.Net.HttpStatusCode.NotFound => "HTTP 404: ruta o registro no encontrado en la API.",
+        _ => $"HTTP {(int)estado}: no se pudo completar la consulta."
+    };
+    private async Task Solicitar()
+    {
+        if (guardando) return;
+        exito = false;
+        mensaje = string.Empty;
+        if (!mascotas.Any(m => m.IdMascota == solicitud.IdMascota) ||
+            !TimeSpan.TryParseExact(hora, @"hh\:mm", System.Globalization.CultureInfo.InvariantCulture, out var h) ||
+            solicitud.Fecha.Date.Add(h) <= DateTime.Now)
+        { mensaje = "Seleccioná una mascota y una fecha y hora futuras."; return; }
+        if (!OpcionSeleccionada)
+        {
+            mensaje = "Seleccioná un veterinario o servicio según el tipo de atención.";
+            return;
+        }
+        guardando = true;
+        try
+        {
+            // El servidor debe comprobar titularidad, fecha y disponibilidad nuevamente.
+            solicitud.Hora = h;
+            // No se envían referencias que no correspondan al tipo elegido.
+            if (solicitud.TipoTurno == "Consulta") solicitud.IdServicio = null;
+            else solicitud.IdVeterinario = null;
+            using var respuesta = await Api.PostAsJsonAsync(RutaSolicitud, solicitud);
+            if (respuesta.IsSuccessStatusCode)
+            {
+                exito = true;
+                mensaje = "Solicitud registrada. Esperá la confirmación de la veterinaria.";
+                solicitud = new();
+                turnos = await Leer<TurnoResponseDTO>("turnos", RutaTurnos);
+            }
+            else if (respuesta.StatusCode == System.Net.HttpStatusCode.Conflict) mensaje = "Ese horario ya no está disponible. Elegí otro.";
+            else if (respuesta.StatusCode == System.Net.HttpStatusCode.BadRequest) mensaje = "La fecha, hora o los datos de atención no son válidos.";
+            else mensaje = DescribirError(respuesta.StatusCode);
+        }
+        catch (Exception) { mensaje = "No se pudo comprobar el resultado. Actualizá tus turnos antes de volver a solicitar."; }
+        finally { guardando = false; }
+    }
+    private async Task VerDetalle(int id)
+    {
+        if (detalleCargando) return;
+        if (recetaAbierta == id) { recetaAbierta = null; return; }
+        recetaAbierta = id;
+        detalleCargando = true;
+        detalleError = null;
+        detalles = new();
+        try { detalles = await Api.GetFromJsonAsync<List<DetalleRecetaResponseDTO>>($"api/Receta/{id}/mis-detalles") ?? new(); }
+        catch (Exception) { detalleError = "No se pudo consultar la medicación de esta receta."; }
+        finally { detalleCargando = false; }
+    }
+    public sealed class OpcionTurno
+    {
+        public int Id { get; set; }
+        public string Nombre { get; set; } = string.Empty;
+    }
+    private sealed class SolicitudTurno
+    {
+        [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue, ErrorMessage = "Seleccioná una mascota.")]
+        public int IdMascota { get; set; }
+        public DateTime Fecha { get; set; } = DateTime.Today.AddDays(1);
+        public TimeSpan Hora { get; set; }
+        public string TipoTurno { get; set; } = "Consulta";
+        public int? IdVeterinario { get; set; }
+        public int? IdServicio { get; set; }
+        [System.ComponentModel.DataAnnotations.StringLength(300)]
+        public string? Motivo { get; set; }
+    }
+}

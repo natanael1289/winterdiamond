@@ -1,0 +1,166 @@
+﻿@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@implements IDisposable
+@using System.Threading
+@using System.Linq
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.Extensions.Logging
+@using VeterinariaWeb.Models.Turno
+@using VeterinariaWeb.Services
+@inject TurnoService TurnoService
+@inject AuthenticationStateProvider AuthenticationState
+@inject ILoggerFactory LoggerFactory
+
+<style>
+    .tram-admin-shell .tram-notificaciones summary { position: relative; }
+    .tram-admin-shell .tram-notificaciones summary::-webkit-details-marker { display: none; }
+    .tram-admin-shell .tram-notificaciones .tram-notif-badge {
+        position:absolute; top:-6px; right:-7px; min-width:20px; height:20px;
+        padding:0 5px; display:grid; place-items:center; border:2px solid #fff;
+        border-radius:999px; background:#b83756; color:#fff; font-size:10px; font-weight:800;
+    }
+    .tram-admin-shell .tram-notificaciones .tram-admin-alert-panel { width:min(355px, 86vw); }
+    .tram-admin-shell .tram-notificaciones .tram-notif-lista {
+        max-height:280px; overflow:auto; display:grid; gap:6px; padding:0 4px;
+    }
+    .tram-admin-shell .tram-notificaciones .tram-notif-item {
+        display:grid; gap:3px; padding:10px; background:#fbf8fd;
+        border:1px solid #e8ddf4; border-radius:10px; font-size:12px;
+        color:#352542; overflow-wrap:anywhere;
+    }
+    .tram-admin-shell .tram-notificaciones .tram-notif-item strong { padding:0; }
+    .tram-admin-shell .tram-notificaciones .tram-notif-item small { padding:0; }
+    .tram-admin-shell .tram-notificaciones .tram-notif-estado { color:#a15b0a; font-weight:700; }
+    .tram-admin-shell .tram-notificaciones .tram-notif-titulo { color:#70589f; font-size:15px; }
+    .tram-admin-shell .tram-notificaciones .tram-notif-aviso { color:#a52e4d; }
+    .tram-admin-shell .tram-notificaciones .tram-notif-refrescar {
+        border:1px solid #e8ddf4; border-radius:8px; background:#fff;
+        color:#70589f; font-size:12px; padding:7px; cursor:pointer;
+    }
+</style>
+
+<details class="tram-admin-alerts tram-notificaciones">
+    <summary aria-label="@EtiquetaCampana" title="@EtiquetaCampana">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
+        @if (puedeConsultar && pendientes is { Count: > 0 })
+        {
+            <span class="tram-notif-badge" aria-hidden="true">@(pendientes.Count > 99 ? "99+" : pendientes.Count.ToString())</span>
+        }
+    </summary>
+    <div class="tram-admin-alert-panel">
+        <strong class="tram-notif-titulo">Nuevas notificaciones</strong>
+        @if (puedeConsultar)
+        {
+            @if (error)
+            {
+                <small class="tram-notif-aviso" role="status">No se pudieron consultar los turnos. Revisá tu conexión o sesión.</small>
+            }
+            else if (pendientes is null)
+            {
+                <small>Cargando solicitudes...</small>
+            }
+            else if (pendientes.Count == 0)
+            {
+                <small role="status">No hay turnos pendientes de confirmación.</small>
+            }
+            else
+            {
+                <small aria-live="polite">@pendientes.Count @(pendientes.Count == 1 ? "turno pendiente de confirmación" : "turnos pendientes de confirmación").</small>
+                <div class="tram-notif-lista">
+                    @foreach (var turno in pendientes.Take(8))
+                    {
+                        <div class="tram-notif-item" @key="turno.IdTurno">
+                            <strong>@(turno.NombreMascota ?? "Mascota") · @(turno.NombreCliente ?? "Cliente")</strong>
+                            <span>@turno.Fecha.ToString("dd/MM/yyyy") · @turno.Hora.ToString(@"hh\:mm")</span>
+                            <small>@(turno.NombreServicio ?? turno.TipoTurno) @(!string.IsNullOrWhiteSpace(turno.NombreVeterinario) ? $" · {turno.NombreVeterinario}" : "")</small>
+                            <span class="tram-notif-estado">@(turno.Fecha.Date < DateTime.Today ? "Pendiente · Fecha pasada" : "Pendiente")</span>
+                        </div>
+                    }
+                </div>
+                @if (pendientes.Count > 8)
+                {
+                    <small>Hay más turnos pendientes en la agenda.</small>
+                }
+            }
+            <button type="button" class="tram-notif-refrescar" disabled="@cargando" @onclick="ConsultarTurnos">@(cargando ? "Consultando..." : "Actualizar notificaciones ↻")</button>
+            <small>Se actualiza cada 30 segundos.</small>
+        }
+        <a href="/admin/turnos">Revisar agenda →</a>
+        <a href="/admin/vacunaciones">Revisar vacunaciones →</a>
+        <a href="/admin/productos">Revisar inventario →</a>
+    </div>
+</details>
+
+@code {
+    private List<TurnoResponseDTO>? pendientes;
+    private PeriodicTimer? timer;
+    private bool puedeConsultar;
+    private bool cargando;
+    private bool error;
+    private bool eliminado;
+
+    private string EtiquetaCampana => pendientes is { Count: > 0 }
+        ? $"Notificaciones: {pendientes.Count} turnos pendientes"
+        : "Notificaciones";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var estado = await AuthenticationState.GetAuthenticationStateAsync();
+        var usuario = estado.User;
+        puedeConsultar = usuario.IsInRole("Administrador") || usuario.IsInRole("Recepcionista") || usuario.IsInRole("Veterinario");
+        if (!puedeConsultar || eliminado) return;
+        await ConsultarTurnos();
+        if (!eliminado)
+        {
+            timer = new PeriodicTimer(TimeSpan.FromSeconds(30));
+            _ = Vigilar(timer);
+        }
+    }
+
+    private async Task ConsultarTurnos()
+    {
+        if (cargando || eliminado || !puedeConsultar) return;
+        cargando = true;
+        try
+        {
+            var turnos = await TurnoService.GetAll();
+            if (eliminado) return;
+            pendientes = turnos.Where(t => string.Equals(t.Estado?.Trim(), "Pendiente", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(t => t.Fecha).ThenBy(t => t.Hora).ThenBy(t => t.IdTurno).ToList();
+            error = false;
+        }
+        catch (Exception ex)
+        {
+            if (eliminado) return;
+            pendientes = null; // No presentar un cero falso ni un contador viejo.
+            error = true;
+            LoggerFactory.CreateLogger("Tramana.Notificaciones").LogWarning("No se pudieron consultar turnos: {Tipo}", ex.GetType().Name);
+        }
+        finally { cargando = false; }
+    }
+
+    private async Task Vigilar(PeriodicTimer temporizador)
+    {
+        try
+        {
+            while (await temporizador.WaitForNextTickAsync())
+            {
+                await InvokeAsync(async () =>
+                {
+                    if (eliminado) return;
+                    await ConsultarTurnos();
+                    if (!eliminado) StateHasChanged();
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            if (!eliminado) LoggerFactory.CreateLogger("Tramana.Notificaciones").LogWarning("Monitor detenido: {Tipo}", ex.GetType().Name);
+        }
+    }
+
+    public void Dispose()
+    {
+        eliminado = true;
+        timer?.Dispose();
+    }
+}

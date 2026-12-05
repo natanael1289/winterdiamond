@@ -32,6 +32,8 @@ public partial class VeterinariaContext : DbContext
 
     public virtual DbSet<Empleado> Empleado { get; set; }
 
+    public virtual DbSet<Cargo> Cargo { get; set; }
+
     public virtual DbSet<Favorito> Favorito { get; set; }
 
     public virtual DbSet<Gasto> Gasto { get; set; }
@@ -89,7 +91,7 @@ public partial class VeterinariaContext : DbContext
 
         modelBuilder.Entity<Compra>(entity =>
         {
-            entity.HasKey(e => e.IdCompra).HasName("PRIMARY");            
+            entity.HasKey(e => e.IdCompra).HasName("PRIMARY");
 
             entity.HasOne(d => d.IdProveedorNavigation).WithMany(p => p.Compra)
                 .OnDelete(DeleteBehavior.ClientSetNull)
@@ -178,9 +180,21 @@ public partial class VeterinariaContext : DbContext
                 .HasConstraintName("FK_DetalleVenta_Venta");
         });
 
+        modelBuilder.Entity<Cargo>(entity =>
+        {
+            entity.HasKey(c => c.IdCargo);
+            entity.HasAlternateKey(c => c.Nombre).HasName("UQ_Cargo_Nombre");
+        });
+
         modelBuilder.Entity<Empleado>(entity =>
         {
             entity.HasKey(e => e.IdEmpleado).HasName("PRIMARY");
+            entity.HasOne<Cargo>()
+                .WithMany(c => c.Empleados)
+                .HasForeignKey(e => e.Cargo)
+                .HasPrincipalKey(c => c.Nombre)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_Empleado_Cargo");
         });
 
         modelBuilder.Entity<Favorito>(entity =>
@@ -314,14 +328,14 @@ public partial class VeterinariaContext : DbContext
 
             entity.HasOne(d => d.IdVacunaNavigation).WithMany(p => p.Vacunacion)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Vacunacion_Vacuna");            
+                .HasConstraintName("FK_Vacunacion_Vacuna");
         });
 
         modelBuilder.Entity<Venta>(entity =>
         {
             entity.HasKey(e => e.IdVenta).HasName("PRIMARY");
 
-            entity.HasOne(d => d.IdClienteNavigation).WithMany(p => p.Venta).HasConstraintName("FK_Venta_Cliente");            
+            entity.HasOne(d => d.IdClienteNavigation).WithMany(p => p.Venta).HasConstraintName("FK_Venta_Cliente");
         });
 
         modelBuilder.Entity<Veterinario>(entity =>

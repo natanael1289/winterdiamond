@@ -13,160 +13,137 @@
 
 <PageTitle>Mi carrito | Tramana</PageTitle>
 
-<div class="container py-5">
+<div class="tramana-cart @(CarritoVacio ? "tramana-cart-empty" : "")">
+    <div class="tramana-cart-content">
+        @* Encabezado *@
+        <header class="tramana-cart-header">
+            <h1>Mi carrito</h1>
+            <p>Revisá los productos que elegiste antes de continuar.</p>
+        </header>
 
-    <div class="mb-4">
-        <h1>Mi carrito</h1>
-        <p class="text-muted">
-            Revisá los productos que elegiste antes de continuar.
-        </p>
-    </div>
-
-    @if (cargando)
-    {
-        <div class="text-center py-5">
-            <div class="spinner-border" role="status"></div>
-            <p class="mt-3">Cargando tu carrito...</p>
-        </div>
-    }
-    else if (!string.IsNullOrWhiteSpace(error))
-    {
-        <div class="alert alert-danger">
-            @error
-        </div>
-    }
-    else if (carrito == null || carrito.Detalles.Count == 0)
-    {
-        <div class="text-center py-5">
-            <h3>Tu carrito está vacío</h3>
-            <p class="text-muted">
-                Todavía no agregaste productos.
-            </p>
-
-            <button class="btn btn-primary mt-3"
-                    @onclick="IrAlCatalogo">
-                Explorar productos
-            </button>
-        </div>
-    }
-    else
-    {
-        <div class="row g-4">
-
-            <div class="col-lg-8">
-
-                @foreach (var detalle in carrito.Detalles)
-                {
-                    <div class="card mb-3 shadow-sm">
-                        <div class="card-body">
-
-                            <div class="row align-items-center g-3">
-
-                                <div class="col-4 col-md-3">
-                                    @if (!string.IsNullOrWhiteSpace(detalle.ImageUrl))
-                                    {
-                                        <img src="@detalle.ImageUrl"
-                                             alt="@detalle.NombreProducto"
-                                             class="img-fluid rounded"
-                                             style="width:120px;height:110px;object-fit:contain;" />
-                                    }
-                                    else
-                                    {
-                                        <div class="bg-light rounded d-flex align-items-center justify-content-center"
-                                             style="width:120px;height:110px;">
-                                            Sin imagen
-                                        </div>
-                                    }
-                                </div>
-
-                                <div class="col-8 col-md-5">
-                                    <h5>@detalle.NombreProducto</h5>
-
-                                    <p class="text-muted mb-1">
-                                        Precio unitario:
-                                        $@detalle.PrecioVenta.ToString("N2")
-                                    </p>
-
-                                    <strong>
-                                        Subtotal: $@detalle.Subtotal.ToString("N2")
-                                    </strong>
-                                </div>
-
-                                <div class="col-7 col-md-2">
-                                    <label class="form-label">Cantidad</label>
-
-                                    <input type="number"
-                                           class="form-control"
-                                           min="1"
-                                           value="@detalle.Cantidad"
-                                           @onchange="(e) => CambiarCantidad(detalle.IdProducto, e.Value?.ToString())" />
-                                </div>
-
-                                <div class="col-5 col-md-2 text-end">
-                                    <button class="btn btn-outline-danger btn-sm"
-                                            disabled="@procesando"
-                                            @onclick="() => EliminarProducto(detalle.IdProducto)">
-                                        Eliminar
-                                    </button>
-                                </div>
-
-                            </div>
-
-                        </div>
-                    </div>
-                }
-
+        @if (cargando)
+        {
+            <div class="tramana-cart-status" role="status">
+                <div class="spinner-border" aria-hidden="true"></div>
+                <p class="mt-3">Cargando tu carrito...</p>
             </div>
+        }
+        else
+        {
+            @if (!string.IsNullOrWhiteSpace(error))
+            {
+                <div class="alert alert-danger" role="alert">
+                    @error
+                    <button type="button" class="btn btn-outline-danger btn-sm ms-2"
+                            disabled="@procesando" @onclick="CargarCarrito">
+                        Intentar nuevamente
+                    </button>
+                </div>
+            }
 
-            <div class="col-lg-4">
-
-                <div class="card shadow-sm">
-                    <div class="card-body">
-
-                        <h4>Resumen de compra</h4>
-
-                        <hr />
-
-                        <div class="d-flex justify-content-between mb-3">
-                            <span>Productos</span>
-                            <span>@carrito.Detalles.Sum(d => d.Cantidad)</span>
-                        </div>
-
-                        <div class="d-flex justify-content-between mb-3">
-                            <span>Total</span>
-                            <strong>$@carrito.Total.ToString("N2")</strong>
-                        </div>
-
-                        <hr />
-
-                        <button class="btn btn-primary w-100"
-                                disabled="@procesando"
-                                @onclick="ContinuarCompra">
-                            Finalizar compra
-                        </button>
-
-                        <button class="btn btn-outline-secondary w-100 mt-2"
-                                @onclick="IrAlCatalogo">
-                            Seguir comprando
-                        </button>
-
+            @if (CarritoVacio)
+            {
+                @* Estado vacío con imagen institucional de fondo *@
+                <section class="tramana-cart-welcome">
+                    <svg class="tramana-cart-icon" viewBox="0 0 96 96" fill="none"
+                         stroke="currentColor" stroke-width="4" stroke-linecap="round"
+                         stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 20h11l12 43h40l10-31H24" />
+                        <circle cx="36" cy="76" r="5" />
+                        <circle cx="69" cy="76" r="5" />
+                        <path d="M48 9v7M31 13l5 6M65 13l-5 6" />
+                        <g fill="currentColor" stroke="none">
+                            <ellipse cx="44" cy="43" rx="4" ry="5" transform="rotate(-20 44 43)" />
+                            <ellipse cx="54" cy="40" rx="4" ry="5" />
+                            <ellipse cx="64" cy="43" rx="4" ry="5" transform="rotate(20 64 43)" />
+                            <ellipse cx="39" cy="51" rx="3.5" ry="4.5" />
+                            <path d="M48 50q6-8 12 0l5 6q2 7-6 6l-5-2-5 2q-8 1-6-6z" />
+                        </g>
+                    </svg>
+                    <h2>¡Mimá a tu mejor amigo! 🐾</h2>
+                    <p class="tramana-cart-empty-label">Tu carrito está vacío.</p>
+                    <p>Descubrí nuestra selección de productos pensados para el bienestar, la diversión y el cuidado de tu mascota.</p>
+                    <button type="button" class="tramana-cart-btn tramana-cart-btn-primary"
+                            @onclick="IrAlCatalogo">
+                        Explorar productos <span aria-hidden="true">→</span>
+                    </button>
+                </section>
+            }
+            else if (carrito != null && carrito.Detalles.Count > 0)
+            {
+                <div class="row g-4 tramana-cart-items">
+                    <div class="col-lg-8">
+                        @foreach (var detalle in carrito.Detalles)
+                        {
+                            <article class="tramana-cart-card mb-3" @key="detalle.IdProducto">
+                                <div class="row align-items-center g-3">
+                                    <div class="col-4 col-md-3">
+                                        @if (!string.IsNullOrWhiteSpace(detalle.ImageUrl))
+                                        {
+                                            <img src="@detalle.ImageUrl" alt="@detalle.NombreProducto"
+                                                 class="tramana-cart-product-image" />
+                                        }
+                                        else
+                                        {
+                                            <div class="tramana-cart-no-image">Sin imagen</div>
+                                        }
+                                    </div>
+                                    <div class="col-8 col-md-5">
+                                        <h2 class="tramana-cart-product-name">@detalle.NombreProducto</h2>
+                                        <p class="text-muted mb-1">Precio unitario: $@detalle.PrecioVenta.ToString("N2")</p>
+                                        <strong>Subtotal: $@detalle.Subtotal.ToString("N2")</strong>
+                                    </div>
+                                    <div class="col-7 col-md-2">
+                                        <label class="form-label" for="@($"cantidad-{detalle.IdProducto}")">Cantidad</label>
+                                        <input id="@($"cantidad-{detalle.IdProducto}")" type="number" class="form-control"
+                                               min="1" value="@detalle.Cantidad" disabled="@procesando"
+                                               @onchange="(e) => CambiarCantidad(detalle.IdProducto, e.Value?.ToString())" />
+                                    </div>
+                                    <div class="col-5 col-md-2 text-end">
+                                        <button type="button" class="btn btn-outline-danger btn-sm"
+                                                disabled="@procesando" @onclick="() => EliminarProducto(detalle.IdProducto)">
+                                            Eliminar
+                                        </button>
+                                    </div>
+                                </div>
+                            </article>
+                        }
+                    </div>
+                    <div class="col-lg-4">
+                        <aside class="tramana-cart-card tramana-cart-summary">
+                            <h2>Resumen de compra</h2>
+                            <hr />
+                            <div class="d-flex justify-content-between mb-3">
+                                <span>Productos</span><span>@carrito.Detalles.Sum(d => d.Cantidad)</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3 tramana-cart-total">
+                                <span>Total</span><strong>$@carrito.Total.ToString("N2")</strong>
+                            </div>
+                            <hr />
+                            <button type="button" class="tramana-cart-btn tramana-cart-btn-primary w-100"
+                                    disabled="@procesando" @onclick="ContinuarCompra">
+                                Finalizar compra →
+                            </button>
+                            <button type="button" class="tramana-cart-btn tramana-cart-btn-secondary w-100 mt-2"
+                                    @onclick="IrAlCatalogo">
+                                Seguir comprando
+                            </button>
+                        </aside>
                     </div>
                 </div>
-
-            </div>
-
-        </div>
-    }
-
+            }
+        }
+    </div>
 </div>
 
 @code {
     private CarritoResponseDTO? carrito;
-
     private bool cargando = true;
-    private bool procesando = false;
-
+    private bool procesando;
     private string error = string.Empty;
+
+    private bool CarritoVacio => !cargando && string.IsNullOrWhiteSpace(error)
+        && (carrito == null || carrito.Detalles.Count == 0);
 
     protected override async Task OnInitializedAsync()
     {
@@ -179,7 +156,6 @@
         {
             cargando = true;
             error = string.Empty;
-
             carrito = await CarritoService.GetMiCarrito();
         }
         catch
@@ -194,8 +170,13 @@
 
     private async Task CambiarCantidad(int idProducto, string? valor)
     {
+        if (procesando)
+            return;
+
         if (!int.TryParse(valor, out int cantidad) || cantidad < 1)
         {
+            await CargarCarrito();
+            error = "La cantidad debe ser mayor o igual a 1.";
             return;
         }
 
@@ -203,20 +184,14 @@
         {
             procesando = true;
             error = string.Empty;
-
-            await CarritoService.ActualizarCantidad(
-                idProducto,
-                new DetalleCarritoCantidadDTO
-                {
-                    Cantidad = cantidad
-                });
-
+            await CarritoService.ActualizarCantidad(idProducto,
+                new DetalleCarritoCantidadDTO { Cantidad = cantidad });
             await CargarCarrito();
         }
         catch
         {
-            error = "No se pudo actualizar la cantidad. Verificá el stock disponible.";
             await CargarCarrito();
+            error = "No se pudo actualizar la cantidad. Verificá el stock disponible.";
         }
         finally
         {
@@ -226,13 +201,14 @@
 
     private async Task EliminarProducto(int idProducto)
     {
+        if (procesando)
+            return;
+
         try
         {
             procesando = true;
             error = string.Empty;
-
             await CarritoService.EliminarProducto(idProducto);
-
             await CargarCarrito();
         }
         catch
@@ -245,13 +221,6 @@
         }
     }
 
-    private void IrAlCatalogo()
-    {
-        Navigation.NavigateTo("/productos");
-    }
-
-    private void ContinuarCompra()
-    {
-        Navigation.NavigateTo("/checkout");
-    }
+    private void IrAlCatalogo() => Navigation.NavigateTo("/productos");
+    private void ContinuarCompra() => Navigation.NavigateTo("/checkout");
 }

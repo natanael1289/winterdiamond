@@ -7,6 +7,8 @@ using VeterinariaAPI.Data;
 using VeterinariaAPI.Repositories;
 using VeterinariaAPI.Services;
 
+
+
 Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
@@ -151,6 +153,23 @@ builder.Services.AddScoped<UsuarioRepository>();
 builder.Services.AddScoped<UsuarioService>();
 
 builder.Services.AddHttpClient<UploadthingService>();
+
+// Portal de salud del cliente
+
+builder.Services.AddScoped<ClienteSaludRepository>();
+builder.Services.AddScoped<ClienteSaludService>();
+
+// Empleados
+builder.Services.AddScoped<EmpleadoRepository>();
+builder.Services.AddScoped<EmpleadoService>();
+
+// Cargos - NUEVO
+builder.Services.AddScoped<CargoRepository>();
+builder.Services.AddScoped<CargoService>();
+
+// Veterinarios
+builder.Services.AddScoped<VeterinarioRepository>();
+builder.Services.AddScoped<VeterinarioService>();
 
 // --- CONSTRUCCIÓN DE LA APLICACIÓN ---
 var app = builder.Build();

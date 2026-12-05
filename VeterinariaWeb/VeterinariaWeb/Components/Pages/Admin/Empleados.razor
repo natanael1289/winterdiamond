@@ -1,5 +1,5 @@
 ﻿@page "/admin/empleados"
-@rendermode InteractiveServer
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
 
 @using VeterinariaWeb.Models.Empleado
@@ -104,6 +104,27 @@
     </div>
 }
 
+<div class="card shadow-sm my-3">
+    <div class="card-body row g-3 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label" for="buscarEmpleado">Buscar empleado</label>
+            <input id="buscarEmpleado" class="form-control" placeholder="Nombre, apellido o documento" @bind="busqueda" @bind:event="oninput" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="filtrarCargo">Filtrar por cargo</label>
+            <select id="filtrarCargo" class="form-select" @bind="filtroCargo">
+                <option value="">Todos los cargos</option>
+                @foreach (var cargo in empleados.Select(e => e.Cargo).Distinct().OrderBy(c => c))
+                {
+                    <option value="@cargo">@cargo</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2"><button type="button" class="btn btn-outline-secondary w-100" @onclick="LimpiarFiltros">Limpiar</button></div>
+        <div class="col-12 text-muted small">Mostrando @EmpleadosFiltrados.Count de @empleados.Count empleados.</div>
+    </div>
+</div>
+
 @* Tabla de personal *@
 <div class="card border-0 shadow-sm">
     <div class="card-header bg-white border-0 pt-4 px-4">
@@ -124,12 +145,12 @@
                 <p class="text-muted mt-2">Cargando empleados...</p>
             </div>
         }
-        else if (empleados.Count == 0)
+        else if (EmpleadosFiltrados.Count == 0)
         {
             <div class="text-center py-5">
-                <h6>No hay empleados registrados</h6>
+                <h6>No hay empleados que coincidan</h6>
                 <p class="text-muted mb-0">
-                    Cuando registres uno, aparecerá en esta tabla.
+                    Revisá los filtros o registrá un empleado.
                 </p>
             </div>
         }
@@ -148,7 +169,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var empleado in empleados)
+                        @foreach (var empleado in EmpleadosFiltrados)
                         {
                             <tr @key="empleado.IdEmpleado">
                                 <td class="ps-4">
@@ -190,7 +211,7 @@
                                             Contratación
                                         </button>
 
-                                        @if (!empleadosConCuenta.Contains(empleado.IdEmpleado))
+                                        @if (!empleadosConCuenta.Contains(empleado.IdEmpleado) && CargoConCuentaPermitida(empleado.Cargo))
                                         {
                                             <button type="button"
                                                     class="btn btn-sm btn-outline-success"
@@ -198,6 +219,10 @@
                                                     disabled="@guardandoCuenta">
                                                 Crear cuenta
                                             </button>
+                                        }
+                                        else if (!empleadosConCuenta.Contains(empleado.IdEmpleado))
+                                        {
+                                            <span class="text-muted small" title="El cargo no asigna permisos automáticamente">Cuenta por configurar</span>
                                         }
                                     </div>
                                 </td>
@@ -266,6 +291,14 @@
 }
 @code {
     private List<EmpleadoResponseDTO> empleados = new();
+    private string busqueda = string.Empty;
+    private string filtroCargo = string.Empty;
+    private List<EmpleadoResponseDTO> EmpleadosFiltrados => empleados.Where(e =>
+        (string.IsNullOrEmpty(filtroCargo) || e.Cargo == filtroCargo) &&
+        ($"{e.Nombre} {e.Apellido} {e.Documento}".Contains(busqueda.Trim(), StringComparison.OrdinalIgnoreCase)))
+        .ToList();
+    private void LimpiarFiltros() { busqueda = string.Empty; filtroCargo = string.Empty; }
+    private static bool CargoConCuentaPermitida(string cargo) => cargo is "Veterinario" or "Recepcionista";
     private HashSet<int> empleadosConCuenta = new();
     private EmpleadoResponseDTO? empleadoAEliminar;
 
@@ -284,7 +317,7 @@
     private bool guardandoCuenta;
 
     private string mensaje = string.Empty;
-    private string mensajeError = string.Empty;    
+    private string mensajeError = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
@@ -316,7 +349,7 @@
         {
             cargando = false;
         }
-    }    
+    }
 
     private void ConfirmarEliminarEmpleado(EmpleadoResponseDTO empleado)
     {
@@ -352,7 +385,7 @@
             }
 
             empleados.RemoveAll(
-                e => e.IdEmpleado == empleado.IdEmpleado);           
+                e => e.IdEmpleado == empleado.IdEmpleado);
 
             mensaje = "El empleado se eliminó correctamente.";
             operacionExitosa = true;
@@ -431,7 +464,12 @@
             }
 
             nuevaCuentaEmpleado.IdEmpleado = idEmpleadoCuenta.Value;
-            nuevaCuentaEmpleado.Rol = empleado.Cargo;
+            if (!CargoConCuentaPermitida(empleado.Cargo))
+            {
+                mensajeError = "Este cargo necesita una configuración de rol independiente.";
+                return;
+            }
+            nuevaCuentaEmpleado.Rol = empleado.Cargo == "Veterinario" ? "Veterinario" : "Recepcionista";
 
             await CuentaEmpleadoService.CrearCuenta(nuevaCuentaEmpleado);
 
@@ -474,5 +512,5 @@
         {
             guardandoCuenta = false;
         }
-    }    
+    }
 }

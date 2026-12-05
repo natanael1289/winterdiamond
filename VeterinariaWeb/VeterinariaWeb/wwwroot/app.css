@@ -1,4 +1,4 @@
-html, body {
+/*html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
@@ -487,12 +487,12 @@ h1:focus {
 
 body {
     background-color: #F8F3E9 !important;
-}
+}*/
 
 
 /* Gestión de clientes */
 
-.vet-client-toolbar {
+/*.vet-client-toolbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -680,14 +680,14 @@ body {
     .vet-modal {
         padding: 20px;
     }
-}
+}*/
 
 
 /* ========================================
    LANDING PAGE PUBLICA - TRAMANA
    ======================================== */
 
-html {
+/*html {
     scroll-behavior: smooth;
     scroll-padding-top: 100px;
 }
@@ -706,11 +706,11 @@ html {
 
     .public-site a {
         text-decoration: none;
-    }
+    }*/
 
 /* Navegación */
 
-.public-header {
+/*.public-header {
     position: sticky;
     top: 0;
     z-index: 100;
@@ -849,11 +849,11 @@ html {
     transform: translateY(-2px);
     box-shadow: 0 8px 20px rgba(111, 87, 155, 0.22);
     color: white !important;
-}
+}*/
 
 /* Portada */
 
-.public-hero {
+/*.public-hero {
     display: grid;
     grid-template-columns: 1fr 0.95fr;
     align-items: center;
@@ -1021,11 +1021,11 @@ html {
     right: -20px;
     color: #DCCDEB;
     font-size: 60px;
-}
+}*/
 
 /* Franja de beneficios */
 
-.public-benefits {
+/*.public-benefits {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 25px;
@@ -1060,11 +1060,11 @@ html {
     margin: 4px 0 0;
     color: var(--public-muted);
     font-size: 11px;
-}
+}*/
 
 /* Servicios */
 
-.public-section {
+/*.public-section {
     padding: 95px 7%;
 }
 
@@ -1154,11 +1154,11 @@ html {
     color: var(--public-purple) !important;
     font-size: 12px;
     font-weight: 750;
-}
+}*/
 
 /* Productos */
 
-.public-products {
+/*.public-products {
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: center;
@@ -1208,11 +1208,11 @@ html {
     font-weight: 700;
     line-height: 1.5;
     text-align: center;
-}
+}*/
 
 /* Nosotros */
 
-.public-about {
+/*.public-about {
     display: grid;
     grid-template-columns: 130px 1fr;
     align-items: center;
@@ -1243,11 +1243,11 @@ html {
 
 .public-text-link {
     margin-top: 12px;
-}
+}*/
 
 /* Llamada a la acción */
 
-.public-cta {
+/*.public-cta {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1288,11 +1288,11 @@ html {
     .public-btn-light:hover {
         transform: translateY(-2px);
         box-shadow: 0 8px 20px rgba(40, 25, 55, 0.15);
-    }
+    }*/
 
 /* Pie de página */
 
-.public-footer {
+/*.public-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1312,11 +1312,11 @@ html {
     .public-footer > span {
         color: var(--public-muted);
         font-size: 10px;
-    }
+    }*/
 
 /* Adaptación a celulares y tablets */
 
-@media (max-width: 900px) {
+/*@media (max-width: 900px) {
     .public-header {
         padding: 15px 4%;
     }
@@ -1528,12 +1528,12 @@ html {
     .public-site * {
         transition: none !important;
     }
-}
+}*/
 
 
 /* LOGIN TRAMANA */
 
-.login-page {
+/*.login-page {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -1649,20 +1649,20 @@ html {
 @media (max-width: 500px) {
     .login-card {
         padding: 27px 22px;
-    }
+    }*/
     /* Contenedor del campo de contraseña */
-    .password-container {
+    /*.password-container {
         position: relative;
         width: 100%;
-    }
+    }*/
 
     /* Deja espacio para el botón del ojito */
-    .password-input {
+    /*.password-input {
         padding-right: 48px !important;
-    }
+    }*/
 
     /* Botón para mostrar u ocultar la contraseña */
-    .password-toggle {
+    /*.password-toggle {
         position: absolute;
         top: 50%;
         right: 12px;
@@ -1684,10 +1684,10 @@ html {
             outline: 2px solid #7256a5;
             outline-offset: 2px;
             border-radius: 4px;
-        }
+        }*/
 
     /* Botón para volver al panel de administración */
-    .public-admin-link {
+    /*.public-admin-link {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -1741,14 +1741,14 @@ html {
         .public-admin-link:focus-visible {
             outline: 3px solid #c9b5e7;
             outline-offset: 3px;
-        }
+        }*/
 
 
 
     /* ==========================================
    REGISTRO TRAMANA: CENTRADO Y ALINEACIÓN
    ========================================== */
-    .registro-page {
+    /*.registro-page {
         min-height: calc(100vh - 160px);
         display: flex;
         justify-content: center;
@@ -1762,11 +1762,11 @@ html {
         max-width: 440px;
         margin: 0 auto;
         box-sizing: border-box;
-    }
+    }*/
 
     /* Campo de contraseña y ojito */
 
-    .registro-password-wrapper {
+    /*.registro-password-wrapper {
         position: relative;
         display: block;
         width: 100%;
@@ -1801,19 +1801,19 @@ html {
         .registro-password-toggle:hover {
             background-color: #f1ebf8;
             border-radius: 8px;
-        }
+        }*/
 
     /* Botón crear cuenta */
 
-    .registro-card .login-submit {
+    /*.registro-card .login-submit {
         display: block;
         width: 100%;
         margin-top: 22px;
-    }
+    }*/
 
     /* Enlace para iniciar sesión */
 
-    .registro-separador {
+    /*.registro-separador {
         margin-top: 26px;
         margin-bottom: 14px;
     }
@@ -1827,11 +1827,11 @@ html {
     .registro-pie {
         margin-top: 24px;
         text-align: center;
-    }
+    }*/
 
     /* Adaptación para pantallas pequeñas */
 
-    @media (max-width: 600px) {
+    /*@media (max-width: 600px) {
         .registro-page {
             min-height: auto;
             padding: 30px 16px;
@@ -1840,14 +1840,14 @@ html {
         .registro-card {
             max-width: 440px;
         }
-    }
+    }*/
 
 
     /* ==========================================
    TRAMANA - CORRECCIONES DEL REGISTRO
    ========================================== */
     /* Centrar el formulario */
-    .registro-page {
+    /*.registro-page {
         display: flex;
         justify-content: center;
         align-items: center;
@@ -1861,11 +1861,11 @@ html {
             max-width: 440px;
             margin: 0 auto;
             box-sizing: border-box;
-        }
+        }*/
 
         /* Ojito dentro del campo de contraseña */
 
-        .registro-page .registro-password-wrapper {
+        /*.registro-page .registro-password-wrapper {
             position: relative !important;
             display: block !important;
             width: 100% !important;
@@ -1903,11 +1903,11 @@ html {
         .registro-page .registro-password-toggle:hover {
             background: #f1ebf8;
             border-radius: 8px;
-        }
+        }*/
 
         /* Centrar los textos inferiores */
 
-        .registro-page .registro-separador {
+        /*.registro-page .registro-separador {
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1932,29 +1932,29 @@ html {
             width: 100%;
             margin: 24px auto 0;
             text-align: center !important;
-        }
+        }*/
 
         /* Botón de registro */
 
-        .registro-page .login-submit {
+        /*.registro-page .login-submit {
             display: block;
             width: 100%;
             margin-top: 22px;
-        }
+        }*/
 
     /* Adaptación a móviles */
 
-    @media (max-width: 600px) {
+    /*@media (max-width: 600px) {
         .registro-page {
             padding: 24px 14px;
         }
-    }
+    }*/
 
     /* =====================================================
    TRAMANA — LOGIN MODERNO
    Paleta: violeta, crema y blanco
    ===================================================== */
-    .login-page-modern {
+    /*.login-page-modern {
         width: 100%;
         min-height: 620px;
         display: flex;
@@ -1963,11 +1963,11 @@ html {
         padding: 48px 20px;
         box-sizing: border-box;
         background: radial-gradient( circle at 50% 0%, rgba(119, 86, 165, 0.07), transparent 42% ), #fbf7ef;
-    }
+    }*/
 
     /* Tarjeta principal */
 
-    .login-card-modern {
+    /*.login-card-modern {
         width: 100%;
         max-width: 430px;
         margin: 0 auto;
@@ -1983,11 +1983,11 @@ html {
         .login-card-modern:hover {
             border-color: #dfc9f4;
             box-shadow: 0 22px 58px rgba(66, 42, 91, 0.11);
-        }
+        }*/
 
     /* Logo */
 
-    .login-brand-modern {
+    /*.login-brand-modern {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -2030,11 +2030,11 @@ html {
             color: #82758f;
             font-size: 11px;
             letter-spacing: 0.1px;
-        }
+        }*/
 
     /* Encabezado */
 
-    .login-heading-modern {
+    /*.login-heading-modern {
         margin: 0 0 29px;
         text-align: center;
     }
@@ -2063,11 +2063,11 @@ html {
             color: #81748d;
             font-size: 13px;
             line-height: 1.7;
-        }
+        }*/
 
     /* Campos */
 
-    .login-field-modern {
+    /*.login-field-modern {
         margin-bottom: 21px;
     }
 
@@ -2077,11 +2077,11 @@ html {
             color: #3b304b;
             font-size: 12px;
             font-weight: 700;
-        }
+        }*/
 
     /* Nombre de usuario */
 
-    .login-card-modern .login-input-modern {
+    /*.login-card-modern .login-input-modern {
         display: block;
         width: 100%;
         min-height: 48px;
@@ -2107,19 +2107,19 @@ html {
             background: #ffffff;
             border-color: #9673c2;
             box-shadow: 0 0 0 4px rgba(119, 86, 165, 0.11);
-        }
+        }*/
 
     /* Contenedor de contraseña */
 
-    .login-card-modern .password-container-modern {
+    /*.login-card-modern .password-container-modern {
         position: relative;
         display: block;
         width: 100%;
-    }
+    }*/
 
     /* Campo de contraseña */
 
-    .login-card-modern .password-input-modern {
+    /*.login-card-modern .password-input-modern {
         display: block;
         width: 100%;
         min-height: 48px;
@@ -2145,11 +2145,11 @@ html {
             background: #ffffff;
             border-color: #9673c2;
             box-shadow: 0 0 0 4px rgba(119, 86, 165, 0.11);
-        }
+        }*/
 
     /* Ojito dentro del campo */
 
-    .login-card-modern .password-toggle-modern {
+    /*.login-card-modern .password-toggle-modern {
         position: absolute;
         top: 50%;
         right: 7px;
@@ -2183,11 +2183,11 @@ html {
         .login-card-modern .password-toggle-modern svg {
             display: block;
             flex-shrink: 0;
-        }
+        }*/
 
     /* Mensaje de error */
 
-    .login-error-modern {
+    /*.login-error-modern {
         display: flex;
         align-items: flex-start;
         gap: 10px;
@@ -2217,11 +2217,11 @@ html {
             margin: 1px 0 0;
             font-size: 12px;
             line-height: 1.6;
-        }
+        }*/
 
     /* Botón de inicio de sesión */
 
-    .login-card-modern .login-submit-modern {
+    /*.login-card-modern .login-submit-modern {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -2267,11 +2267,11 @@ html {
         font-size: 19px;
         font-weight: 400;
         line-height: 1;
-    }
+    }*/
 
     /* Indicador de carga */
 
-    .login-loading-spinner {
+    /*.login-loading-spinner {
         width: 15px;
         height: 15px;
         flex-shrink: 0;
@@ -2285,11 +2285,11 @@ html {
         to {
             transform: rotate(360deg);
         }
-    }
+    }*/
 
     /* Separador */
 
-    .login-divider-modern {
+    /*.login-divider-modern {
         display: flex;
         align-items: center;
         gap: 12px;
@@ -2309,11 +2309,11 @@ html {
 
         .login-divider-modern span {
             flex-shrink: 0;
-        }
+        }*/
 
     /* Enlaces */
 
-    .login-links-modern {
+    /*.login-links-modern {
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -2359,11 +2359,11 @@ html {
 
         .login-home-modern:hover {
             color: #604286;
-        }
+        }*/
 
     /* Pie de la tarjeta */
 
-    .login-footer-modern {
+    /*.login-footer-modern {
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -2389,11 +2389,11 @@ html {
 
     .login-footer-paws {
         font-size: 15px;
-    }
+    }*/
 
     /* Adaptación a móviles */
 
-    @media (max-width: 600px) {
+    /*@media (max-width: 600px) {
         .login-page-modern {
             min-height: auto;
             padding: 30px 16px;
@@ -2432,13 +2432,13 @@ html {
             transition-duration: 0.01ms !important;
         }
     }
-}
+}*/
 
 /* ==================================================
    TRAMANA — REGISTRO DE USUARIO
    Diseño centrado, elegante y adaptable
    ================================================== */
-.registro-page {
+/*.registro-page {
     width: 100%;
     min-height: 75vh;
     display: flex;
@@ -2459,11 +2459,11 @@ html {
     border: 1px solid #E8DDF4;
     border-radius: 24px;
     box-shadow: 0 18px 50px rgba(91, 70, 121, 0.10);
-}
+}*/
 
 /* Marca */
 
-.registro-brand {
+/*.registro-brand {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2507,11 +2507,11 @@ html {
     .registro-brand-text small {
         color: #756B80;
         font-size: 11px;
-    }
+    }*/
 
 /* Encabezado */
 
-.registro-heading {
+/*.registro-heading {
     margin: 34px 0 30px;
     text-align: center;
 }
@@ -2538,11 +2538,11 @@ html {
     color: #756B80;
     font-size: 13px;
     line-height: 1.7;
-}
+}*/
 
 /* Campos */
 
-.registro-field {
+/*.registro-field {
     width: 100%;
     margin-bottom: 23px;
 }
@@ -2585,14 +2585,14 @@ html {
         border-color: #8772B5;
         background: #FFFFFF;
         box-shadow: 0 0 0 4px rgba(135, 114, 181, 0.13);
-    }
+    }*/
 
 /* ==================================================
    CONTRASEÑA Y OJITO
    El botón queda dentro del campo.
    ================================================== */
 
-.registro-password-container {
+/*.registro-password-container {
     position: relative;
     display: block;
     width: 100%;
@@ -2649,21 +2649,21 @@ html {
     height: 21px;
     flex-shrink: 0;
     pointer-events: none;
-}
+}*/
 
 /* Validaciones */
 
-.registro-field .validation-message {
+/*.registro-field .validation-message {
     display: block;
     margin-top: 7px;
     color: #B42318;
     font-size: 12px;
     line-height: 1.5;
-}
+}*/
 
 /* Mensaje de error */
 
-.registro-alerta {
+/*.registro-alerta {
     margin: 0 0 20px;
     padding: 12px 14px;
     border: 1px solid #F0CACA;
@@ -2672,11 +2672,11 @@ html {
     color: #A52A2A;
     font-size: 13px;
     line-height: 1.6;
-}
+}*/
 
 /* Botón Crear cuenta */
 
-.registro-submit {
+/*.registro-submit {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2711,11 +2711,11 @@ html {
     .registro-submit:disabled {
         opacity: 0.7;
         cursor: wait;
-    }
+    }*/
 
 /* Acceso al login */
 
-.registro-acceso {
+/*.registro-acceso {
     width: 100%;
     margin-top: 28px;
     text-align: center;
@@ -2746,11 +2746,11 @@ html {
             background: #F0EAF8;
             color: #503875;
             text-decoration: underline;
-        }
+        }*/
 
 /* Mensaje inferior */
 
-.registro-pie {
+/*.registro-pie {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2774,11 +2774,11 @@ html {
         font-size: 12px;
         line-height: 1.6;
         text-align: center;
-    }
+    }*/
 
 /* Pantallas pequeñas */
 
-@media (max-width: 600px) {
+/*@media (max-width: 600px) {
     .registro-page {
         min-height: auto;
         padding: 28px 14px;
@@ -2797,22 +2797,22 @@ html {
         .registro-heading h1 {
             font-size: 28px;
         }
-}
+}*/
 
 /* Pantallas con poca altura */
 
-@media (max-height: 700px) and (min-width: 601px) {
+/*@media (max-height: 700px) and (min-width: 601px) {
     .registro-page {
         min-height: auto;
         padding-top: 28px;
         padding-bottom: 28px;
-    }
+    }*/
 
     /* ==========================================
 LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
 ========================================== */
 
-    .login-page {
+    /*.login-page {
         min-height: 0;
         display: flex;
         justify-content: center;
@@ -2831,11 +2831,11 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
         border: 1px solid #eadcf8;
         border-radius: 24px;
         box-shadow: 0 18px 45px rgba(67, 45, 88, 0.09);
-    }
+    }*/
 
         /* Bienvenida centrada */
 
-        .login-card .login-heading {
+        /*.login-card .login-heading {
             text-align: center;
             margin: 28px 0 30px;
         }
@@ -2854,11 +2854,11 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
                 color: #766780;
                 font-size: 14px;
                 line-height: 1.6;
-            }
+            }*/
 
         /* Campos del formulario */
 
-        .login-card .login-field {
+        /*.login-card .login-field {
             margin-bottom: 20px;
         }
 
@@ -2887,11 +2887,11 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
                     border-color: #8868b3;
                     outline: none;
                     box-shadow: 0 0 0 3px rgba(119, 86, 165, 0.12);
-                }
+                }*/
 
         /* Contraseña: ojito dentro del campo */
 
-        .login-card .password-container {
+        /*.login-card .password-container {
             position: relative;
             width: 100%;
         }
@@ -2925,11 +2925,11 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
                 .login-card .password-container .password-toggle:focus-visible {
                     outline: 2px solid #7756a5;
                     outline-offset: 2px;
-                }
+                }*/
 
         /* Botón principal */
 
-        .login-card .login-submit {
+        /*.login-card .login-submit {
             display: flex;
             align-items: center;
             justify-content: center;
@@ -2954,11 +2954,11 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
             .login-card .login-submit:disabled {
                 opacity: 0.7;
                 cursor: wait;
-            }
+            }*/
 
         /* Enlaces inferiores */
 
-        .login-card .login-back {
+        /*.login-card .login-back {
             display: block;
             width: fit-content;
             max-width: 100%;
@@ -2973,11 +2973,11 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
             .login-card .login-back:hover {
                 color: #604286;
                 text-decoration: underline;
-            }
+            }*/
 
         /* Frase y patitas */
 
-        .login-card .login-footer-message {
+        /*.login-card .login-footer-message {
             display: flex;
             align-items: center;
             justify-content: center;
@@ -2996,11 +2996,11 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
                 display: inline-flex;
                 align-items: center;
                 white-space: nowrap;
-            }
+            }*/
 
     /* Adaptación para celulares */
 
-    @media (max-width: 600px) {
+    /*@media (max-width: 600px) {
         .login-page {
             padding: 26px 16px;
         }
@@ -3015,12 +3015,12 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
             .login-card .login-heading h1 {
                 font-size: 27px;
             }
-    }
+    }*/
 
     /* ==========================================
    TRAMANA — ACABADO FINAL DEL LOGIN
    ========================================== */
-    .login-card-modern {
+    /*.login-card-modern {
         width: 100%;
         max-width: 440px;
         margin: 0 auto;
@@ -3110,11 +3110,11 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
             border-color: #8868b3;
             outline: none;
             box-shadow: 0 0 0 3px rgba(119, 86, 165, .12);
-        }
+        }*/
 
     /* Ojito dentro del campo */
 
-    .password-container-modern {
+    /*.password-container-modern {
         position: relative;
         width: 100%;
     }
@@ -3149,11 +3149,11 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
             .password-container-modern .password-toggle-modern:focus-visible {
                 outline: 2px solid #7756a5;
                 outline-offset: 2px;
-            }
+            }*/
 
     /* Botón principal */
 
-    .login-submit-modern {
+    /*.login-submit-modern {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -3184,11 +3184,11 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
 
     .login-submit-arrow {
         font-size: 18px;
-    }
+    }*/
 
     /* Separador */
 
-    .login-divider-modern {
+    /*.login-divider-modern {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -3198,11 +3198,11 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
         color: #766780;
         font-size: 13px;
         text-align: center;
-    }
+    }*/
 
     /* Enlaces centrados */
 
-    .login-links-modern {
+    /*.login-links-modern {
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -3233,11 +3233,11 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
         .login-home-modern:hover {
             color: #604286;
             text-decoration: underline;
-        }
+        }*/
 
     /* Mensaje final y patitas */
 
-    .login-footer-modern {
+    /*.login-footer-modern {
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -3270,11 +3270,11 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
         display: inline-flex;
         align-items: center;
         white-space: nowrap;
-    }
+    }*/
 
     /* Mensajes de error */
 
-    .login-error-modern {
+    /*.login-error-modern {
         display: flex;
         align-items: flex-start;
         gap: 10px;
@@ -3290,11 +3290,11 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
         .login-error-modern p {
             margin: 0;
             line-height: 1.5;
-        }
+        }*/
 
     /* Indicador de carga */
 
-    .login-loading-spinner {
+    /*.login-loading-spinner {
         width: 16px;
         height: 16px;
         border: 2px solid rgba(255, 255, 255, .45);
@@ -3307,11 +3307,11 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
         to {
             transform: rotate(360deg);
         }
-    }
+    }*/
 
     /* Adaptación a celulares */
 
-    @media (max-width: 600px) {
+    /*@media (max-width: 600px) {
         .login-page-modern {
             padding: 28px 16px;
         }
@@ -3330,7 +3330,7 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
             font-size: 12px;
         }
     }
-}
+}*/
 
 
 /* ==========================================================
@@ -3338,7 +3338,7 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
    LOGIN Y REGISTRO - aplicar en todos los tamaños de pantalla
    ========================================================== */
 
-.login-page-modern .password-container-modern,
+/*.login-page-modern .password-container-modern,
 .registro-page-modern .password-container-modern {
     position: relative !important;
     display: block !important;
@@ -3620,7 +3620,7 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
         overflow-wrap: anywhere;
     }
 
-@@media (max-width: 600px) {
+@media (max-width: 600px) {
     .mascotas-pagina {
         padding: 28px 16px 40px;
     }
@@ -3666,4 +3666,378 @@ LOGIN TRAMANA — DISEÑO Y ALINEACIÓN FINAL
     height: 100%;
     object-fit: cover;
     border-radius: inherit;
+}*/
+
+
+
+
+
+
+
+
+/* FONDO INSTITUCIONAL TRAMANA */
+
+/*.tramana-fondo {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    background-color: #FAF7F2;
 }
+
+    .tramana-fondo::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: url('/images/tramana-recepcion.png');
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: cover;
+        opacity: 0.08;
+        pointer-events: none;
+        z-index: -1;
+    }*/
+
+
+
+/* TRAMANA | Estilos generales y compartidos: variables, base, validaciones, modales, contraseñas y marca de agua del cliente. */
+
+html, body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+:root {
+    --vet-lavender: #8772B5;
+    --vet-lavender-dark: #70589F;
+    --vet-lavender-light: #F0EAF8;
+    --vet-text: #352D3D;
+    --vet-muted: #756B80;
+    --vet-border: #E8DDF4;
+    --vet-shadow: 0 10px 25px rgba(91, 70, 121, 0.12);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    color: var(--vet-text);
+}
+
+a {
+    text-decoration: none;
+}
+
+.vet-account-name,
+.public-account-name {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 12px;
+    border: 1px solid rgba(123, 104, 167, 0.22);
+    border-radius: 9px;
+    background: rgba(123, 104, 167, 0.08);
+    color: var(--vet-lavender-dark);
+    font-weight: 700;
+}
+
+a, .btn-link {
+    color: #006bb7;
+}
+
+.btn-primary {
+    color: #fff;
+    background-color: #1b6ec2;
+    border-color: #1861ac;
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+.content {
+    padding-top: 1.1rem;
+}
+
+h1:focus {
+    outline: none;
+}
+
+.valid.modified:not([type=checkbox]) {
+    outline: 1px solid #26b050;
+}
+
+.invalid {
+    outline: 1px solid #e50000;
+}
+
+.validation-message {
+    color: #e50000;
+}
+
+.blazor-error-boundary {
+    background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYiIGhlaWdodD0iNDkiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIG92ZXJmbG93PSJoaWRkZW4iPjxkZWZzPjxjbGlwUGF0aCBpZD0iY2xpcDAiPjxyZWN0IHg9IjIzNSIgeT0iNTEiIHdpZHRoPSI1NiIgaGVpZ2h0PSI0OSIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMCkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yMzUgLTUxKSI+PHBhdGggZD0iTTI2My41MDYgNTFDMjY0LjcxNyA1MSAyNjUuODEzIDUxLjQ4MzcgMjY2LjYwNiA1Mi4yNjU4TDI2Ny4wNTIgNTIuNzk4NyAyNjcuNTM5IDUzLjYyODMgMjkwLjE4NSA5Mi4xODMxIDI5MC41NDUgOTIuNzk1IDI5MC42NTYgOTIuOTk2QzI5MC44NzcgOTMuNTEzIDI5MSA5NC4wODE1IDI5MSA5NC42NzgyIDI5MSA5Ny4wNjUxIDI4OS4wMzggOTkgMjg2LjYxNyA5OUwyNDAuMzgzIDk5QzIzNy45NjMgOTkgMjM2IDk3LjA2NTEgMjM2IDk0LjY3ODIgMjM2IDk0LjM3OTkgMjM2LjAzMSA5NC4wODg2IDIzNi4wODkgOTMuODA3MkwyMzYuMzM4IDkzLjAxNjIgMjM2Ljg1OCA5Mi4xMzE0IDI1OS40NzMgNTMuNjI5NCAyNTkuOTYxIDUyLjc5ODUgMjYwLjQwNyA1Mi4yNjU4QzI2MS4yIDUxLjQ4MzcgMjYyLjI5NiA1MSAyNjMuNTA2IDUxWk0yNjMuNTg2IDY2LjAxODNDMjYwLjczNyA2Ni4wMTgzIDI1OS4zMTMgNjcuMTI0NSAyNTkuMzEzIDY5LjMzNyAyNTkuMzEzIDY5LjYxMDIgMjU5LjMzMiA2OS44NjA4IDI1OS4zNzEgNzAuMDg4N0wyNjEuNzk1IDg0LjAxNjEgMjY1LjM4IDg0LjAxNjEgMjY3LjgyMSA2OS43NDc1QzI2Ny44NiA2OS43MzA5IDI2Ny44NzkgNjkuNTg3NyAyNjcuODc5IDY5LjMxNzkgMjY3Ljg3OSA2Ny4xMTgyIDI2Ni40NDggNjYuMDE4MyAyNjMuNTg2IDY2LjAxODNaTTI2My41NzYgODYuMDU0N0MyNjEuMDQ5IDg2LjA1NDcgMjU5Ljc4NiA4Ny4zMDA1IDI1OS43ODYgODkuNzkyMSAyNTkuNzg2IDkyLjI4MzcgMjYxLjA0OSA5My41Mjk1IDI2My41NzYgOTMuNTI5NSAyNjYuMTE2IDkzLjUyOTUgMjY3LjM4NyA5Mi4yODM3IDI2Ny4zODcgODkuNzkyMSAyNjcuMzg3IDg3LjMwMDUgMjY2LjExNiA4Ni4wNTQ3IDI2My41NzYgODYuMDU0N1oiIGZpbGw9IiNGRkU1MDAiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjwvZz48L3N2Zz4=) no-repeat 1rem/1.8rem, #b32121;
+    padding: 1rem 1rem 1rem 3.7rem;
+    color: white;
+}
+
+    .blazor-error-boundary::after {
+        content: "An error has occurred."
+    }
+
+.darker-border-checkbox.form-check-input {
+    border-color: #929292;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+body {
+    background-color: #F8F3E9 !important;
+}
+
+.vet-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(45, 35, 55, 0.42);
+    overflow-y: auto;
+}
+
+.vet-modal {
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+    border-radius: 18px;
+    background: white;
+    box-shadow: 0 20px 60px rgba(40, 25, 55, 0.2);
+}
+
+.vet-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+    .vet-modal-header h2 {
+        margin: 5px 0;
+        color: var(--vet-text);
+        font-size: 23px;
+    }
+
+    .vet-modal-header p {
+        margin: 0;
+        color: var(--vet-muted);
+    }
+
+.vet-modal-close {
+    border: 0;
+    background: transparent;
+    color: var(--vet-muted);
+    font-size: 28px;
+    line-height: 1;
+}
+
+.vet-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+    .vet-form-grid .form-control {
+        border-color: var(--vet-border);
+        border-radius: 9px;
+        padding: 10px 12px;
+    }
+
+    .vet-form-grid .form-label {
+        color: var(--vet-text);
+        font-weight: 600;
+    }
+
+.vet-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 28px;
+}
+
+@media (max-width: 650px) {
+    .vet-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .vet-modal {
+        padding: 20px;
+    }
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+}
+
+.login-page-modern .password-container-modern,
+.registro-page-modern .password-container-modern {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+}
+
+    .login-page-modern .password-container-modern .password-input-modern,
+    .registro-page-modern .password-container-modern .password-input-modern {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        padding-right: 52px !important;
+    }
+
+    .login-page-modern .password-container-modern .password-toggle-modern,
+    .registro-page-modern .password-container-modern .password-toggle-modern {
+        position: absolute !important;
+        top: 50% !important;
+        right: 8px !important;
+        transform: translateY(-50%) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 8px !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: #70589F !important;
+        cursor: pointer !important;
+        z-index: 5 !important;
+    }
+
+        .login-page-modern .password-container-modern .password-toggle-modern svg,
+        .registro-page-modern .password-container-modern .password-toggle-modern svg {
+            display: block !important;
+            width: 21px !important;
+            height: 21px !important;
+            flex-shrink: 0 !important;
+        }
+
+        .login-page-modern .password-container-modern .password-toggle-modern:hover,
+        .registro-page-modern .password-container-modern .password-toggle-modern:hover {
+            background: #F0EAF8 !important;
+            color: #5F497F !important;
+        }
+
+        .login-page-modern .password-container-modern .password-toggle-modern:focus-visible,
+        .registro-page-modern .password-container-modern .password-toggle-modern:focus-visible {
+            outline: 2px solid #8772B5 !important;
+            outline-offset: 2px !important;
+        }
+
+.vet-modal-confirmacion {
+    max-width: 450px;
+}
+
+    .vet-modal-confirmacion .vet-modal-body {
+        text-align: center;
+        padding: 30px 24px;
+    }
+
+.confirmacion-icono {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: #fce8e8;
+    color: #dc3545;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+}
+
+.vet-modal-confirmacion .vet-modal-body p {
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.vet-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 24px;
+    border-top: 1px solid #eee;
+}
+
+.tramana-fondo {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    background-color: #FAF7F2;
+}
+
+    .tramana-fondo::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: url("/images/tramana-recepcion.png");
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: cover;
+        opacity: 0.08;
+        pointer-events: none;
+        z-index: -1;
+    }
+
+/* =========================================
+   MARCA DE AGUA - PANEL DE CLIENTES
+   ========================================= */
+
+/* Contenedor principal del cliente */
+.cliente-main.cliente-fondo {
+    position: relative;
+    isolation: isolate;
+    min-height: 75vh;
+    background-color: #faf7fc;
+}
+
+/* Imagen institucional detrás del contenido */
+.cliente-main .cliente-marca-agua {
+    position: absolute;
+    inset: 0;
+    background-image: url('images/tramana-fondo.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: min(600px, 85%);
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Contenido visible por encima de la imagen */
+.cliente-main .cliente-contenido {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+}
+
+

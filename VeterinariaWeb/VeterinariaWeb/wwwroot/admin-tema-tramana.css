@@ -1,0 +1,308 @@
+﻿/* Marco común: todos los módulos que utilizan MainLayout. */
+.tram-admin-shell .vet-sidebar {
+    background: var(--tram-waves) center bottom / 100% 112px no-repeat, var(--tram-paw) right 12px bottom 82px / 74px no-repeat, linear-gradient(165deg,#fffaf4 0%,#faf0e7 100%);
+    color: var(--admin-ink);
+    border-right: 1px solid var(--admin-border);
+    box-shadow: 3px 0 15px rgba(90,62,40,.035);
+}
+
+.tram-admin-shell .vet-brand, .tram-admin-shell .vet-brand:hover {
+    color: var(--admin-ink);
+}
+
+.tram-admin-shell .vet-brand-icon {
+    background: var(--tram-lilac);
+    color: var(--admin-purple);
+}
+
+.tram-admin-shell .vet-brand-subtitle, .tram-admin-shell .vet-user-role {
+    color: var(--tram-green);
+}
+
+.tram-admin-shell .vet-sidebar-content {
+    scrollbar-color: #d6c2b1 transparent;
+}
+
+.tram-admin-shell .tram-admin-navgroup summary {
+    margin: 6px 0 4px;
+    padding: 7px 10px;
+    color: var(--admin-purple);
+    background: #eedff0;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .35px;
+}
+
+.tram-admin-shell .vet-nav-link {
+    color: var(--admin-ink);
+    font-weight: 600;
+}
+
+    .tram-admin-shell .vet-nav-link .tram-admin-icon {
+        color: var(--tram-green);
+    }
+
+    .tram-admin-shell .vet-nav-link:hover {
+        background: #efe3d5;
+        color: var(--admin-ink);
+    }
+
+    .tram-admin-shell .vet-nav-link.active {
+        background: linear-gradient(110deg,#70458b,#8863a0);
+        color: white;
+        box-shadow: inset 3px 0 0 #d8bcdf,0 3px 8px rgba(112,69,139,.14);
+    }
+
+        .tram-admin-shell .vet-nav-link.active .tram-admin-icon {
+            color: white;
+        }
+
+.tram-admin-shell .vet-sidebar-footer {
+    background: rgba(255,250,244,.92);
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    padding: 10px 8px;
+    margin-top: 8px;
+}
+
+.tram-admin-shell .vet-user-name {
+    color: var(--admin-ink);
+}
+
+.tram-admin-shell .vet-avatar {
+    background: var(--tram-lilac);
+    color: var(--admin-purple);
+}
+
+.tram-admin-shell .tram-admin-topbar {
+    background: #fffaf5;
+    border-bottom-color: var(--admin-border);
+    box-shadow: 0 4px 14px rgba(79,52,35,.05);
+}
+
+.tram-admin-shell .vet-topbar-label {
+    color: var(--admin-purple);
+}
+
+.tram-admin-shell .vet-topbar-title {
+    color: var(--admin-ink);
+}
+
+.tram-admin-shell .tram-admin-searchbox {
+    background: #fffcf8;
+    border-color: #d8c3df;
+}
+
+    .tram-admin-shell .tram-admin-searchbox:focus-within {
+        outline-color: #9d80ad;
+    }
+
+.tram-admin-shell .tram-admin-alerts summary {
+    background: var(--tram-lilac);
+    color: var(--admin-purple);
+}
+
+.tram-admin-shell .tram-admin-account-text small {
+    color: var(--tram-green);
+}
+
+.tram-admin-shell .vet-logout-link {
+    background: #67452e;
+    color: white !important;
+}
+
+    .tram-admin-shell .vet-logout-link:hover {
+        background: #493021;
+    }
+
+.tram-admin-shell .tram-admin-searchresults, .tram-admin-shell .tram-admin-alert-panel {
+    background: #fffdf9;
+    border-color: var(--admin-border);
+}
+
+.tram-admin-shell .tram-notificaciones .tram-notif-item {
+    background: #fcf7f0;
+    border-color: var(--admin-border);
+    color: var(--admin-ink);
+}
+
+.tram-admin-shell .tram-notificaciones .tram-notif-badge {
+    background: #b83756;
+}
+/* Marca de agua detrás del contenido, no delante de controles o tablas. */
+.tram-admin-shell .vet-main {
+    background: var(--tram-paw) right 4% top 110px / clamp(105px,13vw,190px) no-repeat, var(--tram-paw) left 3% bottom 145px / 92px no-repeat, linear-gradient(145deg,#fff9f2 0%,#f8eee5 100%);
+}
+
+.tram-admin-shell .vet-content {
+    width: 100%;
+    max-width: 1600px;
+}
+
+.tram-admin-shell .vet-footer {
+    min-height: 88px;
+    padding: 22px 24px 34px;
+    color: var(--admin-muted);
+    background: var(--tram-waves) center bottom / 100% 62px no-repeat, #fff9f3;
+    border-top: 1px solid var(--admin-border);
+}
+/* Componentes habituales de gestión (Bootstrap/Tabler). */
+.tram-admin-shell .vet-content :is(h1,h2,h3,.page-title,.card-title) {
+    color: var(--admin-ink);
+}
+
+.tram-admin-shell .vet-content :is(.card,.vet-client-table-card) {
+    --bs-card-bg: #fffdf9;
+    --bs-card-border-color: var(--admin-border);
+    --tblr-card-bg: #fffdf9;
+    --tblr-card-border-color: var(--admin-border);
+    background-color: #fffdf9;
+    border: 1px solid var(--admin-border);
+    border-radius: 16px;
+    box-shadow: var(--vet-shadow);
+}
+
+.tram-admin-shell .vet-content .table {
+    --bs-table-color: #473225;
+    --bs-table-bg: #fffdf9;
+    --bs-table-border-color: #eadfd5;
+    --bs-table-striped-bg: #fcf6ef;
+    --bs-table-hover-bg: #f5ede6;
+    --tblr-table-color: #473225;
+    --tblr-table-bg: #fffdf9;
+    --tblr-table-border-color: #eadfd5;
+    --tblr-table-striped-bg: #fcf6ef;
+    --tblr-table-hover-bg: #f5ede6;
+    color: var(--admin-ink);
+    border-color: #eadfd5;
+}
+
+    .tram-admin-shell .vet-content .table thead th {
+        background: #efe2f0;
+        color: #533565;
+        font-weight: 750;
+        border-color: #e4d4e7;
+        vertical-align: middle;
+    }
+
+    .tram-admin-shell .vet-content .table td {
+        vertical-align: middle;
+    }
+
+.tram-admin-shell .vet-content :is(.form-control,.form-select) {
+    background-color: #fffdf9;
+    border-color: #dac7b6;
+    color: var(--admin-ink);
+    border-radius: 9px;
+}
+
+    .tram-admin-shell .vet-content :is(.form-control,.form-select):focus {
+        border-color: #9775aa;
+        box-shadow: 0 0 0 3px rgba(112,69,139,.13);
+    }
+
+.tram-admin-shell .vet-content .form-control::placeholder {
+    color: #827469;
+    opacity: 1;
+}
+
+.tram-admin-shell .vet-content .btn {
+    border-radius: 9px;
+    font-weight: 650;
+}
+
+.tram-admin-shell .vet-content .btn-primary {
+    --bs-btn-bg: #526b42;
+    --bs-btn-border-color: #526b42;
+    --bs-btn-hover-bg: #405633;
+    --bs-btn-hover-border-color: #405633;
+    --bs-btn-active-bg: #405633;
+    --bs-btn-active-border-color: #405633;
+    --bs-btn-disabled-bg: #526b42;
+    --bs-btn-disabled-border-color: #526b42;
+    background: #526b42;
+    border-color: #526b42;
+    color: white;
+}
+
+    .tram-admin-shell .vet-content .btn-primary:hover:not(:disabled) {
+        background: #405633;
+        border-color: #405633;
+    }
+
+.tram-admin-shell .vet-content .btn-outline-primary {
+    background: transparent;
+    border-color: #9676ad;
+    color: #70458b;
+}
+
+    .tram-admin-shell .vet-content .btn-outline-primary:hover:not(:disabled) {
+        background: #70458b;
+        border-color: #70458b;
+        color: white;
+    }
+/* Los botones de eliminación, errores y estados conservan su significado. */
+.tram-admin-shell .vet-content .vet-btn-outline {
+    border-color: #d8c3df;
+    color: #70458b;
+}
+
+    .tram-admin-shell .vet-content .vet-btn-outline:hover {
+        background: #efe3f1;
+    }
+/* Dashboard y modales existentes: sólo paleta, sin alterar su lógica. */
+.tram-admin-shell .tram-dashboard {
+    --dash-purple: #70458b;
+    --dash-text: #473225;
+    --dash-muted: #756559;
+    --dash-border: #e6d6c8;
+    --dash-shadow: 0 7px 22px rgba(79,52,35,.07);
+}
+
+    .tram-admin-shell .tram-dashboard .tram-dash-hero {
+        background: linear-gradient(110deg,#fffaf3,#f0e3d4 58%,#e9e4f0);
+    }
+
+    .tram-admin-shell .tram-dashboard :is(.tram-dash-kpi,.tram-dash-card) {
+        background: #fffdf9;
+    }
+
+    .tram-admin-shell .tram-dashboard .tram-dash-icon:not(.tram-dash-amber):not(.tram-dash-rose) {
+        background: #e9efdf;
+        color: #526b42;
+    }
+
+    .tram-admin-shell .tram-dashboard .tram-dash-badge {
+        background: #efe3f1;
+    }
+
+.tram-admin-shell .vet-modal.tram-modal {
+    --modal-purple: #70458b;
+    --modal-dark: #473225;
+    --modal-muted: #756559;
+    --modal-border: #e6d6c8;
+    --modal-light: #efe3f1;
+    background: #fffdf9;
+    border-color: #e6d6c8;
+}
+
+.tram-admin-shell .tram-modal .tram-modal-header {
+    background: linear-gradient(120deg,#fff4e7,#efe3f1);
+    border-color: #e6d6c8;
+}
+
+@media(max-width:760px) {
+    .tram-admin-shell .vet-main {
+        background-size: 100px,65px,auto;
+    }
+
+    .tram-admin-shell .vet-sidebar {
+        background-size: 100% 65px,60px,auto;
+    }
+
+    .tram-admin-shell .vet-footer {
+        min-height: 75px;
+    }
+}

@@ -1,0 +1,100 @@
+﻿@using Microsoft.AspNetCore.Components
+
+@* Navegación compartida del espacio privado del cliente. *@
+<style>
+    .tram-cliente-nav {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+        padding: 8px;
+        margin: 0 0 20px;
+        background: rgba(255,255,255,.86);
+        border: 1px solid #e8ddf4;
+        border-radius: 16px;
+        box-shadow: 0 6px 22px rgba(91,70,121,.07);
+    }
+
+        .tram-cliente-nav .tram-cliente-tab {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 48px;
+            padding: 10px 8px;
+            border: 1px solid transparent;
+            border-radius: 11px;
+            color: #654e90 !important;
+            background: #f5eff9;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+            line-height: 1.35;
+            transition: background-color .15s ease, border-color .15s ease;
+        }
+
+            .tram-cliente-nav .tram-cliente-tab svg {
+                flex: 0 0 21px;
+                width: 21px;
+                height: 21px;
+            }
+
+            .tram-cliente-nav .tram-cliente-tab:hover {
+                background: #ece1f6;
+                border-color: #d7c5e9;
+            }
+
+            .tram-cliente-nav .tram-cliente-tab.is-current {
+                background: linear-gradient(125deg,#70589f,#876cb4);
+                color: white !important;
+                box-shadow: 0 4px 10px rgba(112,88,159,.2);
+            }
+
+            .tram-cliente-nav .tram-cliente-tab:focus-visible {
+                outline: 3px solid #a88bce;
+                outline-offset: 2px;
+            }
+
+    @@media (max-width: 720px) {
+        .tram-cliente-nav {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+    }
+
+    @@media (max-width: 320px) {
+        .tram-cliente-nav .tram-cliente-tab {
+            flex-direction: column;
+            gap: 4px;
+            font-size: 12px;
+        }
+    }
+</style>
+
+<nav class="tram-cliente-nav" aria-label="Mi espacio Tramana">
+    <a href="/cliente/inicio" class='@Clase("inicio")' aria-current='@Actual("inicio")'>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10h-6v-6H9v6H3z" /></svg>
+        <span>Mi espacio</span>
+    </a>
+    <a href="/cliente/perfil" class='@Clase("perfil")' aria-current='@Actual("perfil")'>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4" /><path d="M4 21v-2a8 8 0 0 1 16 0v2" /></svg>
+        <span>Mi perfil</span>
+    </a>
+    <a href="/cliente/mis-mascotas" class='@Clase("mascotas")' aria-current='@Actual("mascotas")'>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><ellipse cx="5.5" cy="9" rx="2.4" ry="3" /><ellipse cx="10" cy="5" rx="2.4" ry="3" /><ellipse cx="15" cy="5.6" rx="2.4" ry="3" /><ellipse cx="19" cy="10" rx="2.4" ry="3" /><path d="M12 12c-3 0-3.5 2.8-6 4.5-2 1.5-1 5 2 4.5l4-1.3 4 1.3c3 .5 4-3 2-4.5-2.5-1.7-3-4.5-6-4.5Z" /></svg>
+        <span>Mis mascotas</span>
+    </a>
+    <a href="/cliente/salud?seccion=turnos" class='@Clase("turnos")' aria-current='@Actual("turnos")'>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4" /></svg>
+        <span>Mis turnos</span>
+    </a>
+    <a href="/cliente/salud?seccion=vacunas" class='@Clase("salud")' aria-current='@Actual("salud")'>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.7a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.5a5.5 5.5 0 0 0 0-7.8Z" /><path d="M3 12h5l2-4 3 8 2-4h6" /></svg>
+        <span>Mi salud</span>
+    </a>
+</nav>
+
+@code {
+    [Parameter] public string Seccion { get; set; } = "perfil";
+    private string Clase(string valor) => Seccion == valor ? "tram-cliente-tab is-current" : "tram-cliente-tab";
+    private string? Actual(string valor) => Seccion == valor ? "page" : null;
+}

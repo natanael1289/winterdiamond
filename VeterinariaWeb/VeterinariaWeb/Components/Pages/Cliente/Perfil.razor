@@ -6,13 +6,17 @@
 @using Microsoft.AspNetCore.Components.Forms
 @using VeterinariaWeb.Models.Cliente
 @using VeterinariaWeb.Services
+@using VeterinariaWeb.Components.Layout
 
 @inject ClienteService ClienteService
 @inject NavigationManager Navigation
 
 <PageTitle>Mi perfil | Tramana</PageTitle>
 
-<div class="perfil-page">
+<div class="perfil-page perfil-tramana">
+
+    @* Imagen institucional de fondo *@
+    <div class="perfil-tramana-imagen" aria-hidden="true"></div>
 
     <div class="perfil-container">
 
@@ -31,6 +35,11 @@
             </div>
 
         </header>
+
+        @if (!cargando && !perfilNoEncontrado)
+        {
+            <ClienteNavegacion Seccion="perfil" />
+        }
 
         @if (cargando)
         {
@@ -194,12 +203,6 @@
                         </p>
 
                         <div class="perfil-actions">
-
-                            <a href="/cliente/mis-mascotas"
-                               class="perfil-btn perfil-btn-mascotas">
-                                🐾 Mis mascotas
-                                <span>→</span>
-                            </a>
 
                             <a href="/"
                                class="perfil-btn perfil-btn-secondary">

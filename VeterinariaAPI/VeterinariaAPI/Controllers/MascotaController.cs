@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using VeterinariaAPI.DTOs.Mascota;
@@ -8,12 +8,11 @@ namespace VeterinariaAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize] // Exige que cualquier petición tenga un token JWT válido por defecto
+    [Authorize]
     public class MascotaController : ControllerBase
     {
         private readonly MascotaService _service;
         private readonly ClienteService _clienteService;
-
         private readonly UploadthingService _uploadService;
 
         public MascotaController(
@@ -26,17 +25,16 @@ namespace VeterinariaAPI.Controllers
             _uploadService = uploadService;
         }
 
-        // Ver todas las mascotas del sistema: Exclusivo para el personal de la clínica
+        // Listado general: solo personal autorizado.
         [HttpGet]
         [Authorize(Roles = "Veterinario, Recepcionista, Administrador")]
         public async Task<IActionResult> GetAll()
         {
             var mascotas = await _service.GetAll();
-
             return Ok(mascotas);
         }
 
-        // Ver una mascota por ID: Accesible para Clientes (sus mascotas) y el Personal
+        // Consultar una mascota: el cliente solo puede consultar las propias.
         [HttpGet("{id}")]
         [Authorize(Roles = "Cliente, Veterinario, Recepcionista, Administrador")]
         public async Task<IActionResult> GetById(int id)
@@ -46,10 +44,25 @@ namespace VeterinariaAPI.Controllers
             if (mascota == null)
                 return NotFound("No se encontró la mascota.");
 
+            // SEGURIDAD: identificar al cliente a partir del JWT.
+            if (User.IsInRole("Cliente"))
+            {
+                var claim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+                if (!int.TryParse(claim, out var userId))
+                    return Unauthorized();
+
+                var cliente = await _clienteService.GetForUser(userId);
+
+                // No revelar información de mascotas de otros clientes.
+                if (cliente == null || mascota.IdCliente != cliente.IdCliente)
+                    return NotFound("No se encontró la mascota.");
+            }
+
             return Ok(mascota);
         }
 
-        // Registrar una mascota: Permitido para Clientes y Personal autorizado
+        // Registrar mascotas desde el panel administrativo.
         [HttpPost]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Create([FromBody] MascotaCreateDTO dto)
@@ -66,6 +79,7 @@ namespace VeterinariaAPI.Controllers
             );
         }
 
+        // Registrar una mascota propia desde el portal del cliente.
         [HttpPost("mi-mascota")]
         [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> CreateMyPet(
@@ -96,10 +110,14 @@ namespace VeterinariaAPI.Controllers
                 Peso = dto.Peso,
                 Observaciones = dto.Observaciones,
 
+                // El propietario se determina en el servidor, no en el formulario.
                 IdCliente = cliente.IdCliente
             };
 
             var nuevaMascota = await _service.Create(mascotaDTO);
+
+            if (nuevaMascota == null)
+                return BadRequest("No se pudo registrar la mascota.");
 
             return CreatedAtAction(
                 nameof(GetById),
@@ -108,10 +126,11 @@ namespace VeterinariaAPI.Controllers
             );
         }
 
-        // Actualizar una mascota: Permitido para Clientes y Personal
+        // SEGURIDAD: la edición general queda reservada al personal.
+        // Evita que un cliente modifique una mascota ajena o reasigne su titularidad.
         [HttpPut("{id}")]
-        [Authorize(Roles = "Cliente, Veterinario, Recepcionista, Administrador")]
-        public async Task<IActionResult> Update(int id, [FromBody] MascotaUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
+        [Authorize(Roles = "Veterinario, Recepcionista, Administrador")]
+        public async Task<IActionResult> Update(int id, [FromBody] MascotaUpdateDTO dto)
         {
             var mascota = await _service.Update(id, dto);
 
@@ -121,7 +140,29 @@ namespace VeterinariaAPI.Controllers
             return Ok(mascota);
         }
 
+        // Editar únicamente los datos de una mascota propia.
+        // El DTO no recibe IdCliente ni campos de titularidad.
+        [HttpPut("mi-mascota/{id:int}")]
+        [Authorize(Roles = "Cliente")]
+        public async Task<IActionResult> UpdateMyPet(
+            int id, [FromBody] MascotaClienteCreateDTO dto)
+        {
+            var claim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(claim, out var userId))
+                return Unauthorized();
 
+            var cliente = await _clienteService.GetForUser(userId);
+            if (cliente == null)
+                return NotFound("No se encontró la mascota.");
+
+            var actualizado = await _service.UpdateMyPet(id, cliente.IdCliente, dto);
+            if (!actualizado)
+                return NotFound("No se encontró la mascota.");
+
+            return NoContent();
+        }
+
+        // Subir fotografía: el cliente solo puede subir imágenes de sus mascotas.
         [HttpPost("{id:int}/imagen")]
         [Consumes("multipart/form-data")]
         [Authorize(Roles = "Cliente, Veterinario, Recepcionista, Administrador")]
@@ -129,25 +170,23 @@ namespace VeterinariaAPI.Controllers
             int id,
             [FromForm] IFormFile file)
         {
-            // Comprobar que exista la mascota.
             var mascota = await _service.GetById(id);
 
             if (mascota == null)
                 return NotFound("No se encontró la mascota.");
 
-            // Si es cliente, comprobar que la mascota sea suya.
             if (User.IsInRole("Cliente"))
             {
-                var claim = User.FindFirstValue(
-                    ClaimTypes.NameIdentifier);
+                var claim = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
                 if (!int.TryParse(claim, out var userId))
                     return Unauthorized();
 
                 var cliente = await _clienteService.GetForUser(userId);
 
+                // Misma respuesta para mascotas inexistentes o ajenas.
                 if (cliente == null || mascota.IdCliente != cliente.IdCliente)
-                    return Forbid();
+                    return NotFound("No se encontró la mascota.");
             }
 
             if (file == null || file.Length == 0)
@@ -158,10 +197,10 @@ namespace VeterinariaAPI.Controllers
 
             string[] tiposPermitidos =
             {
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    };
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            };
 
             if (!tiposPermitidos.Contains(file.ContentType))
                 return BadRequest("Solo se permiten imágenes JPG, PNG y WEBP.");
@@ -206,6 +245,7 @@ namespace VeterinariaAPI.Controllers
             }
         }
 
+        // Listar solamente las mascotas asociadas al cliente autenticado.
         [HttpGet("mis-mascotas")]
         [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> GetMyPets()
@@ -230,8 +270,7 @@ namespace VeterinariaAPI.Controllers
             return Ok(mascotas);
         }
 
-
-        // Eliminar una mascota: Reservado para Recepcionistas y Administradores por control de registros
+        // Eliminar mascotas: solo recepción y administración.
         [HttpDelete("{id}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Delete(int id)

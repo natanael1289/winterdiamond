@@ -1,0 +1,549 @@
+﻿/* TRAMANA | Modales administrativos reutilizables.
+   Solo se aplica a modales con las clases tram-modal y tram-modal-backdrop. */
+.vet-shell .tram-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow-y: auto;
+    background: rgba(49, 34, 69, .42);
+    backdrop-filter: blur(2px);
+}
+
+.vet-shell .vet-modal.tram-modal {
+    --modal-purple: #70509c;
+    --modal-dark: #30243e;
+    --modal-muted: #6e627b;
+    --modal-border: #e6d9f1;
+    --modal-light: #f5effb;
+    width: 100%;
+    max-width: 740px;
+    max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    padding: 0 28px 24px;
+    border: 1px solid #eadff3;
+    border-radius: 24px;
+    background: #fff;
+    color: var(--modal-dark);
+    box-shadow: 0 24px 68px rgba(37, 22, 58, .25);
+    font-size: 14px;
+    line-height: 1.5;
+    box-sizing: border-box;
+}
+
+.vet-shell .tram-modal .tram-modal-header {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    margin: 0 -28px 24px;
+    padding: 24px 54px 24px 28px;
+    background: linear-gradient(120deg, #f6efff, #e9d9f8);
+    border-bottom: 1px solid #e6d9f1;
+    overflow: hidden;
+}
+
+.tram-modal .tram-modal-heading {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+    flex: 1;
+}
+
+.vet-shell .tram-modal .vet-eyebrow {
+    color: var(--modal-purple);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin: 0;
+}
+
+.vet-shell .tram-modal .tram-modal-header h2 {
+    color: var(--modal-dark);
+    font-size: clamp(19px, 2.2vw, 26px);
+    line-height: 1.25;
+    font-weight: 800;
+    margin: 4px 0 5px;
+}
+
+.vet-shell .tram-modal .tram-modal-header p {
+    color: var(--modal-muted);
+    font-size: 13px;
+    margin: 0;
+}
+
+.tram-modal .tram-modal-icon {
+    flex: 0 0 58px;
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    border-radius: 17px;
+    background: #e5d3f5;
+    color: var(--modal-purple);
+}
+
+    .tram-modal .tram-modal-icon svg {
+        width: 29px;
+        height: 29px;
+    }
+
+.tram-modal .tram-modal-paw {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    width: 80px;
+    height: 80px;
+    right: 65px;
+    top: 22px;
+    color: #aa84d0;
+    opacity: .17;
+    transform: rotate(-13deg);
+}
+
+.vet-shell .tram-modal .vet-modal-close {
+    position: absolute;
+    z-index: 2;
+    right: 15px;
+    top: 15px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--modal-dark);
+    font-size: 26px;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+}
+
+    .vet-shell .tram-modal .vet-modal-close:hover:not(:disabled) {
+        background: rgba(112,80,156,.12);
+    }
+
+/* Ficha de cliente: no usa alert-light, para evitar el texto blanco. */
+.vet-shell .tram-modal .tram-modal-person {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 22px;
+    margin: 0 0 22px;
+    border-radius: 16px;
+    background: linear-gradient(115deg,#f4edfc,#eee5f7);
+    color: var(--modal-dark);
+}
+
+.tram-modal .tram-modal-avatar {
+    flex: 0 0 66px;
+    width: 66px;
+    height: 66px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #dfcaf2;
+    color: #6a429e;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.tram-modal .tram-modal-person-data {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding-left: 20px;
+    border-left: 1px solid #d5bfea;
+}
+
+    .tram-modal .tram-modal-person-data > div {
+        display: grid;
+        grid-template-columns: 86px minmax(0,1fr);
+        gap: 9px;
+        align-items: baseline;
+        margin: 3px 0;
+    }
+
+.vet-shell .tram-modal .tram-modal-person-data dt {
+    color: #533976;
+    font-weight: 750;
+    margin: 0;
+}
+
+.vet-shell .tram-modal .tram-modal-person-data dd {
+    color: #30243e;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Buscador y selección de cuentas */
+.vet-shell .tram-modal .tram-modal-label, .vet-shell .tram-modal .tram-modal-accounts legend {
+    display: block;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--modal-dark);
+    font-weight: 750;
+    margin: 0 0 8px;
+}
+
+.tram-modal .tram-modal-search {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+    .tram-modal .tram-modal-search > svg {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 20px;
+        color: var(--modal-purple);
+        pointer-events: none;
+    }
+
+.vet-shell .tram-modal .tram-modal-search .form-control {
+    width: 100%;
+    min-height: 46px;
+    border: 1px solid #c8b0e4;
+    border-radius: 11px;
+    padding: 11px 14px 11px 43px;
+    background: #fcf9ff;
+    color: var(--modal-dark);
+    font-size: 14px;
+}
+
+.vet-shell .tram-modal .form-control:focus {
+    border-color: #9472c2;
+    box-shadow: 0 0 0 3px rgba(148,114,194,.15);
+    outline: none;
+}
+
+.vet-shell .tram-modal .form-control::placeholder {
+    color: #796d86;
+    opacity: 1;
+}
+
+.tram-modal .tram-modal-accounts {
+    min-width: 0;
+    padding: 0;
+    margin: 0 0 16px;
+    border: 0;
+}
+
+    .tram-modal .tram-modal-accounts legend {
+        float: none;
+        width: 100%;
+    }
+
+        .tram-modal .tram-modal-accounts legend span {
+            display: inline-block;
+            font-size: 11px;
+            border-radius: 20px;
+            background: #eee4f8;
+            color: var(--modal-purple);
+            padding: 2px 8px;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+
+.vet-shell .tram-modal .tram-modal-account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 1px solid #ded4e9;
+    border-radius: 12px;
+    margin-bottom: 7px;
+    cursor: pointer;
+    background: #fff;
+    color: var(--modal-dark);
+}
+
+    .vet-shell .tram-modal .tram-modal-account:hover {
+        background: #faf5ff;
+        border-color: #bda0db;
+    }
+
+    .vet-shell .tram-modal .tram-modal-account.is-selected {
+        background: #f0e5fc;
+        border-color: #9265be;
+        box-shadow: 0 0 0 1px #9265be inset;
+    }
+
+.tram-modal .tram-modal-account:focus-within {
+    outline: 2px solid #9265be;
+    outline-offset: 2px;
+}
+
+.tram-modal .tram-modal-account input {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    margin: 0;
+    accent-color: var(--modal-purple);
+}
+
+.tram-modal .tram-modal-account-avatar {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #e9dcf8;
+    color: var(--modal-purple);
+}
+
+    .tram-modal .tram-modal-account-avatar svg {
+        width: 22px;
+        height: 22px;
+    }
+
+.tram-modal .tram-modal-account-text {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.vet-shell .tram-modal .tram-modal-account-text strong {
+    display: block;
+    font-size: 14px;
+    color: var(--modal-dark);
+}
+
+.vet-shell .tram-modal .tram-modal-account-text small {
+    display: block;
+    font-size: 12px;
+    color: var(--modal-muted);
+}
+
+.tram-modal .tram-modal-no-results {
+    padding: 15px;
+    background: #faf7fc;
+    border: 1px dashed var(--modal-border);
+    border-radius: 10px;
+    color: var(--modal-muted);
+    margin: 0;
+}
+
+/* Estados sin datos, carga, advertencia y error. */
+.vet-shell .tram-modal .tram-modal-empty {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    padding: 22px 16px;
+    margin: 0 0 16px;
+    background: #fcf9fe;
+    border: 1px dashed #d9c5eb;
+    border-radius: 14px;
+    color: var(--modal-dark);
+}
+
+.tram-modal .tram-modal-empty .tram-modal-icon {
+    width: 50px;
+    height: 50px;
+    margin-bottom: 10px;
+}
+
+.vet-shell .tram-modal .tram-modal-empty h3 {
+    font-size: 16px;
+    font-weight: 750;
+    margin: 0 0 5px;
+    color: var(--modal-dark);
+}
+
+.vet-shell .tram-modal .tram-modal-empty p {
+    font-size: 13px;
+    max-width: 440px;
+    margin: 0;
+    color: var(--modal-muted);
+}
+
+.vet-shell .tram-modal .tram-modal-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 15px;
+    border-radius: 12px;
+    margin: 0 0 12px;
+    background: #f5effb;
+    color: #523870;
+    font-size: 13px;
+}
+
+.tram-modal .tram-modal-notice p {
+    margin: 4px 0 0;
+}
+
+.tram-modal .tram-modal-notice > span:first-child {
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.vet-shell .tram-modal .tram-modal-notice-info {
+    background: #fff3dc;
+    color: #674314;
+}
+
+.vet-shell .tram-modal .tram-modal-notice-danger {
+    background: #fff0f2;
+    color: #90243c;
+}
+
+/* Formularios y acciones compartidas. */
+.vet-shell .tram-modal .vet-form-grid .form-label {
+    color: var(--modal-dark);
+    font-weight: 650;
+}
+
+.vet-shell .tram-modal .vet-form-grid .form-control {
+    color: var(--modal-dark);
+    background: #fff;
+    border: 1px solid var(--modal-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.vet-shell .tram-modal .vet-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 17px 0 0;
+    border-top: 1px solid #eee6f4;
+}
+
+    .vet-shell .tram-modal .vet-modal-actions .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 41px;
+        padding: 9px 15px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: normal;
+    }
+
+    .vet-shell .tram-modal .vet-modal-actions .vet-btn-primary {
+        background: linear-gradient(135deg, #8864b4, #654193);
+        border: 1px solid #654193;
+        color: white;
+    }
+
+        .vet-shell .tram-modal .vet-modal-actions .vet-btn-primary:hover:not(:disabled) {
+            background: #593582;
+            color: white;
+        }
+
+    .vet-shell .tram-modal .vet-modal-actions .vet-btn-outline {
+        background: #fff;
+        color: #674096;
+        border: 1px solid #d8c5eb;
+    }
+
+        .vet-shell .tram-modal .vet-modal-actions .vet-btn-outline:hover:not(:disabled) {
+            background: #f5effb;
+            color: #55337d;
+        }
+
+.tram-modal .vet-modal-actions .btn svg {
+    width: 17px;
+    height: 17px;
+}
+
+.vet-shell .tram-modal .vet-modal-actions .tram-modal-refresh {
+    margin-right: auto;
+}
+
+.vet-shell .tram-modal button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.vet-shell .tram-modal button:focus-visible {
+    outline: 2px solid #7950a5;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    .vet-shell .tram-modal-backdrop {
+        padding: 12px;
+    }
+
+    .vet-shell .vet-modal.tram-modal {
+        padding: 0 16px 18px;
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - 24px);
+        border-radius: 18px;
+    }
+
+    .vet-shell .tram-modal .tram-modal-header {
+        margin: 0 -16px 18px;
+        padding: 18px 42px 18px 16px;
+        gap: 10px;
+    }
+
+    .tram-modal .tram-modal-header .tram-modal-icon {
+        flex-basis: 42px;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+    }
+
+        .tram-modal .tram-modal-header .tram-modal-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+    .tram-modal .tram-modal-paw {
+        display: none;
+    }
+
+    .vet-shell .tram-modal .tram-modal-person {
+        gap: 12px;
+        padding: 14px;
+        align-items: flex-start;
+    }
+
+    .tram-modal .tram-modal-avatar {
+        flex-basis: 45px;
+        width: 45px;
+        height: 45px;
+        font-size: 19px;
+    }
+
+    .tram-modal .tram-modal-person-data {
+        padding-left: 0;
+        border-left: 0;
+    }
+
+        .tram-modal .tram-modal-person-data > div {
+            display: block;
+            margin: 0 0 7px;
+        }
+
+    .vet-shell .tram-modal .vet-modal-actions .tram-modal-refresh {
+        width: 100%;
+        margin-right: 0;
+    }
+
+    .vet-shell .tram-modal .vet-modal-actions .btn {
+        flex: 1 1 auto;
+    }
+
+    .tram-modal .vet-form-grid {
+        grid-template-columns: 1fr;
+    }
+}

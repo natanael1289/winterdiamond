@@ -1,0 +1,511 @@
+﻿/*body {
+}
+*/
+
+/* TRAMANA | Mi perfil: imagen lateral, formulario y estados. */
+
+.perfil-mensaje-exito {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 1px solid #c9e7d1;
+    border-radius: 12px;
+    background: #edf8f0;
+    color: #246b3a;
+}
+
+    .perfil-mensaje-exito p {
+        margin: 0;
+    }
+
+.perfil-btn-mascotas {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border: 1px solid #8772B5;
+    border-radius: 12px;
+    background-color: #F0EAF8;
+    color: #70589F;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+    .perfil-btn-mascotas:hover {
+        background-color: #8772B5;
+        color: #ffffff;
+        transform: translateY(-2px);
+    }
+
+    .perfil-btn-mascotas span {
+        font-size: 18px;
+    }
+
+/* Fondo y distribución general */
+.perfil-page.perfil-tramana {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 33%) minmax(0, 1fr);
+    align-items: start;
+    gap: 0;
+    min-height: 85vh;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 36px clamp(20px, 5vw, 90px) 28px 0;
+    box-sizing: border-box;
+    background: linear-gradient(120deg, #faf7f2, #f3eaf6);
+}
+
+/* Imagen lateral: se desvanece hacia el formulario */
+.perfil-tramana > .perfil-tramana-imagen {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 40%;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient( 90deg, rgba(250, 247, 242, 0.12) 0%, rgba(250, 247, 242, 0.15) 65%, #f7f0f6 100% ), url('/images/tramana-recepcion.png') center top / cover no-repeat;
+    opacity: 0.64;
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 68%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 68%, transparent 100%);
+}
+
+/* Contenido a la derecha, por encima de la imagen */
+.perfil-page.perfil-tramana > .perfil-container {
+    position: relative;
+    z-index: 1;
+    grid-column: 2;
+    width: 100%;
+    min-width: 0;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.perfil-tramana .perfil-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin: 0 0 26px;
+    padding: 0 12px;
+}
+
+.perfil-tramana .perfil-header-text {
+    min-width: 0;
+}
+
+.perfil-tramana .perfil-eyebrow {
+    display: block;
+    color: #70589f;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+
+.perfil-tramana .perfil-header h1 {
+    margin: 7px 0;
+    color: #352d3d;
+    font-size: clamp(30px, 3vw, 46px);
+    font-weight: 800;
+    line-height: 1.12;
+}
+
+.perfil-tramana .perfil-header p {
+    max-width: 630px;
+    margin: 0;
+    color: #756b80;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.perfil-tramana .perfil-header-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 76px;
+    width: 76px;
+    height: 76px;
+    border: 1px solid #e8ddf4;
+    border-radius: 24px;
+    background: #f6effb;
+    color: #70589f;
+    box-shadow: 0 10px 24px rgba(91, 70, 121, 0.09);
+}
+
+/* Tarjeta blanca para conservar la legibilidad */
+.perfil-tramana .perfil-card {
+    width: 100%;
+    box-sizing: border-box;
+    padding: clamp(22px, 2.5vw, 38px);
+    border: 1px solid #e8ddf4;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 16px 40px rgba(91, 70, 121, 0.12);
+}
+
+.perfil-tramana .perfil-card-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 0 0 24px;
+}
+
+.perfil-tramana .perfil-section-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    border-radius: 15px;
+    background: #ede4f6;
+    color: #70589f;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.perfil-tramana .perfil-card-header h2 {
+    margin: 0 0 5px;
+    color: #352d3d;
+    font-size: 18px;
+    font-weight: 750;
+}
+
+.perfil-tramana .perfil-card-header p {
+    margin: 0;
+    color: #756b80;
+    font-size: 13px;
+}
+
+.perfil-tramana .perfil-contact-header {
+    margin-top: 30px;
+    padding-top: 27px;
+    border-top: 1px solid #e8ddf4;
+}
+
+/* Campos en dos columnas */
+.perfil-tramana .perfil-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 24px;
+}
+
+.perfil-tramana .perfil-field {
+    min-width: 0;
+}
+
+    .perfil-tramana .perfil-field label {
+        display: block;
+        margin-bottom: 8px;
+        color: #352d3d;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+.perfil-tramana .perfil-optional {
+    margin-left: 6px;
+    color: #756b80;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.perfil-tramana .perfil-input {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 13px;
+    border: 1px solid #ded2ea;
+    border-radius: 11px;
+    background: #fff;
+    color: #352d3d;
+    font-size: 14px;
+    box-shadow: none;
+}
+
+    .perfil-tramana .perfil-input:focus {
+        border-color: #8772b5;
+        box-shadow: 0 0 0 3px rgba(135, 114, 181, 0.13);
+    }
+
+/* Acciones: se conservan los tres enlaces y botones existentes */
+.perfil-tramana .perfil-form-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid #f0eaf8;
+}
+
+.perfil-tramana .perfil-form-note {
+    flex: 1 1 100%;
+    margin: 0;
+    color: #756b80;
+    font-size: 12px;
+}
+
+.perfil-tramana .perfil-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.perfil-tramana .perfil-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 15px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.perfil-tramana .perfil-btn-primary {
+    background: #70589f;
+    border-color: #70589f;
+    color: #fff !important;
+}
+
+    .perfil-tramana .perfil-btn-primary:hover:not(:disabled) {
+        background: #5f497f;
+        border-color: #5f497f;
+    }
+
+    .perfil-tramana .perfil-btn-primary:disabled {
+        opacity: 0.65;
+        cursor: wait;
+    }
+
+.perfil-tramana .perfil-btn-secondary {
+    background: #fff;
+    border-color: #70589f;
+    color: #70589f !important;
+}
+
+.perfil-tramana .perfil-btn-mascotas {
+    background: #f0eaf8;
+    border-color: #e8ddf4;
+    color: #70589f !important;
+}
+
+    .perfil-tramana .perfil-btn-secondary:hover,
+    .perfil-tramana .perfil-btn-mascotas:hover {
+        background: #e8ddf4;
+    }
+
+.perfil-tramana .perfil-btn:focus-visible {
+    outline: 3px solid #bba4df;
+    outline-offset: 3px;
+}
+
+/* Estados del formulario */
+.perfil-tramana .perfil-loading,
+.perfil-tramana .perfil-empty {
+    text-align: center;
+}
+
+.perfil-tramana .perfil-mensaje-exito,
+.perfil-tramana .perfil-mensaje-error {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+.perfil-tramana .perfil-mensaje-exito {
+    background: #edf7ef;
+    color: #286140;
+}
+
+.perfil-tramana .perfil-mensaje-error {
+    background: #fceff1;
+    color: #963b50;
+}
+
+    .perfil-tramana .perfil-mensaje-exito p,
+    .perfil-tramana .perfil-mensaje-error p {
+        margin: 0;
+    }
+
+.perfil-tramana .perfil-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin: 22px 0 0;
+    color: #756b80;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* Tablet: mantener el formulario cómodo y la imagen más suave */
+@media (max-width: 1100px) {
+    .perfil-page.perfil-tramana {
+        grid-template-columns: minmax(0, 26%) minmax(0, 1fr);
+        padding-right: 25px;
+    }
+
+    .perfil-tramana > .perfil-tramana-imagen {
+        width: 34%;
+        opacity: 0.48;
+    }
+}
+
+/* Celular y tablet pequeña: formulario a ancho completo */
+@media (max-width: 800px) {
+    .perfil-page.perfil-tramana {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 30px 18px;
+    }
+
+        .perfil-page.perfil-tramana > .perfil-container {
+            grid-column: 1;
+        }
+
+    .perfil-tramana > .perfil-tramana-imagen {
+        width: 100%;
+        opacity: 0.13;
+        background-position: center top;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+}
+
+@media (max-width: 560px) {
+    .perfil-tramana .perfil-header {
+        gap: 10px;
+        padding: 0;
+    }
+
+    .perfil-tramana .perfil-header-icon {
+        display: none;
+    }
+
+    .perfil-tramana .perfil-card {
+        padding: 22px 17px;
+    }
+
+    .perfil-tramana .perfil-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .perfil-tramana .perfil-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .perfil-tramana .perfil-btn {
+        width: 100%;
+    }
+}
+
+/* Indicadores de carga del perfil */
+.perfil-tramana .perfil-spinner,
+.perfil-tramana .perfil-button-spinner {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: perfil-tramana-giro .75s linear infinite;
+}
+
+.perfil-tramana .perfil-spinner {
+    color: #70589f;
+}
+
+.perfil-tramana .perfil-button-spinner {
+    width: 16px;
+    height: 16px;
+}
+
+@keyframes perfil-tramana-giro {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .perfil-tramana .perfil-spinner,
+    .perfil-tramana .perfil-button-spinner {
+        animation: none;
+    }
+}
+
+/* DISTRIBUCIÓN DEL PERFIL */
+
+.perfil-page.perfil-tramana {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 33% minmax(0, 1fr);
+    min-height: 85vh;
+    width: 100%;
+    padding: 36px 5% 30px 0;
+    background: linear-gradient(120deg, #faf7f2, #f3eaf6);
+}
+
+/* IMAGEN LATERAL CON DEGRADADO */
+
+.perfil-tramana > .perfil-tramana-imagen {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    background-image: url('/images/tramana-recepcion.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    opacity: 0.65;
+    pointer-events: none;
+    z-index: 0;
+    mask-image: linear-gradient( to right, black 0%, black 65%, transparent 100% );
+}
+
+/* FORMULARIO A LA DERECHA */
+
+.perfil-page.perfil-tramana > .perfil-container {
+    position: relative;
+    grid-column: 2;
+    z-index: 1;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+
+/* ADAPTACIÓN A CELULARES */
+
+@media (max-width: 800px) {
+    .perfil-page.perfil-tramana {
+        grid-template-columns: 1fr;
+        padding: 25px 18px;
+    }
+
+        .perfil-page.perfil-tramana > .perfil-container {
+            grid-column: 1;
+        }
+
+    .perfil-tramana > .perfil-tramana-imagen {
+        width: 100%;
+        opacity: 0.12;
+        mask-image: none;
+    }
+}

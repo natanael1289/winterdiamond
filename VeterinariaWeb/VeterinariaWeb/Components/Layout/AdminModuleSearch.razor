@@ -1,0 +1,46 @@
+﻿@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Authorization
+
+<div class="tram-admin-search">
+    <div class="tram-admin-searchbox">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
+        <input type="search" aria-label="Buscar módulo" placeholder="Buscar módulo..." autocomplete="off" @bind="consulta" @bind:event="oninput" />
+    </div>
+    @if (!string.IsNullOrWhiteSpace(consulta))
+    {
+        <div class="tram-admin-searchresults" aria-label="Resultados de búsqueda">
+            <AuthorizeView Roles="Administrador">
+                <Authorized>
+                    @if (Coincide("Dashboard Panel administrativo"))
+                    {
+                        <a href="/admin/dashboard" @onclick="Limpiar">Dashboard <span>→</span></a>
+                    }
+                </Authorized>
+            </AuthorizeView>
+            @foreach (var modulo in Modulos.Where(m => Coincide(m.Nombre)))
+            {
+                <a href="@modulo.Ruta" @onclick="Limpiar">@modulo.Nombre <span>→</span></a>
+            }
+            <small>Busca por nombre de módulo.</small>
+            <button type="button" @onclick="Limpiar">Cerrar búsqueda</button>
+        </div>
+    }
+</div>
+
+@code {
+    private string consulta = string.Empty;
+    private bool Coincide(string nombre) => System.Globalization.CultureInfo.InvariantCulture.CompareInfo.IndexOf(nombre, consulta.Trim(), System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
+    private void Limpiar() => consulta = string.Empty;
+    private record Modulo(string Nombre, string Ruta);
+    private static readonly Modulo[] Modulos =
+    {
+        new("Clientes", "/admin/clientes"), new("Empleados", "/admin/empleados"),
+        new("Mascotas", "/admin/mascotas"), new("Turnos", "/admin/turnos"),
+        new("Tipos de consulta", "/admin/tipos-consulta"), new("Consultas", "/admin/consultas"),
+        new("Recetas", "/admin/recetas"), new("Vacunas", "/admin/vacunas"),
+        new("Vacunaciones", "/admin/vacunaciones"), new("Tipos de servicio", "/admin/servicios"),
+        new("Servicios realizados", "/admin/servicios-mascotas"), new("Productos", "/admin/productos"),
+        new("Categorías de productos", "/admin/categorias-productos"), new("Proveedores", "/admin/proveedores"),
+        new("Compras", "/admin/compras")
+    };
+}

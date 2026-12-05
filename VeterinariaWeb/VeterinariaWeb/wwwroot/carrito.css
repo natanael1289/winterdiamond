@@ -1,0 +1,224 @@
+﻿/* TRAMANA | Mi carrito. Estilos exclusivos de esta página. */
+.tramana-cart {
+    --cart-purple: #70589f;
+    --cart-dark: #352d3d;
+    --cart-muted: #756b80;
+    --cart-border: #e8ddf4;
+    color: var(--cart-dark);
+    width: 100%;
+    min-height: max(560px, calc(100vh - 190px));
+    background: linear-gradient(120deg, #faf7f2, #f3eaf6);
+    box-sizing: border-box;
+}
+
+    .tramana-cart.tramana-cart-empty {
+        background: #f6edf7 url('/images/tramana-carrito.png') center center / cover no-repeat;
+    }
+
+    .tramana-cart .tramana-cart-content {
+        width: 100%;
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: clamp(28px, 4vw, 60px) clamp(20px, 6vw, 96px);
+        box-sizing: border-box;
+    }
+
+    .tramana-cart .tramana-cart-header {
+        border-left: 5px solid #8772b5;
+        padding-left: 22px;
+        margin-bottom: 36px;
+    }
+
+        .tramana-cart .tramana-cart-header h1 {
+            color: var(--cart-dark);
+            font-size: clamp(30px, 3.2vw, 46px);
+            font-weight: 800;
+            line-height: 1.15;
+            margin: 0 0 8px;
+        }
+
+        .tramana-cart .tramana-cart-header p {
+            color: var(--cart-muted);
+            font-size: 16px;
+            margin: 0;
+        }
+
+    .tramana-cart .tramana-cart-welcome {
+        width: 46%;
+        max-width: 650px;
+        min-width: 0;
+        margin: 20px 0 12px;
+        padding: clamp(26px, 3.6vw, 54px) clamp(20px, 3vw, 44px);
+        text-align: center;
+        background: rgba(255, 255, 255, .91);
+        border: 2px solid rgba(255, 255, 255, .95);
+        border-radius: 28px;
+        box-shadow: 0 16px 42px rgba(91, 70, 121, .12);
+        box-sizing: border-box;
+    }
+
+    .tramana-cart .tramana-cart-icon {
+        width: clamp(80px, 9vw, 125px);
+        height: auto;
+        color: var(--cart-purple);
+        margin-bottom: 12px;
+    }
+
+    .tramana-cart .tramana-cart-welcome h2 {
+        font-size: clamp(23px, 2.2vw, 35px);
+        font-weight: 800;
+        line-height: 1.25;
+        margin: 0 0 12px;
+    }
+
+    .tramana-cart .tramana-cart-welcome p {
+        font-size: 16px;
+        color: var(--cart-muted);
+        line-height: 1.65;
+        margin: 0 auto 22px;
+        max-width: 480px;
+    }
+
+    .tramana-cart .tramana-cart-welcome .tramana-cart-empty-label {
+        font-weight: 650;
+        margin-bottom: 7px;
+    }
+
+    .tramana-cart .tramana-cart-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 12px 24px;
+        border: 1px solid var(--cart-purple);
+        border-radius: 14px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color .2s, box-shadow .2s;
+    }
+
+    .tramana-cart .tramana-cart-btn-primary {
+        background: var(--cart-purple);
+        color: #fff;
+    }
+
+        .tramana-cart .tramana-cart-btn-primary:hover:not(:disabled) {
+            background: #5f497f;
+        }
+
+    .tramana-cart .tramana-cart-btn-secondary {
+        background: white;
+        color: var(--cart-purple);
+    }
+
+        .tramana-cart .tramana-cart-btn-secondary:hover:not(:disabled) {
+            background: #f0eaf8;
+        }
+
+    .tramana-cart .tramana-cart-btn:disabled {
+        opacity: .6;
+        cursor: wait;
+    }
+
+    .tramana-cart .tramana-cart-btn:focus-visible {
+        outline: 3px solid #bca6db;
+        outline-offset: 3px;
+    }
+
+    .tramana-cart .tramana-cart-card {
+        padding: clamp(16px, 2vw, 26px);
+        border: 1px solid var(--cart-border);
+        border-radius: 20px;
+        background: #fff;
+        box-shadow: 0 10px 25px rgba(91, 70, 121, .08);
+    }
+
+    .tramana-cart .tramana-cart-product-image,
+    .tramana-cart .tramana-cart-no-image {
+        display: block;
+        width: 100%;
+        height: 110px;
+        object-fit: contain;
+        border-radius: 12px;
+        background: #faf7fc;
+    }
+
+    .tramana-cart .tramana-cart-no-image {
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        color: var(--cart-muted);
+    }
+
+    .tramana-cart .tramana-cart-product-name {
+        font-size: 17px;
+        font-weight: 750;
+        margin-bottom: 8px;
+    }
+
+    .tramana-cart .tramana-cart-summary h2 {
+        font-size: 21px;
+        font-weight: 750;
+    }
+
+    .tramana-cart .tramana-cart-total {
+        font-size: 19px;
+        color: var(--cart-purple);
+    }
+
+    .tramana-cart .tramana-cart-status {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--cart-purple);
+    }
+
+@media (max-width: 900px) {
+    .tramana-cart.tramana-cart-empty {
+        background-size: auto 330px;
+        background-position: right bottom;
+        padding-bottom: 310px;
+    }
+
+    .tramana-cart .tramana-cart-welcome {
+        width: 100%;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .tramana-cart .tramana-cart-header {
+        margin-bottom: 24px;
+    }
+}
+
+@media (max-width: 480px) {
+    .tramana-cart.tramana-cart-empty {
+        background-size: auto 250px;
+        padding-bottom: 235px;
+    }
+
+    .tramana-cart .tramana-cart-header {
+        padding-left: 14px;
+    }
+
+    .tramana-cart .tramana-cart-welcome {
+        padding: 28px 18px;
+        border-radius: 20px;
+    }
+
+        .tramana-cart .tramana-cart-welcome .tramana-cart-btn {
+            width: 100%;
+            padding-inline: 12px;
+        }
+
+    .tramana-cart .tramana-cart-product-image, .tramana-cart .tramana-cart-no-image {
+        height: 90px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tramana-cart .tramana-cart-btn {
+        transition: none;
+    }
+}

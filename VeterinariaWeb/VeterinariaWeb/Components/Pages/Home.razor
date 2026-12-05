@@ -1,88 +1,34 @@
-﻿
-@page "/"
+﻿@page "/"
 @layout PublicLayout
+@using VeterinariaWeb.Components
+@using VeterinariaWeb.Components.Layout
 
 <PageTitle>Tramana | Cuidamos lo que más querés</PageTitle>
 
+@* Nueva portada institucional y franja de beneficios. *@
+<PortadaTramana />
 
-<section class="public-hero" id="inicio">
-    <div class="public-hero-content">
-        <span class="public-eyebrow">
-            <span class="public-eyebrow-dot"></span>
-            BIENVENIDOS A TRAMANA
-        </span>
+@* Mantener visibles los títulos al navegar desde el encabezado. *@
+<style>
+    .public-site:has(.tram-portada) :is(#servicios, #productos, #nosotros, #consultas, #vacunacion, #bano-esquila) {
+        scroll-margin-top: 110px;
+    }
 
-        <h1>
-            Su bienestar,<br />
-            nuestra <span>prioridad.</span>
-        </h1>
+    .public-site:has(.tram-portada) .public-service-card:hover {
+        box-shadow: 0 15px 35px rgba(100, 64, 36, .12);
+    }
 
-        <p>
-            Cada mascota merece una vida llena de salud, amor y alegría.
-            Estamos para acompañarlos en cada etapa de su vida.
-        </p>
+    .public-site:has(.tram-portada) .public-products-image img {
+        background: #e9d8c5;
+    }
 
-        <div class="public-hero-actions">
-            <a href="#servicios" class="public-btn-primary">
-                Conocé nuestros servicios <span>→</span>
-            </a>
-            <a href="#nosotros" class="public-btn-secondary">
-                Conocé Tramana
-            </a>
-        </div>
+    .public-site:has(.tram-portada) .public-btn-primary:hover,
+    .public-site:has(.tram-portada) .public-login:hover {
+        box-shadow: 0 8px 20px rgba(98, 57, 23, .2);
+    }
+</style>
 
-        <div class="public-hero-trust">
-            <span class="public-trust-icon">♡</span>
-            <div>
-                <strong>Su familia también es la nuestra</strong>
-                <small>Cuidado pensado para cada mascota</small>
-            </div>
-        </div>
-    </div>
-
-    <div class="public-hero-image">
-        <img
-            src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1200&q=85"
-            alt="Perros disfrutando juntos al aire libre" />
-
-        <div class="public-image-note">
-            <span class="public-image-note-icon">✿</span>
-            <div>
-                <strong>Mucho más que una consulta</strong>
-                <small>Un vínculo que cuidamos juntos</small>
-            </div>
-        </div>
-
-        <span class="public-hero-decoration">♡</span>
-    </div>
-</section>
-
-<section class="public-benefits">
-    <div>
-        <span class="public-benefit-icon">♡</span>
-        <div>
-            <strong>Atención con cariño</strong>
-            <p>Cada mascota es única.</p>
-        </div>
-    </div>
-
-    <div>
-        <span class="public-benefit-icon">✿</span>
-        <div>
-            <strong>Cuidado integral</strong>
-            <p>Salud, higiene y bienestar.</p>
-        </div>
-    </div>
-
-    <div>
-        <span class="public-benefit-icon">⌂</span>
-        <div>
-            <strong>Cerca de tu familia</strong>
-            <p>Te acompañamos siempre.</p>
-        </div>
-    </div>
-</section>
-
+@* Servicios existentes. *@
 <section class="public-section" id="servicios">
     <div class="public-section-heading">
         <span class="public-eyebrow">CÓMO PODEMOS AYUDARTE</span>
@@ -129,6 +75,7 @@
     </div>
 </section>
 
+@* Catálogo existente. *@
 <section class="public-products" id="productos">
     <div class="public-products-copy">
         <span class="public-eyebrow">PARA CUIDARLOS TODOS LOS DÍAS</span>
@@ -143,13 +90,13 @@
     </div>
 
     <div class="public-products-image">
-        <img
-            src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&w=1000&q=85"
-            alt="Productos y accesorios para el cuidado de mascotas" />
+        <img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&amp;fit=crop&amp;w=1000&amp;q=85"
+             alt="Productos y accesorios para el cuidado de mascotas" />
         <span class="public-products-sticker">Elegidos<br />con cariño ♡</span>
     </div>
 </section>
 
+@* Información institucional existente. *@
 <section class="public-about" id="nosotros">
     <div class="public-about-symbol">♡</div>
     <div>
@@ -166,6 +113,7 @@
     </div>
 </section>
 
+@* Acceso al portal de clientes. *@
 <section class="public-cta">
     <div>
         <span class="public-eyebrow">ESTAMOS PARA ACOMPAÑARTE</span>

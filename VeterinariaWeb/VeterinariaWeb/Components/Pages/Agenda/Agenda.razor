@@ -1,0 +1,262 @@
+﻿@page "/admin/agenda"
+@layout MainLayout
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador")]
+@using Microsoft.AspNetCore.Authorization
+@using VeterinariaWeb.Components.Layout
+@using VeterinariaWeb.Models.Turno
+@using VeterinariaWeb.Services
+@inject TurnoService TurnoService
+
+<PageTitle>Agenda veterinaria | Tramana</PageTitle>
+
+<style>
+    .tram-agenda {
+        color: #352542;
+        width: 100%;
+        display: grid;
+        gap: 18px;
+    }
+
+    .vet-content:has(.tram-agenda) {
+        width: 100%;
+        max-width: none;
+    }
+
+    .tram-agenda .ag-hero {
+        background: linear-gradient(110deg,#fffaf7,#e8d9f5);
+        padding: 28px;
+        border-radius: 20px;
+        border: 1px solid #e8ddf4;
+    }
+
+        .tram-agenda .ag-hero h1 {
+            font-size: 30px;
+            margin: 6px 0;
+        }
+
+    .tram-agenda .ag-label {
+        color: #70589f;
+        font-weight: 700;
+        letter-spacing: 1px;
+        font-size: 11px;
+    }
+
+    .tram-agenda .ag-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .tram-agenda .ag-btn {
+        display: inline-block;
+        border: 1px solid #d9c9ec;
+        border-radius: 10px;
+        background: #fff;
+        color: #70589f;
+        padding: 9px 14px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .tram-agenda .ag-btn.primary {
+            background: #70589f;
+            color: #fff;
+        }
+
+    .tram-agenda .ag-cards {
+        display: grid;
+        grid-template-columns: repeat(3,minmax(0,1fr));
+        gap: 12px;
+    }
+
+    .tram-agenda .ag-card {
+        background: white;
+        border: 1px solid #e8ddf4;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 7px 22px #5b467910;
+    }
+
+        .tram-agenda .ag-card strong {
+            display: block;
+            font-size: 28px;
+            margin-top: 6px;
+        }
+
+    .tram-agenda .ag-week {
+        display: grid;
+        grid-template-columns: repeat(7,minmax(0,1fr));
+        gap: 8px;
+    }
+
+    .tram-agenda .ag-day {
+        border: 1px solid #e8ddf4;
+        border-radius: 12px;
+        padding: 10px 4px;
+        background: white;
+        color: #70589f;
+        text-align: center;
+    }
+
+        .tram-agenda .ag-day.selected {
+            background: #70589f;
+            color: white;
+        }
+
+        .tram-agenda .ag-day span {
+            display: block;
+        }
+
+    .tram-agenda .ag-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .tram-agenda .ag-table th, .tram-agenda .ag-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee7f4;
+            text-align: left;
+        }
+
+        .tram-agenda .ag-table th {
+            background: #f4edf9;
+        }
+
+    .tram-agenda .ag-badge {
+        border-radius: 8px;
+        background: #eee8f4;
+        padding: 5px 9px;
+        white-space: nowrap;
+    }
+
+        .tram-agenda .ag-badge.ok {
+            background: #e4f5e9;
+            color: #27633d;
+        }
+
+        .tram-agenda .ag-badge.wait {
+            background: #fff0d9;
+            color: #89530e;
+        }
+
+        .tram-agenda .ag-badge.cancel {
+            background: #fce5ed;
+            color: #9c3657;
+        }
+
+    @@media(max-width:650px) {
+        .tram-agenda .ag-cards {
+            grid-template-columns: 1fr;
+        }
+
+        .tram-agenda .ag-week {
+            grid-template-columns: repeat(4,minmax(0,1fr));
+        }
+    }
+</style>
+
+<div class="tram-agenda">
+    <header class="ag-hero">
+        <span class="ag-label">TRAMANA · ATENCIÓN VETERINARIA</span>
+        <h1>Agenda veterinaria</h1>
+        <p>Consultá los turnos de cada día y organizá la atención.</p>
+        <div class="ag-actions">
+            <a href="/admin/turnos" class="ag-btn primary">Gestionar turnos →</a>
+            <button type="button" class="ag-btn" disabled="@cargando" @onclick="Cargar">Actualizar agenda ↻</button>
+        </div>
+    </header>
+    <section class="ag-card">
+        <div class="ag-actions mb-3">
+            <button type="button" class="ag-btn" @onclick="() => MoverSemana(-7)">← Semana</button>
+            <button type="button" class="ag-btn" @onclick="IrAHoy">Hoy</button>
+            <button type="button" class="ag-btn" @onclick="() => MoverSemana(7)">Semana →</button>
+            <label for="ag-fecha">Fecha</label>
+            <input id="ag-fecha" type="date" class="form-control w-auto" @bind="fecha" @bind:format="yyyy-MM-dd" />
+        </div>
+        <div class="ag-week">
+            @foreach (var dia in Semana)
+            {
+                <button type="button" class="@(dia == fecha.Date ? "ag-day selected" : "ag-day")" @onclick="() => Seleccionar(dia)">
+                    <span>@dia.ToString("ddd", cultura)</span>
+                    <strong>@dia.ToString("dd/MM")</strong>
+                    <span>@(turnos is null ? "—" : turnos.Count(t => t.Fecha.Date == dia).ToString())</span>
+                </button>
+            }
+        </div>
+    </section>
+    @if (cargando)
+    {
+        <div class="ag-card" role="status">Cargando agenda...</div>
+    }
+    else if (turnos is null)
+    {
+        <div class="alert alert-warning" role="alert">@error</div>
+    }
+    else
+    {
+        <section class="ag-cards">
+            <div class="ag-card">Turnos registrados<strong>@DelDia.Count</strong></div>
+            <div class="ag-card">Pendientes<strong>@DelDia.Count(t => EsEstado(t, "Pendiente"))</strong></div>
+            <div class="ag-card">Confirmados<strong>@DelDia.Count(t => EsEstado(t, "Confirmado"))</strong></div>
+        </section>
+        <section class="ag-card">
+            <h2 class="h4">@fecha.ToString("dddd dd 'de' MMMM 'de' yyyy", cultura)</h2>
+            <div style="overflow-x:auto">
+                <table class="ag-table">
+                    <thead><tr><th>Hora</th><th>Mascota</th><th>Cliente</th><th>Atención</th><th>Veterinario</th><th>Estado</th></tr></thead>
+                    <tbody>
+                        @if (DelDia.Count == 0)
+                        {
+                            <tr><td colspan="6" class="text-center text-muted">No hay turnos registrados para este día.</td></tr>
+                        }
+                        @foreach (var t in DelDia)
+                        {
+                            <tr @key="t.IdTurno">
+                                <td>@(t.Hora.ToString(@"hh\:mm"))</td>
+                                <td>@(t.NombreMascota ?? "—")</td>
+                                <td>@(t.NombreCliente ?? "—")</td>
+                                <td>@(string.IsNullOrWhiteSpace(t.NombreServicio) ? t.TipoTurno : t.NombreServicio)</td>
+                                <td>@(t.NombreVeterinario ?? "Sin asignar")</td>
+                                <td><span class="@ClaseEstado(t.Estado)">@t.Estado</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    private readonly System.Globalization.CultureInfo cultura = System.Globalization.CultureInfo.GetCultureInfo("es-UY");
+    private DateTime fecha = DateTime.Today;
+    private List<TurnoResponseDTO>? turnos;
+    private bool cargando = true;
+    private string error = string.Empty;
+    private IEnumerable<DateTime> Semana => Enumerable.Range(0, 7).Select(i => fecha.Date.AddDays(i - (((int)fecha.DayOfWeek + 6) % 7)));
+    private List<TurnoResponseDTO> DelDia => turnos?.Where(t => t.Fecha.Date == fecha.Date).OrderBy(t => t.Hora).ToList() ?? new();
+    protected override async Task OnInitializedAsync() => await Cargar();
+    private async Task Cargar()
+    {
+        cargando = true;
+        error = string.Empty;
+        try { turnos = await TurnoService.GetAll(); }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+        { turnos = null; error = "La API rechazó la sesión. Cerrá sesión y volvé a ingresar."; }
+        catch (Exception) { turnos = null; error = "No se pudo cargar la agenda. Intentá nuevamente."; }
+        finally { cargando = false; }
+    }
+    private void Seleccionar(DateTime dia) => fecha = dia.Date;
+    private void MoverSemana(int dias) => fecha = fecha.AddDays(dias);
+    private void IrAHoy() => fecha = DateTime.Today;
+    private static bool EsEstado(TurnoResponseDTO t, string estado) => string.Equals(t.Estado?.Trim(), estado, StringComparison.OrdinalIgnoreCase);
+    private static string ClaseEstado(string? estado) => estado?.Trim().ToLowerInvariant() switch
+    {
+        "confirmado" or "atendido" or "realizado" => "ag-badge ok",
+        "pendiente" => "ag-badge wait",
+        "cancelado" => "ag-badge cancel",
+        _ => "ag-badge"
+    };
+}

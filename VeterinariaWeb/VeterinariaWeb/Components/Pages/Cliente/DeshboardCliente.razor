@@ -1,0 +1,1204 @@
+﻿@page "/cliente/inicio"
+@layout ClienteInicioLayout
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@attribute [Authorize(Roles = "Cliente")]
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Web
+@using System.Net.Http.Json
+@using System.Globalization
+@using VeterinariaWeb.Components.Layout
+@using VeterinariaWeb.Services
+@using VeterinariaWeb.Models.Mascota
+@using VeterinariaWeb.Models.Turno
+@using VeterinariaWeb.Models.Vacunacion
+@using VeterinariaWeb.Models.Receta
+@using VeterinariaWeb.Models.Cliente
+@inject AuthenticatedApiClient Api
+
+<PageTitle>Mi espacio | Tramana</PageTitle>
+
+@* Estilos propios del dashboard: se cargan junto al componente. *@
+<style>
+    .trc-dashboard {
+        --trc-ink: #392453;
+        --trc-violet: #71519b;
+        --trc-muted: #786983;
+        --trc-line: #e8dbea;
+        --trc-shadow: 0 9px 28px #61477913;
+        display: grid;
+        grid-template-columns: 230px minmax(0,1fr);
+        min-height: 100vh;
+        color: var(--trc-ink);
+        background: radial-gradient(ellipse at 95% 100%,#e7d1f1 0,transparent 45%),linear-gradient(135deg,#fbf5ef,#f8effa 70%,#fff1e8);
+        font-family: inherit;
+        line-height: 1.45;
+    }
+
+        .trc-dashboard * {
+            box-sizing: border-box;
+        }
+
+        .trc-dashboard a {
+            text-decoration: none;
+        }
+
+            .trc-dashboard a:focus-visible, .trc-dashboard button:focus-visible, .trc-dashboard summary:focus-visible {
+                outline: 3px solid #b18bd5;
+                outline-offset: 3px;
+            }
+
+        .trc-dashboard svg {
+            flex-shrink: 0;
+            vertical-align: middle;
+        }
+
+        .trc-dashboard h1, .trc-dashboard h2, .trc-dashboard h3, .trc-dashboard p {
+            margin: 0;
+            color: inherit;
+        }
+
+    .trc-sidebar {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        overflow-y: auto;
+        padding: 30px 16px 145px;
+        background: linear-gradient(180deg,#513466 0%,#6e4a86 62%,#926facb3 79%,#71468722 100%),url("/images/tram-cliente-lavanda.jpg") bottom center/100% auto no-repeat,#7a5290;
+        color: #fff;
+    }
+
+    .trc-brand {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        gap: 8px;
+        text-align: center;
+        color: #fff !important;
+        padding: 0 8px 20px;
+        border-bottom: 1px solid #ffffff30;
+    }
+
+    .trc-brand-symbol svg {
+        width: 43px;
+        height: 43px;
+    }
+
+    .trc-brand strong {
+        display: block;
+        font-size: 30px;
+        letter-spacing: -1.3px;
+        line-height: 1.1;
+        font-weight: 850;
+    }
+
+    .trc-brand small {
+        display: block;
+        color: #f7e9ff;
+        font-size: 12px;
+        margin-top: 3px;
+    }
+
+    .trc-menu {
+        display: grid;
+        gap: 7px;
+    }
+
+        .trc-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 46px;
+            padding: 12px 13px;
+            border-radius: 12px;
+            color: #fff !important;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background .16s;
+        }
+
+            .trc-menu a:hover {
+                background: #ffffff24;
+            }
+
+            .trc-menu a.trc-current {
+                background: #c0a2d188;
+                box-shadow: inset 3px 0 #f5e1ff;
+            }
+
+    .trc-secondary {
+        border-top: 1px solid #ffffff30;
+        padding-top: 12px;
+    }
+
+    .trc-side-message {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+        color: #f5e4ff;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+        .trc-side-message svg {
+            width: 32px;
+            height: 32px;
+        }
+
+    .trc-main {
+        min-width: 0;
+    }
+
+    .trc-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 28px;
+        background: #fffaf8e8;
+        border-bottom: 1px solid var(--trc-line);
+        min-height: 76px;
+    }
+
+    .trc-heading, .trc-account, .trc-account-area {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .trc-heading > svg {
+            width: 34px;
+            height: 34px;
+            color: var(--trc-violet);
+        }
+
+        .trc-heading strong {
+            font-size: 20px;
+            display: block;
+            font-weight: 800;
+            letter-spacing: -.45px;
+        }
+
+        .trc-heading small, .trc-account small {
+            display: block;
+            color: var(--trc-muted);
+            font-size: 12px;
+        }
+
+        .trc-account strong {
+            display: block;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+    .trc-avatar {
+        width: 42px;
+        height: 42px;
+        background: #ebdcf6;
+        color: #704599;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+    }
+
+    .trc-logout {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 9px;
+        border: 1px solid #e4d3ee;
+        border-radius: 10px;
+        color: #744d94 !important;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+        .trc-logout svg {
+            width: 17px;
+            height: 17px;
+        }
+
+    .trc-bell {
+        position: relative;
+    }
+
+        .trc-bell summary {
+            position: relative;
+            list-style: none;
+            cursor: pointer;
+            padding: 10px;
+            background: #fff;
+            border: 1px solid #ebdfef;
+            border-radius: 12px;
+            color: var(--trc-violet);
+            box-shadow: 0 3px 12px #654c6c12;
+        }
+
+            .trc-bell summary::-webkit-details-marker {
+                display: none;
+            }
+
+    .trc-badge {
+        position: absolute;
+        right: -6px;
+        top: -7px;
+        background: #7946aa;
+        color: white;
+        border: 2px solid white;
+        font-size: 11px;
+        border-radius: 30px;
+        min-width: 23px;
+        height: 23px;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        padding: 0 3px;
+    }
+
+    .trc-dropdown {
+        position: absolute;
+        right: 0;
+        top: 56px;
+        width: min(275px,85vw);
+        padding: 18px;
+        background: white;
+        box-shadow: 0 12px 34px #432a6040;
+        border: 1px solid var(--trc-line);
+        border-radius: 14px;
+        z-index: 10;
+        font-size: 13px;
+    }
+
+        .trc-dropdown p {
+            margin: 7px 0;
+            color: var(--trc-muted);
+        }
+
+        .trc-dropdown a {
+            display: block;
+            margin-top: 10px;
+            font-weight: 750;
+            color: var(--trc-violet);
+        }
+
+    .trc-content {
+        padding: 24px 26px 12px;
+        max-width: 1700px;
+        margin: auto;
+    }
+
+    .trc-hero {
+        min-height: 255px;
+        display: flex;
+        align-items: center;
+        border-radius: 22px;
+        overflow: hidden;
+        border: 1px solid #e8d5eb;
+        background: linear-gradient(90deg,#fff8f5 0%,#fff8f5ee 27%,#fff8f590 46%,transparent 65%),url("/images/tram-cliente-hero.jpg") 100% 53%/cover no-repeat;
+        box-shadow: var(--trc-shadow);
+    }
+
+    .trc-hero-copy {
+        padding: 28px 32px 50px;
+        max-width: 62%;
+        position: relative;
+    }
+
+    .trc-eyebrow {
+        color: #79559f;
+        letter-spacing: 1.6px;
+        font-size: 10px;
+        font-weight: 800;
+        display: block;
+        margin-bottom: 11px;
+    }
+
+    .trc-hero h1 {
+        font-size: clamp(30px,3.5vw,53px);
+        line-height: 1.12;
+        letter-spacing: -1.6px;
+        font-weight: 850;
+        overflow-wrap: anywhere;
+    }
+
+        .trc-hero h1 span {
+            color: #8856ae;
+            font-weight: 400;
+        }
+
+    .trc-hero h2 {
+        font-size: clamp(16px,1.55vw,23px);
+        font-weight: 700;
+        margin-top: 10px;
+        letter-spacing: -.4px;
+    }
+
+    .trc-hero p {
+        margin-top: 5px;
+        color: #6d527f;
+        font-size: 14px;
+    }
+
+    .trc-indicators {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 13px;
+        margin: -27px 12px 0;
+    }
+
+    .trc-stat {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        min-height: 146px;
+        padding: 19px 14px;
+        background: linear-gradient(135deg,#fffdfd,#f7effa);
+        border: 1px solid #f4eaf7;
+        border-radius: 19px;
+        box-shadow: var(--trc-shadow);
+        color: var(--trc-ink) !important;
+        transition: transform .18s,box-shadow .18s;
+        min-width: 0;
+    }
+
+        .trc-stat:hover, .trc-quick-grid a:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px #72459b25;
+        }
+
+        .trc-stat > div {
+            min-width: 0;
+        }
+
+    .trc-icon {
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: linear-gradient(135deg,#f3e5fc,#e5c9f5);
+        color: #70419a;
+    }
+
+        .trc-icon.trc-peach {
+            background: linear-gradient(135deg,#fff3e6,#f6dfc5);
+            color: #80549e;
+        }
+
+        .trc-icon svg {
+            width: 26px;
+            height: 26px;
+        }
+
+    .trc-stat h2 {
+        font-size: 13px;
+        font-weight: 800;
+        margin-bottom: 3px;
+    }
+
+    .trc-stat strong {
+        display: block;
+        font-size: 32px;
+        font-weight: 850;
+        letter-spacing: -.9px;
+        line-height: 1.2;
+    }
+
+        .trc-stat strong.trc-date {
+            font-size: clamp(17px,1.65vw,25px);
+            letter-spacing: -.6px;
+        }
+
+    .trc-stat small {
+        display: block;
+        color: #7550a2;
+        font-size: 12px;
+        font-weight: 750;
+        margin-top: 9px;
+    }
+
+    .trc-state, .trc-subtext {
+        display: block;
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    .trc-state {
+        width: fit-content;
+        max-width: 100%;
+        padding: 3px 7px;
+        border-radius: 8px;
+        font-weight: 700;
+    }
+
+    .trc-pending {
+        background: #fce6ca;
+        color: #945015;
+    }
+
+    .trc-confirmed {
+        background: #e0f1e7;
+        color: #326b46;
+    }
+
+    .trc-subtext {
+        color: var(--trc-muted);
+    }
+
+    .trc-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin: 15px 0 12px;
+        color: var(--trc-muted);
+        font-size: 11px;
+    }
+
+        .trc-toolbar button {
+            background: #ffffffd9;
+            color: var(--trc-violet);
+            border: 1px solid #e4d5ed;
+            padding: 6px 12px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+            .trc-toolbar button:disabled {
+                opacity: .6;
+                cursor: wait;
+            }
+
+    .trc-error {
+        display: grid;
+        gap: 4px;
+        border: 1px solid #edd1a6;
+        background: #fff8ec;
+        color: #885b1e;
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 12px;
+        font-size: 12px;
+    }
+
+    .trc-panels {
+        display: grid;
+        grid-template-columns: minmax(0,1.13fr) minmax(0,.92fr) minmax(0,1.1fr);
+        gap: 15px;
+        align-items: stretch;
+    }
+
+    .trc-card {
+        min-width: 0;
+        border-radius: 20px;
+        padding: 18px;
+        background: linear-gradient(150deg,#fffdfc,#fff9fc);
+        border: 1px solid #f1e7ee;
+        box-shadow: var(--trc-shadow);
+    }
+
+    .trc-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 14px;
+        min-height: 32px;
+    }
+
+        .trc-card-head h2 {
+            font-size: 16px;
+            letter-spacing: -.3px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: 800;
+        }
+
+            .trc-card-head h2 svg {
+                color: var(--trc-violet);
+                width: 23px;
+                height: 23px;
+            }
+
+    .trc-pill {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        background: #f0e0fa;
+        color: #70449b !important;
+        font-size: 11px;
+        font-weight: 750;
+        padding: 8px 12px;
+        border-radius: 30px;
+        white-space: nowrap;
+    }
+
+    .trc-pet {
+        display: grid;
+        grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+        gap: 13px;
+        border-top: 1px solid #ebdfea;
+        padding: 14px 0;
+        align-items: center;
+    }
+
+    .trc-pet-photo {
+        aspect-ratio: 1/1.07;
+        display: grid;
+        place-items: center;
+        border-radius: 15px;
+        overflow: hidden;
+        background: #eee1f6;
+        color: var(--trc-violet);
+    }
+
+        .trc-pet-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .trc-pet-photo svg {
+            width: 48px;
+            height: 48px;
+        }
+
+    .trc-pet-info {
+        display: grid;
+        gap: 5px;
+        font-size: 12px;
+        color: #614d73;
+        overflow-wrap: anywhere;
+    }
+
+        .trc-pet-info h3 {
+            font-size: 23px;
+            font-weight: 850;
+            color: var(--trc-ink);
+            line-height: 1.15;
+        }
+
+    .trc-pet-type {
+        background: #f8e7d5;
+        color: #593d61;
+        border-radius: 20px;
+        padding: 4px 9px;
+        width: fit-content;
+        font-weight: 700;
+    }
+
+    .trc-more {
+        display: block;
+        color: #764ca1 !important;
+        font-size: 12px;
+        font-weight: 750;
+        text-align: center;
+        margin-top: 13px;
+    }
+
+    .trc-quick-grid {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 10px;
+    }
+
+        .trc-quick-grid a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 8px;
+            min-height: 106px;
+            border: 1px solid #f0e3f4;
+            border-radius: 15px;
+            padding: 12px 7px;
+            background: linear-gradient(145deg,#fdf4ff,#f1e4fa);
+            color: #593580 !important;
+            font-size: 12px;
+            font-weight: 750;
+            transition: transform .18s,box-shadow .18s;
+        }
+
+            .trc-quick-grid a:nth-child(2) {
+                background: linear-gradient(145deg,#fff7ee,#f9e9df);
+                border-color: #f1e4df;
+            }
+
+        .trc-quick-grid svg {
+            width: 31px;
+            height: 31px;
+        }
+
+    .trc-count {
+        display: grid;
+        place-items: center;
+        background: #7d50aa;
+        color: #fff;
+        border-radius: 30px;
+        padding: 3px 8px;
+        min-width: 25px;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .trc-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        color: var(--trc-ink) !important;
+        padding: 13px 4px;
+        border-top: 1px solid #eee2ef;
+    }
+
+        .trc-notice:hover {
+            background: #f8f1fb;
+        }
+
+    .trc-notice-icon {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        flex: 0 0 38px;
+        border-radius: 12px;
+        background: #f2e3fa;
+        color: var(--trc-violet);
+    }
+
+    .trc-notice strong {
+        font-size: 13px;
+        display: block;
+        margin: 1px 0 4px;
+    }
+
+    .trc-notice small {
+        font-size: 12px;
+        line-height: 1.45;
+        color: #6d5c7b;
+        display: block;
+        overflow-wrap: anywhere;
+    }
+
+    .trc-empty {
+        font-size: 13px;
+        color: var(--trc-muted) !important;
+        padding: 12px 0;
+        line-height: 1.5;
+    }
+
+    .trc-footer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 24px 10px 10px;
+        font-size: 12px;
+        color: #8a69a0;
+    }
+
+        .trc-footer svg {
+            width: 24px;
+            height: 24px;
+        }
+
+    @@media (max-width:1250px) {
+        .trc-dashboard {
+            grid-template-columns: 195px minmax(0,1fr);
+        }
+
+        .trc-content {
+            padding: 18px;
+        }
+
+        .trc-stat {
+            flex-direction: column;
+            gap: 7px;
+        }
+
+            .trc-stat strong.trc-date {
+                font-size: 20px;
+            }
+
+        .trc-panels {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+
+            .trc-panels > section:last-child {
+                grid-column: 1/-1;
+            }
+
+        .trc-hero-copy {
+            max-width: 65%;
+        }
+    }
+
+    @@media (max-width:850px) {
+        .trc-dashboard {
+            grid-template-columns: 1fr;
+        }
+
+        .trc-sidebar {
+            position: relative;
+            height: auto;
+            padding: 14px 16px;
+            background: linear-gradient(120deg,#57396e,#8964a4);
+            gap: 10px;
+        }
+
+        .trc-brand {
+            flex-direction: row;
+            justify-content: flex-start;
+            border: 0;
+            padding: 0;
+            text-align: left;
+        }
+
+        .trc-brand-symbol svg {
+            width: 30px;
+            height: 30px;
+        }
+
+        .trc-brand strong {
+            font-size: 23px;
+        }
+
+        .trc-brand small {
+            font-size: 10px;
+        }
+
+        .trc-menu {
+            grid-template-columns: repeat(5,minmax(0,1fr));
+            gap: 5px;
+        }
+
+            .trc-menu a {
+                justify-content: center;
+                flex-direction: column;
+                font-size: 11px;
+                gap: 4px;
+                padding: 8px 3px;
+                text-align: center;
+            }
+
+            .trc-menu svg {
+                width: 20px;
+                height: 20px;
+            }
+
+        .trc-secondary {
+            display: none;
+        }
+
+        .trc-side-message {
+            display: none;
+        }
+
+        .trc-topbar {
+            padding: 11px 15px;
+        }
+
+        .trc-hero {
+            min-height: 230px;
+        }
+
+        .trc-hero-copy {
+            max-width: 70%;
+            padding: 22px 20px 40px;
+        }
+
+        .trc-content {
+            padding: 15px;
+        }
+
+        .trc-indicators {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            margin: -18px 6px 0;
+        }
+
+        .trc-stat {
+            flex-direction: row;
+            min-height: 122px;
+        }
+
+        .trc-panels {
+            grid-template-columns: 1fr;
+        }
+
+            .trc-panels > section:last-child {
+                grid-column: auto;
+            }
+    }
+
+    @@media (max-width:480px) {
+        .trc-heading strong {
+            font-size: 15px;
+        }
+
+        .trc-heading > svg, .trc-account > div, .trc-logout span {
+            display: none;
+        }
+
+        .trc-account-area {
+            gap: 7px;
+        }
+
+        .trc-avatar {
+            width: 34px;
+            height: 34px;
+        }
+
+        .trc-topbar {
+            min-height: 60px;
+        }
+
+        .trc-hero {
+            min-height: 280px;
+            align-items: flex-start;
+            background: linear-gradient(180deg,#fff8f5 0%,#fff8f5d9 31%,#fff8f540 60%,transparent 75%),url("/images/tram-cliente-hero.jpg") 72% bottom/auto 78% no-repeat,#fff8f5;
+        }
+
+        .trc-hero-copy {
+            max-width: 100%;
+            padding: 18px;
+        }
+
+        .trc-hero h1 {
+            font-size: 31px;
+        }
+
+        .trc-hero h2 {
+            font-size: 16px;
+        }
+
+        .trc-hero p {
+            font-size: 12px;
+        }
+
+        .trc-indicators {
+            gap: 8px;
+            margin: -15px 3px 0;
+        }
+
+        .trc-stat {
+            flex-direction: column;
+            padding: 12px;
+            min-height: 135px;
+        }
+
+            .trc-stat strong.trc-date {
+                font-size: 19px;
+            }
+
+            .trc-stat strong {
+                font-size: 27px;
+            }
+
+        .trc-icon {
+            width: 36px;
+            height: 36px;
+            flex-basis: 36px;
+        }
+
+            .trc-icon svg {
+                width: 23px;
+                height: 23px;
+            }
+
+        .trc-card {
+            padding: 15px;
+        }
+
+        .trc-menu a {
+            font-size: 10px;
+        }
+
+        .trc-pet-photo {
+            max-width: 175px;
+        }
+    }
+
+    @@media (prefers-reduced-motion:reduce) {
+        .trc-dashboard * {
+            transition: none !important;
+        }
+    }
+</style>
+
+<div class="trc-dashboard">
+    <aside class="trc-sidebar" aria-label="Navegación del cliente">
+        <a class="trc-brand" href="/cliente/inicio">
+            <span class="trc-brand-symbol"><ClienteIcono Nombre="mascotas" /></span>
+            <span><strong>Tramana</strong><small>Clínica Veterinaria</small></span>
+        </a>
+        <nav class="trc-menu" aria-label="Mi espacio">
+            <a class="trc-current" aria-current="page" href="/cliente/inicio"><ClienteIcono Nombre="inicio" /> Mi espacio</a>
+            <a href="/cliente/perfil"><ClienteIcono Nombre="perfil" /> Mi perfil</a>
+            <a href="/cliente/mis-mascotas"><ClienteIcono Nombre="mascotas" /> Mis mascotas</a>
+            <a href="/cliente/salud?seccion=turnos"><ClienteIcono Nombre="turnos" /> Mis turnos</a>
+            <a href="/cliente/salud?seccion=vacunas"><ClienteIcono Nombre="salud" /> Mi salud</a>
+        </nav>
+        <div class="trc-menu trc-secondary">
+            <a href="/productos"><ClienteIcono Nombre="tienda" /> Tienda</a>
+            <a href="/">← Sitio web</a>
+        </div>
+        <div class="trc-side-message"><ClienteIcono Nombre="corazon" /><span>Porque ellos merecen todo nuestro amor.</span></div>
+    </aside>
+
+    <div class="trc-main">
+        <header class="trc-topbar">
+            <div class="trc-heading"><ClienteIcono Nombre="mascotas" /><div><strong>Mi espacio Tramana</strong><small>Portal de clientes</small></div></div>
+            <div class="trc-account-area">
+                <details class="trc-bell">
+                    <summary aria-label="Avisos de atención">
+                        <ClienteIcono Nombre="campana" />
+                        @if (Avisos.Count > 0)
+                        {
+                            <span class="trc-badge">@Avisos.Count</span>
+                        }
+                    </summary>
+                    <div class="trc-dropdown">
+                        <strong>Mis avisos (@Avisos.Count)</strong>
+                        <p>@(cargando ? "Consultando información..." : Avisos.Count == 0 ? "No hay avisos de atención para mostrar." : "Tenés información de salud para revisar.")</p>
+                        @if (errores.Count > 0)
+                        {
+                            <small>Algunos datos no están disponibles.</small>
+                        }
+                        <a href="#avisos-cliente">Ver avisos ↓</a>
+                    </div>
+                </details>
+                <AuthorizeView>
+                    <Authorized Context="sesion">
+                        <div class="trc-account"><span class="trc-avatar">@Iniciales(perfil?.Nombre ?? sesion.User.Identity?.Name)</span><div><strong>@(sesion.User.Identity?.Name ?? "Cliente")</strong><small>Cliente</small></div></div>
+                    </Authorized>
+                </AuthorizeView>
+                <a href="/auth/logout" class="trc-logout" title="Cerrar sesión"><ClienteIcono Nombre="salir" /><span>Salir</span></a>
+            </div>
+        </header>
+
+        <main class="trc-content">
+            <section class="trc-hero">
+                <div class="trc-hero-copy">
+                    <span class="trc-eyebrow">TRAMANA · TU ESPACIO DE CUIDADO</span>
+                    <h1>@Saludo <span aria-hidden="true">♡</span></h1>
+                    <h2>Bienvenido/a a tu espacio Tramana.</h2>
+                    <p>Todo lo que tus mascotas necesitan, en un solo lugar.</p>
+                </div>
+            </section>
+            <div class="trc-indicators" aria-label="Resumen de tus mascotas">
+                <a class="trc-stat" href="/cliente/mis-mascotas">
+                    <span class="trc-icon"><ClienteIcono Nombre="mascotas" /></span>
+                    <div><h2>Mis mascotas</h2><strong>@Numero(mascotas?.Count)</strong><small>Ver mascotas →</small></div>
+                </a>
+                <a class="trc-stat" href="/cliente/salud?seccion=turnos">
+                    <span class="trc-icon"><ClienteIcono Nombre="turnos" /></span>
+                    <div>
+                        <h2>Próximo turno</h2>
+                        @if (ProximoTurno is { } turno)
+                        {
+                            <strong class="trc-date">@turno.Fecha.ToString("dd/MM/yyyy")</strong>
+                            <span class="trc-state @(EsEstado(turno, "Pendiente") ? "trc-pending" : "trc-confirmed")">@Hora(turno.Hora) h · @turno.Estado</span>
+                        }
+                        else
+                        {
+
+                            <strong class="trc-date">@(turnos is null ? "—" : "Sin turnos")</strong>
+                        }
+                        <small>Ver mis turnos →</small>
+                    </div>
+                </a>
+                <a class="trc-stat" href="/cliente/salud?seccion=vacunas">
+                    <span class="trc-icon trc-peach"><ClienteIcono Nombre="vacuna" /></span>
+                    <div><h2>Próximas vacunas</h2><strong>@Numero(vacunas is null ? null : ProximasVacunas.Count)</strong><span class="trc-subtext">Próximos 30 días</span><small>Ver vacunaciones →</small></div>
+                </a>
+                <a class="trc-stat" href="/cliente/salud?seccion=recetas">
+                    <span class="trc-icon"><ClienteIcono Nombre="receta" /></span>
+                    <div><h2>Recetas</h2><strong>@Numero(recetas?.Count)</strong><span class="trc-subtext">Recetas registradas</span><small>Ver recetas →</small></div>
+                </a>
+            </div>
+
+            <div class="trc-toolbar">
+                <span>@(cargando ? "Actualizando tu espacio..." : $"Última consulta: {actualizado:HH:mm}")</span>
+                <button type="button" @onclick="Cargar" disabled="@cargando">Actualizar ↻</button>
+            </div>
+            @if (errores.Count > 0)
+            {
+                <div class="trc-error" role="status"><strong>Algunos datos no se pudieron cargar.</strong><span>@string.Join(" · ", errores.Values)</span></div>
+            }
+
+            <div class="trc-panels">
+                <section class="trc-card">
+                    <div class="trc-card-head"><h2><ClienteIcono Nombre="mascotas" /> Mis mascotas</h2><a class="trc-pill" href="/cliente/mis-mascotas?agregar=true">+ Agregar</a></div>
+                    @if (mascotas is null)
+                    {
+                        <p class="trc-empty">@(cargando ? "Cargando mascotas..." : "No se pudieron consultar tus mascotas.")</p>
+                    }
+                    else if (mascotas.Count == 0)
+                    {
+
+                        <p class="trc-empty">Todavía no tenés mascotas registradas.</p><a class="trc-pill" href="/cliente/mis-mascotas?agregar=true">Registrar mi primera mascota →</a>
+                    }
+                    else
+                    {
+                        @foreach (var mascota in mascotas.Take(3))
+                        {
+                            <article class="trc-pet" @key="mascota.IdMascota">
+                                <div class="trc-pet-photo">
+                                    @if (!string.IsNullOrWhiteSpace(mascota.ImageUrl))
+                                    {
+                                        <img src="@mascota.ImageUrl" alt="@mascota.Nombre" loading="lazy" />
+                                    }
+                                    else
+                                    {
+
+                                        <ClienteIcono Nombre="mascotas" />
+                                    }
+                                </div>
+                                <div class="trc-pet-info">
+                                    <h3>@mascota.Nombre</h3>
+                                    <span class="trc-pet-type">@(string.IsNullOrWhiteSpace(mascota.Raza) ? mascota.Especie : mascota.Raza)</span>
+                                    @if (!string.IsNullOrWhiteSpace(mascota.Sexo))
+                                    {
+                                        <span>@mascota.Sexo</span>
+                                    }
+                                    @if (mascota.FechaNacimiento.HasValue)
+                                    {
+                                        <span>Nacimiento: @mascota.FechaNacimiento.Value.ToString("dd/MM/yyyy")</span>
+                                    }
+                                    @if (mascota.Peso.HasValue)
+                                    {
+                                        <span>@mascota.Peso.Value.ToString("0.##", Cultura) kg</span>
+                                    }
+                                </div>
+                            </article>
+                        }
+                        <a class="trc-more" href="/cliente/mis-mascotas">Ver mis mascotas →</a>
+                    }
+                </section>
+                <section class="trc-card">
+                    <div class="trc-card-head"><h2><ClienteIcono Nombre="rapido" /> Accesos rápidos</h2></div>
+                    <div class="trc-quick-grid">
+                        <a href="/cliente/salud?seccion=turnos"><ClienteIcono Nombre="turnos" /><span>Solicitar<br />un turno</span></a>
+                        <a href="/cliente/mis-mascotas?agregar=true"><ClienteIcono Nombre="mascotas" /><span>Agregar<br />una mascota</span></a>
+                        <a href="/cliente/salud?seccion=vacunas"><ClienteIcono Nombre="vacuna" /><span>Consultar<br />vacunaciones</span></a>
+                        <a href="/cliente/salud?seccion=recetas"><ClienteIcono Nombre="receta" /><span>Consultar<br />recetas</span></a>
+                    </div>
+                </section>
+                <section class="trc-card" id="avisos-cliente">
+                    <div class="trc-card-head"><h2><ClienteIcono Nombre="campana" /> Mis notificaciones</h2><span class="trc-count">@Avisos.Count</span></div>
+                    @if (Avisos.Count == 0)
+                    {
+                        <p class="trc-empty">@(cargando ? "Cargando avisos..." : "No hay avisos de atención para mostrar.")</p>
+                    }
+                    else
+                    {
+                        @foreach (var aviso in Avisos.Take(5))
+                        {
+                            <a class="trc-notice" href="@aviso.Ruta"><span class="trc-notice-icon"><ClienteIcono Nombre="@aviso.Icono" /></span><span><strong>@aviso.Titulo</strong><small>@aviso.Texto</small></span></a>
+                        }
+                    }
+                    @if (Avisos.Count > 5)
+                    {
+                        <p class="trc-empty">Mostrando 5 de @Avisos.Count avisos. Consultá las secciones para ver todos.</p>
+                    }
+                    <a class="trc-more" href="/cliente/salud?seccion=turnos">Consultar mis turnos →</a>
+                </section>
+            </div>
+            <footer class="trc-footer"><ClienteIcono Nombre="corazon" /> Tramana · Cuidamos a quienes más querés.</footer>
+        </main>
+    </div>
+</div>
+
+@code {
+    private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-UY");
+    private ClienteResponseDTO? perfil;
+    private List<MascotaResponseDTO>? mascotas;
+    private List<TurnoResponseDTO>? turnos;
+    private List<VacunacionResponseDTO>? vacunas;
+    private List<RecetaResponseDTO>? recetas;
+    private readonly Dictionary<string, string> errores = new();
+    private bool cargando;
+    private DateTime actualizado;
+    private DateTime hoy = DateTime.Today;
+    private DateTime ahora = DateTime.Now;
+    private string Saludo => string.IsNullOrWhiteSpace(perfil?.Nombre) ? "¡Hola!" : $"¡Hola, {perfil.Nombre}!";
+    private List<TurnoResponseDTO> TurnosFuturos => (turnos ?? new())
+        .Where(t => t.Fecha.Date.Add(t.Hora) >= ahora && (EsEstado(t, "Pendiente") || EsEstado(t, "Confirmado")))
+        .OrderBy(t => t.Fecha.Date).ThenBy(t => t.Hora).ThenBy(t => t.IdTurno).ToList();
+    private TurnoResponseDTO? ProximoTurno => TurnosFuturos.FirstOrDefault();
+    private List<VacunacionResponseDTO> ProximasVacunas => (vacunas ?? new())
+        .Where(v => v.Fecha.Date <= hoy)
+        .GroupBy(v => new { v.IdMascota, v.IdVacuna })
+        .Select(g => g.OrderByDescending(v => v.Fecha).ThenByDescending(v => v.IdVacunacion).First())
+        .Where(v => v.ProximaFecha.HasValue && v.ProximaFecha.Value.Date >= hoy && v.ProximaFecha.Value.Date < hoy.AddDays(30))
+        .OrderBy(v => v.ProximaFecha).ToList();
+    private List<Aviso> Avisos
+    {
+        get
+        {
+            var lista = new List<Aviso>();
+            foreach (var t in TurnosFuturos)
+                lista.Add(new("turnos", EsEstado(t, "Pendiente") ? "Solicitud de turno" : "Turno confirmado",
+                    $"{t.NombreMascota ?? "Tu mascota"} · {t.Fecha:dd/MM/yyyy} a las {Hora(t.Hora)} h. Estado: {t.Estado}.", "/cliente/salud?seccion=turnos"));
+            foreach (var v in ProximasVacunas)
+                lista.Add(new("vacuna", "Próxima vacunación", $"{v.NombreMascota} · {v.NombreVacuna} · {v.ProximaFecha:dd/MM/yyyy}.", "/cliente/salud?seccion=vacunas"));
+            return lista;
+        }
+    }
+    protected override async Task OnInitializedAsync() => await Cargar();
+    private async Task Cargar()
+    {
+        if (cargando) return;
+        cargando = true;
+        errores.Clear();
+        try
+        {
+            perfil = await Leer<ClienteResponseDTO>("Perfil", "api/Cliente/mi-registro");
+            mascotas = await Leer<List<MascotaResponseDTO>>("Mascotas", "api/Mascota/mis-mascotas");
+            turnos = await Leer<List<TurnoResponseDTO>>("Turnos", "api/Turno/mis-turnos");
+            vacunas = await Leer<List<VacunacionResponseDTO>>("Vacunas", "api/Vacunacion/mis-vacunaciones");
+            recetas = await Leer<List<RecetaResponseDTO>>("Recetas", "api/Receta/mis-recetas");
+        }
+        finally { ahora = actualizado = DateTime.Now; hoy = ahora.Date; cargando = false; }
+    }
+    private async Task<T?> Leer<T>(string modulo, string ruta) where T : class
+    {
+        try
+        {
+            using var respuesta = await Api.GetAsync(ruta);
+            if (!respuesta.IsSuccessStatusCode)
+            {
+                errores[modulo] = $"{modulo}: HTTP {(int)respuesta.StatusCode}";
+                return null;
+            }
+            var datos = await respuesta.Content.ReadFromJsonAsync<T>();
+            if (datos is null) errores[modulo] = $"{modulo}: respuesta vacía";
+            return datos;
+        }
+        catch (HttpRequestException ex)
+        {
+            errores[modulo] = ex.StatusCode.HasValue ? $"{modulo}: HTTP {(int)ex.StatusCode.Value}" : $"{modulo}: conexión no disponible";
+            return null;
+        }
+        catch (System.Text.Json.JsonException) { errores[modulo] = $"{modulo}: respuesta inválida"; return null; }
+        catch (Exception) { errores[modulo] = $"{modulo}: no disponible"; return null; }
+    }
+    private static bool EsEstado(TurnoResponseDTO t, string estado) => string.Equals(t.Estado?.Trim(), estado, StringComparison.OrdinalIgnoreCase);
+    private static string Hora(TimeSpan hora) => hora.ToString(@"hh\:mm");
+    private string Numero(int? numero) => numero?.ToString(Cultura) ?? (cargando ? "…" : "—");
+    private static string Iniciales(string? nombre) => string.IsNullOrWhiteSpace(nombre) ? "CL" : nombre.Trim().Substring(0, Math.Min(2, nombre.Trim().Length)).ToUpperInvariant();
+    private sealed record Aviso(string Icono, string Titulo, string Texto, string Ruta);
+}

@@ -1,0 +1,1034 @@
+﻿@page "/admin/dashboard"
+@layout MainLayout
+@rendermode InteractiveServer
+@implements IDisposable
+@attribute [Authorize(Roles = "Administrador")]
+
+@using System.Linq
+@using System.Threading
+@using System.Globalization
+@using System.Net.Http
+@using Microsoft.Extensions.Logging
+@using VeterinariaWeb.Models.Turno
+@using VeterinariaWeb.Models.Vacunacion
+@using VeterinariaWeb.Models.Producto
+@using VeterinariaWeb.Models.Consulta
+@using VeterinariaWeb.Models.Compra
+@using VeterinariaWeb.Models.ServicioMascota
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using VeterinariaWeb.Components.Layout
+@using VeterinariaWeb.Services
+@inject ILoggerFactory LoggerFactory
+@inject MascotaService MascotaService
+@inject ClienteService ClienteService
+@inject TurnoService TurnoService
+@inject VacunacionService VacunacionService
+@inject ProductoService ProductoService
+@inject ConsultaService ConsultaService
+@inject CompraService CompraService
+@inject ServicioMascotaService ServicioMascotaService
+
+<PageTitle>Panel administrativo | Tramana</PageTitle>
+
+@* Estilos integrados temporalmente para comprobar la carga del diseño. *@
+<style>
+    /* TRAMANA | Dashboard administrativo. Estilos exclusivos de esta página. */
+    .vet-content:has(.tram-dashboard) {
+        width: 100%;
+        max-width: none;
+        padding: 24px clamp(16px, 2vw, 36px);
+    }
+
+    .tram-dashboard {
+        --dash-purple: #70589f;
+        --dash-text: #352542;
+        --dash-muted: #756b80;
+        --dash-border: #e8ddf4;
+        --dash-shadow: 0 7px 22px rgba(91, 70, 121, .09);
+        color: var(--dash-text);
+        display: grid;
+        width: 100%;
+        gap: 18px;
+        min-width: 0;
+    }
+
+        .tram-dashboard .tram-dash-hero {
+            position: relative;
+            min-height: 190px;
+            border: 1px solid var(--dash-border);
+            border-radius: 22px;
+            overflow: hidden;
+            isolation: isolate;
+            display: flex;
+            align-items: center;
+            padding: clamp(22px, 3vw, 42px);
+            background: linear-gradient(110deg, #fffaf7, #f1e5fa 70%, #e2c8f1);
+        }
+            /* Reutiliza la imagen que ya está en wwwroot/images, sin tocar el carrito. */
+            .tram-dashboard .tram-dash-hero::before {
+                content: "";
+                position: absolute;
+                inset: 0 0 0 auto;
+                width: 50%;
+                background: url('/images/tramana-carrito.png') right 58% / cover no-repeat;
+                mask-image: linear-gradient(to right, transparent, black 38%);
+                z-index: -1;
+                pointer-events: none;
+            }
+
+        .tram-dashboard .tram-dash-welcome {
+            max-width: 60%;
+            min-width: 0;
+        }
+
+        .tram-dashboard .tram-dash-eyebrow {
+            font-size: 10px;
+            letter-spacing: 1.4px;
+            font-weight: 800;
+            color: var(--dash-purple);
+        }
+
+        .tram-dashboard h1 {
+            font-size: clamp(24px, 3vw, 38px);
+            font-weight: 800;
+            margin: 8px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .tram-dashboard .tram-dash-welcome p {
+            font-size: 14px;
+            margin: 0 0 12px;
+            color: var(--dash-muted);
+        }
+
+        .tram-dashboard .tram-dash-date {
+            font-size: 12px;
+            color: var(--dash-purple);
+            font-weight: 650;
+        }
+
+        .tram-dashboard .tram-dash-kpis {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .tram-dashboard .tram-dash-kpi,
+        .tram-dashboard .tram-dash-card {
+            background: #fff;
+            border: 1px solid var(--dash-border);
+            border-radius: 18px;
+            box-shadow: var(--dash-shadow);
+            min-width: 0;
+            color: var(--dash-text);
+        }
+
+        .tram-dashboard .tram-dash-kpi {
+            padding: 14px 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .tram-dashboard a.tram-dash-kpi:hover {
+            border-color: #ac96ca;
+            transform: translateY(-2px);
+        }
+
+        .tram-dashboard .tram-dash-kpi > div {
+            min-width: 0;
+        }
+
+            .tram-dashboard .tram-dash-kpi > div > span {
+                display: block;
+                font-size: 12px;
+                font-weight: 700;
+                line-height: 1.4;
+            }
+
+        .tram-dashboard .tram-dash-kpi strong {
+            display: block;
+            font-size: 28px;
+            line-height: 1.2;
+            margin: 6px 0;
+        }
+
+        .tram-dashboard .tram-dash-kpi small, .tram-dashboard .tram-dash-alert small {
+            display: block;
+            color: var(--dash-muted);
+            font-size: 11px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .tram-dashboard .tram-dash-icon {
+            flex: 0 0 36px;
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            color: var(--dash-purple);
+            background: #f0e8f9;
+            border-radius: 11px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .tram-dashboard .tram-dash-amber {
+            background: #fff0d9;
+            color: #9a5c0a;
+        }
+
+        .tram-dashboard .tram-dash-rose {
+            background: #fce5ed;
+            color: #ab3458;
+        }
+
+        .tram-dashboard .tram-dash-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr 1fr;
+            gap: 14px;
+        }
+
+        .tram-dashboard .tram-dash-bottom {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 14px;
+        }
+
+        .tram-dashboard .tram-dash-card {
+            padding: clamp(15px, 1.6vw, 24px);
+        }
+
+        .tram-dashboard .tram-dash-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .tram-dashboard h2 {
+            font-size: 16px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .tram-dashboard .tram-dash-badge {
+            background: #f0e8f9;
+            color: var(--dash-purple);
+            padding: 5px 9px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .tram-dashboard .tram-dash-chart {
+            min-height: 160px;
+            border-left: 1px solid var(--dash-border);
+            border-bottom: 1px solid var(--dash-border);
+            background: repeating-linear-gradient(to top, transparent 0 39px, #eee8f4 39px 40px);
+            display: grid;
+            place-items: center;
+            padding: 14px;
+        }
+
+            .tram-dashboard .tram-dash-chart span {
+                text-align: center;
+                font-size: 12px;
+                color: var(--dash-muted);
+                background: #fff;
+                padding: 10px;
+                border-radius: 8px;
+            }
+
+        .tram-dashboard .tram-dash-donut-wrap {
+            display: grid;
+            justify-items: center;
+            gap: 9px;
+            margin-bottom: 12px;
+        }
+
+        .tram-dashboard .tram-dash-donut {
+            display: grid;
+            place-items: center;
+            width: 106px;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            border: 17px solid #eee5f6;
+            color: var(--dash-purple);
+            font-size: 26px;
+        }
+
+        .tram-dashboard .tram-dash-donut-wrap p {
+            margin: 0;
+            font-size: 12px;
+            color: var(--dash-muted);
+        }
+
+        .tram-dashboard .tram-dash-link {
+            color: var(--dash-purple);
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .tram-dashboard .tram-dash-summary {
+            margin: 0;
+        }
+
+            .tram-dashboard .tram-dash-summary > div {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 8px;
+                padding: 10px 0;
+                border-bottom: 1px solid #f0eaf5;
+            }
+
+            .tram-dashboard .tram-dash-summary dt {
+                font-size: 12px;
+                font-weight: 500;
+            }
+
+            .tram-dashboard .tram-dash-summary dd {
+                margin: 0;
+                font-size: 14px;
+                font-weight: 750;
+            }
+
+            .tram-dashboard .tram-dash-summary .tram-dash-balance {
+                color: var(--dash-purple);
+                border-bottom: 0;
+            }
+
+        .tram-dashboard .tram-dash-table-wrap {
+            overflow-x: auto;
+        }
+
+        .tram-dashboard .tram-dash-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            text-align: left;
+        }
+
+            .tram-dashboard .tram-dash-table th {
+                background: #f4edf9;
+                padding: 10px 8px;
+                white-space: nowrap;
+                font-weight: 650;
+            }
+
+            .tram-dashboard .tram-dash-table td {
+                padding: 10px 8px;
+                border-bottom: 1px solid #f0eaf5;
+            }
+
+            .tram-dashboard .tram-dash-table .tram-dash-placeholder {
+                color: var(--dash-muted);
+                text-align: center;
+                padding: 30px 8px;
+            }
+
+        .tram-dashboard .tram-dash-alert {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #eee5f4;
+            border-radius: 12px;
+            padding: 9px;
+            margin-bottom: 7px;
+        }
+
+            .tram-dashboard .tram-dash-alert strong {
+                font-size: 13px;
+            }
+
+        .tram-dashboard .tram-dash-error {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: #fff0f0;
+            color: #9a2634;
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+            .tram-dashboard .tram-dash-error button {
+                border: 1px solid currentColor;
+                color: inherit;
+                background: transparent;
+                border-radius: 6px;
+                padding: 5px 10px;
+            }
+
+    @@media (max-width: 1350px) {
+        .tram-dashboard .tram-dash-kpis {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 1050px) {
+        .tram-dashboard .tram-dash-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .tram-dashboard .tram-dash-revenue {
+            grid-column: 1 / -1;
+        }
+
+        .tram-dashboard .tram-dash-bottom {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 650px) {
+        .tram-dashboard .tram-dash-kpis {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .tram-dashboard .tram-dash-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .tram-dashboard .tram-dash-welcome {
+            max-width: 100%;
+        }
+
+        .tram-dashboard .tram-dash-hero::before {
+            width: 100%;
+            opacity: .16;
+            mask-image: none;
+        }
+    }
+
+    @@media (max-width: 360px) {
+        .tram-dashboard .tram-dash-kpis {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Gráficos y estados con datos reales. */
+    .tram-dashboard .tram-dash-kpi strong {
+        font-size: clamp(19px, 1.7vw, 28px);
+        overflow-wrap: anywhere;
+    }
+
+    .tram-dashboard .dash-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--dash-muted);
+    }
+
+    .tram-dashboard .dash-refresh {
+        background: white;
+        border: 1px solid var(--dash-border);
+        color: var(--dash-purple);
+        border-radius: 9px;
+        padding: 7px 13px;
+        font-weight: 700;
+    }
+
+        .tram-dashboard .dash-refresh:disabled {
+            opacity: .55;
+        }
+
+    .tram-dashboard .dash-bars {
+        display: grid;
+        grid-template-columns: repeat(12,minmax(0,1fr));
+        align-items: end;
+        gap: 5px;
+        min-height: 170px;
+        padding: 10px 2px 0;
+        background: repeating-linear-gradient(to top, transparent 0 39px,#eee8f4 39px 40px);
+        border-bottom: 1px solid var(--dash-border);
+    }
+
+    .tram-dashboard .dash-bar-column {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+        text-align: center;
+    }
+
+    .tram-dashboard .dash-bar-track {
+        height: 140px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+    }
+
+    .tram-dashboard .dash-bar-fill {
+        width: 80%;
+        max-width: 30px;
+        min-height: 0;
+        background: linear-gradient(180deg,#c8a8e8,#8052ad);
+        border-radius: 6px 6px 0 0;
+    }
+
+    .tram-dashboard .dash-bar-column small {
+        font-size: 10px;
+        color: var(--dash-muted);
+        white-space: nowrap;
+    }
+
+    .tram-dashboard .dash-note {
+        color: var(--dash-muted);
+        font-size: 11px;
+        margin: 10px 0;
+        line-height: 1.5;
+    }
+
+    .tram-dashboard .dash-ring {
+        display: grid;
+        place-items: center;
+        width: 112px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        margin: 0 auto 12px;
+    }
+
+    .tram-dashboard .dash-ring-center {
+        width: 72px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: white;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        font-weight: 800;
+        font-size: 21px;
+    }
+
+        .tram-dashboard .dash-ring-center small {
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--dash-muted);
+        }
+
+    .tram-dashboard .dash-legend {
+        display: grid;
+        gap: 7px;
+        margin: 0 0 14px;
+    }
+
+    .tram-dashboard .dash-legend-row {
+        display: grid;
+        grid-template-columns: 10px minmax(0,1fr) auto;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+    }
+
+    .tram-dashboard .dash-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+    }
+
+    .tram-dashboard .dash-status {
+        display: inline-block;
+        padding: 4px 7px;
+        border-radius: 8px;
+        background: #eee8f4;
+        color: #655175;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+        .tram-dashboard .dash-status.ok {
+            background: #e4f5e9;
+            color: #27633d;
+        }
+
+        .tram-dashboard .dash-status.wait {
+            background: #fff0d9;
+            color: #89530e;
+        }
+
+        .tram-dashboard .dash-status.cancel {
+            background: #fce5ed;
+            color: #9c3657;
+        }
+
+    .tram-dashboard .dash-alert-link {
+        margin-left: auto;
+        white-space: nowrap;
+    }
+
+    .tram-dashboard .tram-dash-alert > div {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .tram-dashboard .dash-month-data {
+        font-size: 11px;
+        color: var(--dash-muted);
+        margin-top: 8px;
+    }
+
+        .tram-dashboard .dash-month-data summary {
+            cursor: pointer;
+        }
+
+        .tram-dashboard .dash-month-data dl {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 4px 10px;
+            margin: 8px 0;
+        }
+
+        .tram-dashboard .dash-month-data dd {
+            margin: 0;
+        }
+
+    .tram-dashboard .dash-turno-pendiente {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 7px;
+        border-radius: 8px;
+        background: #fff0f2;
+        color: #a52e4d;
+        font-weight: 750;
+        font-size: 10px;
+        line-height: 1.4;
+        margin-top: 6px;
+    }
+
+    .tram-dashboard .dash-turno-dot {
+        display: inline-block;
+        flex: 0 0 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #b83756;
+    }
+</style>
+
+<div class="tram-dashboard">
+    <header class="tram-dash-hero">
+        <div class="tram-dash-welcome">
+            <span class="tram-dash-eyebrow">TRAMANA · GESTIÓN VETERINARIA</span>
+            <AuthorizeView>
+                <Authorized Context="sesion">
+                    <h1>¡Hola, @(sesion.User.Identity?.Name ?? "Administrador")!</h1>
+                </Authorized>
+            </AuthorizeView>
+            <p>Bienvenido/a al panel de administración de Tramana.</p>
+            <span class="tram-dash-date">@hoy.ToString("dd/MM/yyyy")</span>
+        </div>
+    </header>
+
+    <div class="dash-toolbar">
+        <span>@(cargando ? "Consultando la API..." : $"Última actualización: {actualizado:HH:mm}")</span>
+        <button type="button" class="dash-refresh" disabled="@(cargando || actualizandoTurnos)" @onclick="CargarDashboard">Actualizar datos ↻</button>
+    </div>
+    @if (errores.Count > 0)
+    {
+        <div class="tram-dash-error" role="alert">
+            <div>
+                <strong>No se pudieron cargar algunos módulos.</strong>
+                <details open>
+                    <summary>Detalle del error de conexión</summary>
+                    <ul class="mb-0 mt-2">
+                        @foreach (var error in errores)
+                        {
+                            <li>@error</li>
+                        }
+                    </ul>
+                </details>
+            </div>
+            <button type="button" disabled="@(cargando || actualizandoTurnos)" @onclick="CargarDashboard">Reintentar</button>
+        </div>
+    }
+
+    <section class="tram-dash-kpis" aria-label="Indicadores generales">
+        <a class="tram-dash-kpi" href="/admin/clientes">
+            <span class="tram-dash-icon" aria-hidden="true">♙</span>
+            <div><span>Clientes</span><strong>@Numero(totalClientes)</strong><small>Ver clientes →</small></div>
+        </a>
+        <a class="tram-dash-kpi" href="/admin/mascotas">
+            <span class="tram-dash-icon" aria-hidden="true">🐾</span>
+            <div><span>Mascotas</span><strong>@Numero(totalMascotas)</strong><small>Ver mascotas →</small></div>
+        </a>
+        <a class="tram-dash-kpi" href="/admin/turnos">
+            <span class="tram-dash-icon tram-dash-amber" aria-hidden="true">▦</span>
+            <div>
+                <span>Turnos hoy</span>
+                <strong>@Numero(turnosHoy?.Count)</strong>
+                <small>@(pendientesHoy.HasValue ? $"{pendientesHoy} pendientes hoy" : "Ver agenda →")</small>
+                <div aria-live="polite">
+                    @if (pendientesTotales > 0)
+                    {
+                        <span class="dash-turno-pendiente"><span class="dash-turno-dot" aria-hidden="true"></span>@pendientesTotales por confirmar</span>
+                        <small>Todas las fechas</small>
+                    }
+                    else if (pendientesTotales == 0)
+                    {
+                        <small>Sin solicitudes pendientes</small>
+                    }
+                </div>
+            </div>
+        </a>
+        <a class="tram-dash-kpi" href="/admin/vacunaciones">
+            <span class="tram-dash-icon" aria-hidden="true">✚</span>
+            <div><span>Próximas vacunas</span><strong>@Numero(proximasVacunas?.Count)</strong><small>Próximos 7 días, desde hoy</small></div>
+        </a>
+        <article class="tram-dash-kpi">
+            <span class="tram-dash-icon" aria-hidden="true">$</span>
+            <div><span>Ventas del mes</span><strong>—</strong><small>Falta consulta de ventas</small></div>
+        </article>
+        <a class="tram-dash-kpi" href="/admin/productos">
+            <span class="tram-dash-icon tram-dash-rose" aria-hidden="true">!</span>
+            <div><span>Stock bajo</span><strong>@Numero(stockBajo?.Count)</strong><small>5 unidades o menos</small></div>
+        </a>
+    </section>
+
+    <section class="tram-dash-grid" aria-label="Resumen de actividad">
+        <article class="tram-dash-card tram-dash-revenue">
+            <div class="tram-dash-heading"><h2>Importes de servicios</h2><span class="tram-dash-badge">Últimos 12 meses</span></div>
+            @if (meses is null)
+            {
+                <div class="tram-dash-chart"><span>@MensajeDatos()</span></div>
+            }
+            else
+            {
+                <div class="dash-bars" aria-label="Importes mensuales de servicios realizados">
+                    @foreach (var mes in meses)
+                    {
+                        <div class="dash-bar-column" title="@($"{mes.Inicio:MM/yyyy}: {Moneda(mes.Total)}")">
+                            <div class="dash-bar-track"><div class="dash-bar-fill" style="@AlturaBarra(mes.Total)"></div></div>
+                            <small>@(mes.Inicio.ToString("MMM", cultura).TrimEnd('.'))</small>
+                        </div>
+                    }
+                </div>
+                <p class="dash-note">Mes actual: <strong>@Moneda(serviciosMesImporte)</strong>. Importes registrados de servicios realizados; no equivale a ingresos cobrados.</p>
+                <details class="dash-month-data">
+                    <summary>Ver importes por mes</summary><dl>
+                    @foreach (var mes in meses)
+                    {
+                        <dt>@mes.Inicio.ToString("MMM yyyy", cultura)</dt>
+                        <dd>@Moneda(mes.Total)</dd>
+                    }
+                </dl>
+            </details>
+        }
+    </article>
+    <article class="tram-dash-card">
+        <div class="tram-dash-heading"><h2>Servicios más solicitados</h2><span class="tram-dash-badge">Este mes</span></div>
+        @if (distribucion is null || distribucion.Count == 0)
+        {
+            <div class="tram-dash-donut-wrap">
+                <div class="tram-dash-donut" aria-hidden="true">🐾</div>
+                <p>@(distribucion is null ? MensajeDatos() : "Sin servicios registrados este mes")</p>
+            </div>
+        }
+        else
+        {
+            <div class="dash-ring" style="@EstiloAnillo()" aria-hidden="true">
+                <div class="dash-ring-center">@distribucion.Sum(x => x.Cantidad)<small>servicios</small></div>
+            </div>
+            <div class="dash-legend">
+                @foreach (var item in distribucion)
+                {
+                    <div class="dash-legend-row"><span class="dash-dot" style="@($"background:{item.Color}")"></span><span>@item.Nombre (@item.Cantidad)</span><strong>@(item.Porcentaje.ToString("0.#", cultura))%</strong></div>
+                }
+            </div>
+        }
+        <a class="tram-dash-link" href="/admin/servicios-mascotas">Ver servicios realizados →</a>
+    </article>
+    <article class="tram-dash-card">
+        <div class="tram-dash-heading"><h2>Resumen del mes</h2></div>
+        <dl class="tram-dash-summary">
+            <div><dt>Consultas registradas</dt><dd>@Numero(consultasMes)</dd></div>
+            <div><dt>Importe de consultas</dt><dd>@Moneda(consultasMesImporte)</dd></div>
+            <div><dt>Importe de servicios</dt><dd>@Moneda(serviciosMesImporte)</dd></div>
+            <div><dt>Compras registradas</dt><dd>@Moneda(comprasMes)</dd></div>
+            <div><dt>Productos vendidos</dt><dd>—</dd></div>
+            <div><dt>Ingresos / egresos totales</dt><dd>—</dd></div>
+            <div class="tram-dash-balance"><dt>Balance financiero</dt><dd>—</dd></div>
+        </dl>
+        <p class="dash-note">No se calcula el balance hasta disponer de ventas, gastos y datos de cobro. Los importes de consultas y servicios no se suman entre sí.</p>
+    </article>
+</section>
+
+<section class="tram-dash-bottom" aria-label="Agenda y alertas">
+    <article class="tram-dash-card">
+        <div class="tram-dash-heading"><h2>Turnos del día</h2><a class="tram-dash-link" href="/admin/turnos">Ver agenda completa →</a></div>
+        <div class="tram-dash-table-wrap">
+            <table class="tram-dash-table">
+                <thead><tr><th>Hora</th><th>Cliente</th><th>Mascota</th><th>Servicio</th><th>Estado</th></tr></thead>
+                <tbody>
+                    @if (turnosHoy is null || turnosHoy.Count == 0)
+                    {
+                        <tr><td colspan="5" class="tram-dash-placeholder">@(turnosHoy is null ? MensajeDatos() : "No hay turnos registrados para hoy.")</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var turno in turnosHoy)
+                        {
+                            <tr>
+                                <td>@(turno.Hora.ToString(@"hh\:mm"))</td>
+                                <td>@(turno.NombreCliente ?? "—")</td>
+                                <td>@(turno.NombreMascota ?? "—")</td>
+                                <td>@(string.IsNullOrWhiteSpace(turno.NombreServicio) ? turno.TipoTurno : turno.NombreServicio)</td>
+                                <td><span class="@ClaseEstado(turno.Estado)">@turno.Estado</span></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </article>
+    <article class="tram-dash-card">
+        <div class="tram-dash-heading"><h2>Alertas importantes</h2></div>
+        <div class="tram-dash-alert">
+            <span class="tram-dash-icon tram-dash-amber" aria-hidden="true">!</span>
+            <div><strong>Inventario · @Numero(stockBajo?.Count)</strong><small>@(stockBajo is null ? MensajeDatos() : stockBajo.Count == 0 ? "Sin productos con stock bajo." : string.Join(" · ", stockBajo.Take(3).Select(p => $"{p.Nombre} ({p.Stock})")))</small></div>
+            <a class="tram-dash-link dash-alert-link" href="/admin/productos">Ver stock →</a>
+        </div>
+        <div class="tram-dash-alert">
+            <span class="tram-dash-icon" aria-hidden="true">✚</span>
+            <div><strong>Vacunaciones · @Numero(proximasVacunas?.Count)</strong><small>@(proximasVacunas is null ? MensajeDatos() : proximasVacunas.Count == 0 ? "Sin próximas fechas en 7 días." : string.Join(" · ", proximasVacunas.Take(3).Select(v => $"{v.NombreMascota}: {v.NombreVacuna} ({v.ProximaFecha:dd/MM})")))</small></div>
+            <a class="tram-dash-link dash-alert-link" href="/admin/vacunaciones">Ver vacunas →</a>
+        </div>
+        <div class="tram-dash-alert">
+            <span class="tram-dash-icon" aria-hidden="true">▦</span>
+            <div><strong>Agenda · @Numero(pendientesTotales)</strong><small>@(pendientesTotales is null ? MensajeDatos() : pendientesTotales == 0 ? "Sin turnos pendientes de confirmación." : "Turnos pendientes de confirmación de todas las fechas.")</small></div>
+            <a class="tram-dash-link dash-alert-link" href="/admin/turnos">Ver turnos →</a>
+        </div>
+    </article>
+</section>
+</div>
+
+
+@code {
+    private ILogger Logger =>
+        LoggerFactory.CreateLogger("Tramana.Dashboard");
+
+    private static readonly CultureInfo cultura = CultureInfo.GetCultureInfo("es-UY");
+    private const int LimiteStock = 5;
+    private const int DiasVacunas = 7;
+    private static readonly string[] colores = { "#70439e", "#9665c1", "#ba8cdb", "#d7b4ef", "#a89bc9", "#e9d9f5" };
+    private DateTime hoy = DateTime.Today;
+    private DateTime actualizado;
+    private bool cargando = true;
+    private readonly List<string> errores = new();
+    private int? totalClientes, totalMascotas, pendientesHoy, pendientesTotales, consultasMes;
+    private PeriodicTimer? timerTurnos;
+    private bool actualizandoTurnos;
+    private bool eliminado;
+    private decimal? consultasMesImporte, serviciosMesImporte, comprasMes;
+    private List<TurnoResponseDTO>? turnosHoy;
+    private List<VacunacionResponseDTO>? proximasVacunas;
+    private List<ProductoResponseDTO>? stockBajo;
+    private List<MesImporte>? meses;
+    private List<GrupoServicio>? distribucion;
+    private sealed record MesImporte(DateTime Inicio, decimal Total);
+    private sealed record GrupoServicio(string Nombre, int Cantidad, decimal Porcentaje, string Color);
+
+    protected override async Task OnInitializedAsync() => await CargarDashboard();
+
+    // Solo se inicia al renderizar de forma interactiva: no durante el prerender.
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            timerTurnos = new PeriodicTimer(TimeSpan.FromSeconds(30));
+            _ = VigilarTurnos(timerTurnos);
+        }
+        return Task.CompletedTask;
+    }
+
+    private async Task VigilarTurnos(PeriodicTimer timer)
+    {
+        try
+        {
+            while (await timer.WaitForNextTickAsync())
+            {
+                await InvokeAsync(async () =>
+                {
+                    if (eliminado || cargando || actualizandoTurnos) return;
+                    if (hoy != DateTime.Today)
+                    {
+                        await CargarDashboard();
+                    }
+                    else
+                    {
+                        actualizandoTurnos = true;
+                        try
+                        {
+                            errores.RemoveAll(e => e.StartsWith("turnos: ", StringComparison.Ordinal));
+                            var turnos = await Consultar("turnos", TurnoService.GetAll);
+                            if (!eliminado) AplicarTurnos(turnos);
+                        }
+                        finally { actualizandoTurnos = false; }
+                    }
+                    if (!eliminado) StateHasChanged();
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            if (!eliminado) Logger.LogWarning("Dashboard: monitor de turnos detenido: {Tipo}", ex.GetType().Name);
+        }
+    }
+
+    private void AplicarTurnos(List<TurnoResponseDTO>? turnos)
+    {
+        turnosHoy = turnos?.Where(t => t.Fecha.Date == hoy).OrderBy(t => t.Hora).ToList();
+        pendientesHoy = turnosHoy?.Count(EsPendiente);
+        pendientesTotales = turnos?.Count(EsPendiente);
+    }
+
+    private static bool EsPendiente(TurnoResponseDTO turno) =>
+        string.Equals(turno.Estado?.Trim(), "Pendiente", StringComparison.OrdinalIgnoreCase);
+
+    public void Dispose()
+    {
+        eliminado = true;
+        timerTurnos?.Dispose();
+    }
+
+    private async Task CargarDashboard()
+    {
+        if (actualizandoTurnos || eliminado) return;
+        cargando = true;
+        errores.Clear();
+        hoy = DateTime.Today;
+        var inicioMes = new DateTime(hoy.Year, hoy.Month, 1);
+        var finPeriodo = hoy.AddDays(1);
+
+        // Cada consulta es independiente: un error no impide mostrar los otros módulos.
+        try
+        {
+            var clientes = await Consultar("clientes", ClienteService.GetAll);
+            totalClientes = clientes?.Count;
+            var mascotas = await Consultar("mascotas", MascotaService.GetAll);
+            totalMascotas = mascotas?.Count;
+
+            var turnos = await Consultar("turnos", TurnoService.GetAll);
+            AplicarTurnos(turnos);
+
+            var vacunas = await Consultar("vacunaciones", VacunacionService.GetAll);
+            // Solo el último registro por mascota y vacuna, para evitar recordatorios antiguos duplicados.
+            proximasVacunas = vacunas?.Where(v => v.Fecha < finPeriodo)
+                .GroupBy(v => new { v.IdMascota, v.IdVacuna })
+                .Select(g => g.OrderByDescending(v => v.Fecha).ThenByDescending(v => v.IdVacunacion).First())
+                .Where(v => v.ProximaFecha.HasValue && v.ProximaFecha.Value.Date >= hoy && v.ProximaFecha.Value.Date < hoy.AddDays(DiasVacunas))
+                .OrderBy(v => v.ProximaFecha).ToList();
+
+            var productos = await Consultar("productos", ProductoService.GetAll);
+            stockBajo = productos?.Where(p => p.Stock <= LimiteStock).OrderBy(p => p.Stock).ThenBy(p => p.Nombre).ToList();
+
+            var consultas = await Consultar("consultas", ConsultaService.GetAll);
+            var consultasPeriodo = consultas?.Where(c => c.Fecha >= inicioMes && c.Fecha < finPeriodo).ToList();
+            consultasMes = consultasPeriodo?.Count;
+            consultasMesImporte = consultasPeriodo?.Sum(c => c.Precio);
+
+            var compras = await Consultar("compras", CompraService.GetAll);
+            comprasMes = compras?.Where(c => c.Fecha >= inicioMes && c.Fecha < finPeriodo).Sum(c => c.Total);
+
+            var servicios = await Consultar("servicios realizados", ServicioMascotaService.GetAll);
+            CalcularServicios(servicios, inicioMes, finPeriodo);
+        }
+        finally
+        {
+            actualizado = DateTime.Now;
+            cargando = false;
+        }
+    }
+
+    private async Task<List<T>?> Consultar<T>(string modulo, Func<Task<List<T>>> obtener)
+    {
+        try { return await obtener(); }
+        catch (Exception ex)
+        {
+            // No mostrar tokens, cuerpos de respuesta ni datos personales en el navegador.
+            var causa = ex;
+            while (causa is not HttpRequestException && causa.InnerException is not null)
+                causa = causa.InnerException;
+
+            var detalle = causa switch
+            {
+                HttpRequestException http when http.StatusCode.HasValue =>
+                    $"HTTP {(int)http.StatusCode.Value} ({http.StatusCode.Value})",
+                HttpRequestException => "Error de conexión HTTP sin código de estado",
+                OperationCanceledException => "Solicitud cancelada o tiempo de espera agotado",
+                System.Text.Json.JsonException => "Respuesta JSON incompatible con el DTO",
+                _ => causa.GetType().Name
+            };
+
+            errores.Add($"{modulo}: {detalle}");
+            Logger.LogWarning("Dashboard: error al consultar {Modulo}: {Detalle}", modulo, detalle);
+            return null;
+        }
+    }
+
+    private void CalcularServicios(List<ServicioMascotaResponseDTO>? servicios, DateTime inicioMes, DateTime finPeriodo)
+    {
+        if (servicios is null)
+        {
+            meses = null;
+            distribucion = null;
+            serviciosMesImporte = null;
+            return;
+        }
+        var historico = servicios.Where(s => s.Fecha < finPeriodo).ToList();
+        meses = Enumerable.Range(0, 12).Select(i =>
+        {
+            var inicio = inicioMes.AddMonths(i - 11);
+            return new MesImporte(inicio, historico.Where(s => s.Fecha >= inicio && s.Fecha < inicio.AddMonths(1)).Sum(s => s.Precio));
+        }).ToList();
+        var delMes = historico.Where(s => s.Fecha >= inicioMes).ToList();
+        serviciosMesImporte = delMes.Sum(s => s.Precio);
+        var grupos = delMes.GroupBy(s => s.IdServicio)
+            .Select(g => (Nombre: g.Select(s => s.NombreServicio).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n)) ?? $"Servicio #{g.Key}", Cantidad: g.Count()))
+            .OrderByDescending(g => g.Cantidad).ThenBy(g => g.Nombre).ToList();
+        var visibles = grupos.Take(5).ToList();
+        if (grupos.Count > 5) visibles.Add(("Otros", grupos.Skip(5).Sum(g => g.Cantidad)));
+        distribucion = visibles.Select((g, i) => new GrupoServicio(g.Nombre, g.Cantidad, 100m * g.Cantidad / delMes.Count, colores[i])).ToList();
+    }
+
+    private string AlturaBarra(decimal importe)
+    {
+        var maximo = meses?.Max(m => m.Total) ?? 0m;
+        var porcentaje = maximo > 0 ? Math.Clamp(100m * importe / maximo, 0m, 100m) : 0m;
+        return $"height:{porcentaje.ToString("0.##", CultureInfo.InvariantCulture)}%";
+    }
+
+    private string EstiloAnillo()
+    {
+        if (distribucion is null || distribucion.Count == 0) return "background:#eee5f6";
+        var segmentos = new List<string>();
+        decimal posicion = 0;
+        for (int i = 0; i < distribucion.Count; i++)
+        {
+            var grupo = distribucion[i];
+            var fin = i == distribucion.Count - 1 ? 100m : posicion + grupo.Porcentaje;
+            segmentos.Add($"{grupo.Color} {posicion.ToString("0.####", CultureInfo.InvariantCulture)}% {fin.ToString("0.####", CultureInfo.InvariantCulture)}%");
+            posicion = fin;
+        }
+        return $"background:conic-gradient({string.Join(",", segmentos)})";
+    }
+
+    private string Numero(int? valor) => valor.HasValue ? valor.Value.ToString("N0", cultura) : cargando ? "…" : "—";
+    private string Moneda(decimal? valor) => valor.HasValue ? "$ " + valor.Value.ToString("N2", cultura) : cargando ? "…" : "—";
+    private string MensajeDatos() => cargando ? "Cargando datos..." : "No se pudieron obtener los datos.";
+    private static string ClaseEstado(string? estado) => estado?.Trim().ToLowerInvariant() switch
+    {
+        "confirmado" or "atendido" or "realizado" => "dash-status ok",
+        "pendiente" => "dash-status wait",
+        "cancelado" => "dash-status cancel",
+        _ => "dash-status"
+    };
+}

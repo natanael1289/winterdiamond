@@ -35,6 +35,11 @@ builder.Services.AddScoped<ClienteService>();
 builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddScoped<SesionService>();
 builder.Services.AddScoped<EmpleadoService>();
+builder.Services.AddScoped<EmpleadoService>();
+builder.Services.AddScoped<CargoService>(); // NUEVO
+builder.Services.AddScoped<CuentaEmpleadoService>();
+builder.Services.AddScoped<VeterinarioService>();
+
 builder.Services.AddScoped<CuentaEmpleadoService>();
 builder.Services.AddScoped<VeterinarioService>();
 builder.Services.AddScoped<UsuarioAdminService>();

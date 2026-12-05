@@ -1,0 +1,465 @@
+﻿/* TRAMANA | Nuevo marco administrativo. Cargar después de admin.css y de los estilos aislados. */
+.tram-admin-shell {
+    --admin-purple: #70509b;
+    --admin-ink: #342343;
+    --admin-border: #e7dcef;
+    --admin-muted: #75677e;
+    display: flex;
+    min-height: 100vh;
+    color: var(--admin-ink);
+    background: linear-gradient(135deg,#faf7f3,#f3edf8);
+}
+
+    .tram-admin-shell .vet-sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        min-height: 0;
+        flex: 0 0 248px;
+        width: 248px;
+        padding: 18px 13px 13px;
+        background: linear-gradient(160deg,#8056a4 0%,#644180 52%,#4b306b 100%);
+        color: white;
+        overflow: hidden;
+    }
+
+    .tram-admin-shell .vet-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #fff;
+        padding: 6px 10px 20px;
+        flex-shrink: 0;
+        text-decoration: none;
+    }
+
+    .tram-admin-shell .vet-brand-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: rgba(255,255,255,.15);
+        color: #fff;
+        flex-shrink: 0;
+    }
+
+    .tram-admin-shell .vet-brand-name {
+        display: block;
+        font-size: 23px;
+        font-weight: 800;
+        letter-spacing: -.7px;
+        line-height: 1.2;
+    }
+
+    .tram-admin-shell .vet-brand-subtitle {
+        display: block;
+        color: #f0e5f8;
+        font-size: 11px;
+        margin-top: 3px;
+    }
+
+    .tram-admin-shell .vet-sidebar-content {
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255,255,255,.35) transparent;
+    }
+
+    .tram-admin-shell .tram-admin-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 0 2px 8px;
+    }
+
+    .tram-admin-shell .tram-admin-navgroup {
+        margin: 0;
+    }
+
+        .tram-admin-shell .tram-admin-navgroup summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 9px 5px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+    .tram-admin-shell summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .tram-admin-shell .tram-admin-chevron {
+        display: block;
+        width: 7px;
+        height: 7px;
+        border-right: 1.5px solid currentColor;
+        border-bottom: 1.5px solid currentColor;
+        transform: rotate(45deg);
+        margin-right: 3px;
+    }
+
+    .tram-admin-shell details[open] > summary .tram-admin-chevron {
+        transform: rotate(225deg);
+    }
+
+    .tram-admin-shell .vet-nav-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 2px 0;
+        padding: 7px 10px 7px 15px;
+        min-height: 34px;
+        border-radius: 9px;
+        color: #f4ebfa;
+        font-size: 12.5px;
+        font-weight: 500;
+        line-height: 1.3;
+        text-decoration: none;
+        transition: background-color .2s;
+    }
+
+        .tram-admin-shell .vet-nav-link:hover {
+            background: rgba(255,255,255,.12);
+            color: #fff;
+        }
+
+        .tram-admin-shell .vet-nav-link.active {
+            background: rgba(224,189,255,.28);
+            box-shadow: inset 3px 0 0 #e3c2fc;
+            color: #fff;
+            font-weight: 700;
+        }
+
+    .tram-admin-shell .tram-admin-home {
+        padding: 11px 12px;
+        margin-bottom: 6px;
+    }
+
+    .tram-admin-shell .tram-admin-icon {
+        width: 18px;
+        height: 18px;
+        flex: 0 0 18px;
+    }
+
+    .tram-admin-shell .vet-sidebar-footer {
+        padding: 13px 7px 2px;
+        flex-shrink: 0;
+        margin-top: 7px;
+        gap: 10px;
+    }
+
+    .tram-admin-shell .vet-avatar {
+        display: grid;
+        place-items: center;
+        flex: 0 0 35px;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: #eadbf6;
+        color: #68408f;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .tram-admin-shell .tram-admin-usertext {
+        min-width: 0;
+    }
+
+    .tram-admin-shell .vet-user-name {
+        overflow-wrap: anywhere;
+    }
+
+    .tram-admin-shell .vet-user-role {
+        color: #e6d8f2;
+    }
+
+    .tram-admin-shell .vet-main {
+        min-width: 0;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+    }
+
+    .tram-admin-shell .tram-admin-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 12px clamp(16px,2vw,32px);
+        min-height: 76px;
+        background: rgba(255,252,255,.97);
+        border-bottom: 1px solid var(--admin-border);
+        box-shadow: 0 3px 15px rgba(79,43,111,.05);
+    }
+
+    .tram-admin-shell .tram-admin-heading {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .tram-admin-shell .vet-topbar-label {
+        font-size: 9px;
+        color: var(--admin-muted);
+    }
+
+    .tram-admin-shell .vet-topbar-title {
+        color: var(--admin-ink);
+        font-size: 18px;
+        font-weight: 800;
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    .tram-admin-shell .tram-admin-search {
+        position: relative;
+        flex: 1 1 230px;
+        max-width: 460px;
+        min-width: 0;
+    }
+
+    .tram-admin-shell .tram-admin-searchbox {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 40px;
+        padding: 0 12px;
+        border: 1px solid #ddcbe9;
+        border-radius: 10px;
+        background: #fcf9fe;
+        color: var(--admin-purple);
+    }
+
+        .tram-admin-shell .tram-admin-searchbox:focus-within {
+            outline: 2px solid #b49bd0;
+            outline-offset: 1px;
+        }
+
+        .tram-admin-shell .tram-admin-searchbox input {
+            border: 0;
+            outline: 0;
+            width: 100%;
+            min-width: 0;
+            background: transparent;
+            color: var(--admin-ink);
+            font-size: 13px;
+            padding: 9px 0;
+        }
+
+    .tram-admin-shell .tram-admin-searchresults, .tram-admin-shell .tram-admin-alert-panel {
+        position: absolute;
+        z-index: 110;
+        top: calc(100% + 8px);
+        background: #fff;
+        border: 1px solid var(--admin-border);
+        box-shadow: 0 12px 32px rgba(72,42,105,.15);
+        border-radius: 13px;
+        padding: 10px;
+        display: grid;
+        gap: 5px;
+    }
+
+    .tram-admin-shell .tram-admin-searchresults {
+        left: 0;
+        right: 0;
+        max-height: 350px;
+        overflow: auto;
+    }
+
+        .tram-admin-shell .tram-admin-searchresults a, .tram-admin-shell .tram-admin-alert-panel a {
+            display: flex;
+            justify-content: space-between;
+            padding: 9px;
+            border-radius: 7px;
+            color: var(--admin-purple);
+            font-size: 13px;
+            font-weight: 650;
+            text-decoration: none;
+        }
+
+            .tram-admin-shell .tram-admin-searchresults a:hover, .tram-admin-shell .tram-admin-alert-panel a:hover {
+                background: #f2eaf8;
+            }
+
+        .tram-admin-shell .tram-admin-searchresults small, .tram-admin-shell .tram-admin-alert-panel small {
+            color: var(--admin-muted);
+            font-size: 11px;
+            padding: 4px 8px;
+        }
+
+        .tram-admin-shell .tram-admin-searchresults button {
+            border: 0;
+            background: #f1e8f8;
+            color: var(--admin-purple);
+            padding: 7px;
+            border-radius: 7px;
+            font-size: 12px;
+        }
+
+    .tram-admin-shell .tram-admin-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .tram-admin-shell .tram-admin-alerts {
+        position: relative;
+    }
+
+        .tram-admin-shell .tram-admin-alerts summary {
+            list-style: none;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: #f0e7f8;
+            color: var(--admin-purple);
+        }
+
+    .tram-admin-shell .tram-admin-alert-panel {
+        right: 0;
+        width: min(280px,85vw);
+    }
+
+        .tram-admin-shell .tram-admin-alert-panel strong {
+            padding: 6px 8px 0;
+        }
+
+    .tram-admin-shell .tram-admin-account {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        border-left: 1px solid var(--admin-border);
+        padding-left: 12px;
+    }
+
+    .tram-admin-shell .tram-admin-account-text {
+        display: flex;
+        flex-direction: column;
+        font-size: 12px;
+        min-width: 0;
+        max-width: 180px;
+        overflow-wrap: anywhere;
+    }
+
+        .tram-admin-shell .tram-admin-account-text small {
+            color: var(--admin-muted);
+            font-size: 11px;
+        }
+
+    .tram-admin-shell .vet-logout-link {
+        white-space: nowrap;
+        border-radius: 9px;
+    }
+
+    .tram-admin-shell .vet-content {
+        width: min(100%,1440px);
+        flex: 1;
+        min-width: 0;
+        padding: clamp(18px,2.4vw,36px);
+    }
+
+        .tram-admin-shell .vet-content:has(.tram-dashboard) {
+            width: 100%;
+            max-width: none;
+            padding: 20px clamp(14px,2vw,28px);
+        }
+
+    .tram-admin-shell .vet-footer {
+        padding: 10px 24px 18px;
+        color: var(--admin-muted);
+    }
+
+    .tram-admin-shell a:focus-visible, .tram-admin-shell summary:focus-visible, .tram-admin-shell button:focus-visible {
+        outline: 2px solid #b99bdc;
+        outline-offset: 3px;
+    }
+
+@media(max-width:1100px) {
+    .tram-admin-shell .tram-admin-search {
+        order: 3;
+        max-width: none;
+        flex-basis: 100%;
+    }
+
+    .tram-admin-shell .tram-admin-account-text {
+        max-width: 145px;
+    }
+}
+
+@media(max-width:760px) {
+    .tram-admin-shell {
+        display: block;
+    }
+
+        .tram-admin-shell .vet-sidebar {
+            position: relative;
+            top: auto;
+            height: auto;
+            width: 100%;
+            min-height: 0;
+            padding: 14px;
+        }
+
+        .tram-admin-shell .vet-sidebar-content {
+            max-height: 240px;
+        }
+
+        .tram-admin-shell .tram-admin-nav {
+            display: grid;
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            align-items: start;
+            gap: 5px 12px;
+        }
+
+        .tram-admin-shell .tram-admin-home {
+            grid-column: 1/-1;
+        }
+
+        .tram-admin-shell .vet-sidebar-footer {
+            display: none;
+        }
+
+        .tram-admin-shell .tram-admin-topbar {
+            position: relative;
+            padding: 14px;
+        }
+
+        .tram-admin-shell .tram-admin-actions {
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tram-admin-shell .tram-admin-account-text {
+            max-width: 120px;
+        }
+
+        .tram-admin-shell .vet-content {
+            padding: 16px;
+        }
+}
+
+@media(max-width:400px) {
+    .tram-admin-shell .tram-admin-nav {
+        grid-template-columns: 1fr;
+    }
+
+    .tram-admin-shell .tram-admin-account {
+        padding-left: 6px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .tram-admin-shell .vet-nav-link {
+        transition: none;
+    }
+}

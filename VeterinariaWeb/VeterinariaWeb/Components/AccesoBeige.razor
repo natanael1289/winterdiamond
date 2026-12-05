@@ -1,0 +1,318 @@
+﻿@namespace VeterinariaWeb.Components
+
+@* Tema visual de acceso. No contiene lógica de autenticación. *@
+<span class="tram-acceso-mixto" hidden aria-hidden="true"></span>
+<style>
+
+    .public-site:has(.tram-acceso-mixto) {
+        --public-lavender: #8b6b9e;
+        --public-purple: #694582;
+        --public-cream: #faf6ef;
+        --public-pink: #eee4f0;
+        --public-text: #352820;
+        --public-muted: #625c54;
+        --vet-lavender: #8b6b9e;
+        --vet-lavender-dark: #694582;
+        --vet-lavender-light: #eee4f0;
+        --vet-text: #352820;
+        --vet-muted: #625c54;
+        --vet-border: #e3d0be;
+        --vet-shadow: 0 16px 45px rgba(74,49,32,.10);
+        background: #faf6ef;
+        color: #352820;
+    }
+
+        .public-site:has(.tram-acceso-mixto) .public-header {
+            background: #fffaf4;
+            border-bottom-color: #e8d9cb;
+        }
+
+        .public-site:has(.tram-acceso-mixto) :is(.public-brand strong,.public-nav a) {
+            color: #473225 !important;
+        }
+
+        .public-site:has(.tram-acceso-mixto) .public-brand small {
+            color: #526b42;
+        }
+
+        .public-site:has(.tram-acceso-mixto) .public-brand-icon {
+            background: #eee4f0;
+            color: #694582;
+        }
+
+        .public-site:has(.tram-acceso-mixto) .public-nav a:hover {
+            color: #526b42 !important;
+        }
+
+        .public-site:has(.tram-acceso-mixto) .public-login {
+            background: #694582;
+            border-color: #694582;
+            color: #fff !important;
+        }
+
+            .public-site:has(.tram-acceso-mixto) .public-login:hover {
+                background: #523466;
+            }
+
+        .public-site:has(.tram-acceso-mixto) .public-register-link {
+            background: transparent;
+            border-color: #526b42;
+            color: #405b34 !important;
+        }
+
+            .public-site:has(.tram-acceso-mixto) .public-register-link:hover {
+                background: #526b42;
+                color: white !important;
+            }
+
+        .public-site:has(.tram-acceso-mixto) .public-footer {
+            background: #faf2e8;
+            border-color: #e8d9cb;
+            color: #625c54;
+        }
+
+        .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) {
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 76vh;
+            padding: 44px 20px 52px;
+            box-sizing: border-box;
+            background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201600%20700%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%20410C290%20140%20420%20360%20700%20430S1150%20540%201600%20240V700H0Z%22%20fill%3D%22%23e2e8d4%22%20stroke%3D%22%23fffaf4%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M0%20470C280%20250%20490%20450%20760%20490S1280%20350%201600%20300V700H0Z%22%20fill%3D%22%23f8eee4%22%20stroke%3D%22%23fffaf4%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M0%20580C300%20455%20490%20650%20790%20590S1350%20400%201600%20480V700H0Z%22%20fill%3D%22%23e9ddec%22%20stroke%3D%22%23fffaf4%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M0%20620C300%20540%20490%20690%20790%20640S1400%20530%201600%20560V700H0Z%22%20fill%3D%22%23f3e2d1%22%20stroke%3D%22%23fffaf4%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M1000%20700Q1400%20520%201600%20650V700Z%22%20fill%3D%22%23dce5cb%22%2F%3E%3C%2Fsvg%3E") center bottom / 100% 100% no-repeat, radial-gradient(ellipse at 50% 20%,#fffcf8 0%,#f8ede3 72%,#f0dfce 100%);
+        }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern)::before, .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern)::after {
+                content: "";
+                position: absolute;
+                z-index: -1;
+                pointer-events: none;
+                width: clamp(80px,13vw,190px);
+                aspect-ratio: 1;
+                opacity: .13;
+                background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20fill%3D%22%238b6b9e%22%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%2232%22%20rx%3D%2212%22%20ry%3D%2217%22%20transform%3D%22rotate%28-25%2020%2032%29%22%2F%3E%3Cellipse%20cx%3D%2243%22%20cy%3D%2218%22%20rx%3D%2212%22%20ry%3D%2217%22%2F%3E%3Cellipse%20cx%3D%2268%22%20cy%3D%2221%22%20rx%3D%2212%22%20ry%3D%2217%22%2F%3E%3Cellipse%20cx%3D%2286%22%20cy%3D%2242%22%20rx%3D%2211%22%20ry%3D%2215%22%20transform%3D%22rotate%2826%2086%2042%29%22%2F%3E%3Cpath%20d%3D%22M50%2047C35%2047%2017%2066%2018%2080s15%2015%2032%207c17%208%2032%207%2032-7S65%2047%2050%2047Z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern)::before {
+                top: 12%;
+                left: 9%;
+                transform: rotate(-22deg);
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern)::after {
+                top: 40%;
+                right: 8%;
+                transform: rotate(22deg);
+                width: clamp(70px,10vw,145px);
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.login-card,.login-card-modern,.registro-card,.registro-card-modern) {
+                position: relative;
+                z-index: 1;
+                width: 100%;
+                max-width: 460px;
+                margin: 0 auto;
+                padding: 32px 36px;
+                box-sizing: border-box;
+                border: 1px solid #e2cbb6;
+                border-radius: 26px;
+                background: #fffcf8;
+                box-shadow: 0 20px 55px rgba(80,50,30,.12);
+                color: #352820;
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.login-brand-modern,.registro-brand,.tram-acceso-brand) {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 7px;
+                text-align: center;
+                margin: 0 auto;
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.registro-brand-icon,.login-brand-icon,.tram-acceso-paw) {
+                display: grid;
+                place-items: center;
+                width: 54px;
+                height: 54px;
+                border-radius: 16px;
+                background-color: #eee4f0;
+                color: #694582;
+                font-size: 0;
+                background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20fill%3D%22%238b6b9e%22%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%2232%22%20rx%3D%2212%22%20ry%3D%2217%22%20transform%3D%22rotate%28-25%2020%2032%29%22%2F%3E%3Cellipse%20cx%3D%2243%22%20cy%3D%2218%22%20rx%3D%2212%22%20ry%3D%2217%22%2F%3E%3Cellipse%20cx%3D%2268%22%20cy%3D%2221%22%20rx%3D%2212%22%20ry%3D%2217%22%2F%3E%3Cellipse%20cx%3D%2286%22%20cy%3D%2242%22%20rx%3D%2211%22%20ry%3D%2215%22%20transform%3D%22rotate%2826%2086%2042%29%22%2F%3E%3Cpath%20d%3D%22M50%2047C35%2047%2017%2066%2018%2080s15%2015%2032%207c17%208%2032%207%2032-7S65%2047%2050%2047Z%22%2F%3E%3C%2Fsvg%3E");
+                background-size: 30px 30px;
+                background-repeat: no-repeat;
+                background-position: center;
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.registro-brand-text,.login-brand-text,.tram-acceso-brand) strong {
+                display: block;
+                color: #473225;
+                font-size: 25px;
+                font-weight: 800;
+                line-height: 1.15;
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.registro-brand-text,.login-brand-text,.tram-acceso-brand) small {
+                display: block;
+                color: #526b42;
+                font-size: 13px;
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.login-heading-modern,.registro-heading) {
+                margin: 23px 0 24px;
+                text-align: center;
+            }
+
+                .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.login-heading-modern,.registro-heading) h1 {
+                    color: #473225;
+                    font-size: clamp(26px,3vw,34px);
+                    font-weight: 800;
+                    letter-spacing: -.8px;
+                }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) h1 .tram-acceso-destacado {
+                color: #694582;
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.public-eyebrow,.registro-eyebrow,.tram-acceso-eyebrow) {
+                color: #694582;
+                font-size: 11px;
+                font-weight: 800;
+                letter-spacing: 1.6px;
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) .tram-acceso-eyebrow {
+                display: inline-block;
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.login-heading p,.registro-heading p,.registro-acceso p,.login-footer-message,.registro-pie p) {
+                color: #625c54;
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.login-field-modern,.registro-field) label {
+                color: #473225;
+                font-weight: 700;
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(input.login-input-modern,input.password-input-modern,input.registro-input,input.registro-password-input) {
+                border: 1px solid #d9c5b1;
+                border-radius: 11px;
+                background-color: #fcf7ef;
+                color: #352820;
+                min-height: 46px;
+                padding-left: 42px;
+                background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23526b42%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%227%22%20r%3D%224%22%2F%3E%3Cpath%20d%3D%22M4%2021v-3a8%208%200%200%201%2016%200v3Z%22%2F%3E%3C%2Fsvg%3E");
+                background-size: 20px 20px;
+                background-repeat: no-repeat;
+                background-position: 13px center;
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(input.password-input-modern,input.registro-password-input) {
+                background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23526b42%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%225%22%20y%3D%2210%22%20width%3D%2214%22%20height%3D%2211%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M8%2010V7a4%204%200%200%201%208%200v3m-4%204v3%22%2F%3E%3C%2Fsvg%3E");
+                padding-right: 50px;
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(input.login-input-modern,input.password-input-modern,input.registro-input,input.registro-password-input)::placeholder {
+                color: #786f65;
+                opacity: 1;
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(input.login-input-modern,input.password-input-modern,input.registro-input,input.registro-password-input):focus {
+                border-color: #718761;
+                background-color: #fffdf9;
+                outline: none;
+                box-shadow: 0 0 0 3px rgba(82,107,66,.16);
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) input.invalid {
+                border-color: #b42318 !important;
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) .validation-message {
+                color: #b42318;
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.password-toggle,.password-toggle-modern,.registro-password-toggle) {
+                color: #694582;
+            }
+
+                .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.password-toggle,.password-toggle-modern,.registro-password-toggle):hover {
+                    background: #eee4f0;
+                }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.login-submit,.login-submit-modern,.registro-submit) {
+                background: linear-gradient(120deg,#775490,#65417e);
+                color: white;
+                border: 1px solid #65417e;
+                border-radius: 11px;
+                box-shadow: 0 6px 16px rgba(105,69,130,.16);
+            }
+
+        .public-site:has(.tram-acceso-mixto) :is(.registro-page,.registro-page-modern) :is(.registro-submit,.login-submit) {
+            background: linear-gradient(120deg,#607b4d,#405b34);
+            border-color: #405b34;
+            box-shadow: 0 6px 16px rgba(64,91,52,.14);
+        }
+
+        .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.login-submit,.login-submit-modern,.registro-submit):hover:not(:disabled) {
+            filter: brightness(.91);
+        }
+
+        .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.login-register-modern,.registro-login-link) {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 43px;
+            background: transparent;
+            border: 1px solid #526b42;
+            border-radius: 11px;
+            color: #405b34 !important;
+            font-weight: 700;
+        }
+
+        .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) .registro-login-link {
+            border-color: #694582;
+            color: #694582 !important;
+        }
+
+        .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.login-register-modern,.registro-login-link):hover {
+            background: #f0eee4;
+        }
+
+        .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.login-home-modern,.login-back) {
+            color: #694582 !important;
+        }
+
+        .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.login-footer-modern,.registro-pie,.login-footer-message,.registro-acceso,.registro-separador,.login-divider-modern) {
+            border-color: #e7d8c9;
+        }
+
+        .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.login-footer-heart,.registro-pie > span) {
+            color: #526b42;
+        }
+
+        .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(a,button):focus-visible {
+            outline: 3px solid #8b6b9e;
+            outline-offset: 3px;
+        }
+
+    @@media(max-width:600px) {
+        .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) {
+            padding: 26px 16px 35px;
+            min-height: 70vh;
+        }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern) :is(.login-card,.login-card-modern,.registro-card,.registro-card-modern) {
+                padding: 26px 22px;
+            }
+
+            .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern)::before, .public-site:has(.tram-acceso-mixto) :is(.login-page,.registro-page,.registro-page-modern)::after {
+                opacity: .06;
+            }
+    }
+</style>

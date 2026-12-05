@@ -86,7 +86,7 @@ else
                     @if (!ClientesFiltrados.Any())
                     {
                         <tr>
-                            <td colspan="6" class="text-center py-4">
+                            <td colspan="@(esAdministrador ? 7 : 6)" class="text-center py-4">
                                 No se encontraron clientes.
                             </td>
                         </tr>
@@ -113,33 +113,32 @@ else
                                     </span>
                                 </td>
                                 <AuthorizeView Roles="Administrador">
+                                    <td>
+                                        @if (!usuariosCargados)
+                                        {
+                                            <span class="badge bg-secondary-lt text-secondary">Sin verificar</span>
+                                        }
+                                        else if (TieneCuentaVinculada(cliente.IdCliente))
+                                        {
+                                            <span class="badge bg-success-lt text-success">Vinculada</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary-lt text-secondary">Sin cuenta</span>
+                                        }
 
-                                <td>
-
-                                    @if (TieneCuentaVinculada(cliente.IdCliente))
-                                    {
-                                        <span class="badge bg-success-lt text-success">
-                                            Vinculada
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary-lt text-secondary">
-                                            Sin cuenta
-                                        </span>
-                                    }
-                                        @if (!TieneCuentaVinculada(cliente.IdCliente))
+                                        @if (!usuariosCargados || !TieneCuentaVinculada(cliente.IdCliente))
                                         {
                                             <div class="mt-2">
-                                                <button type="button"
-                                                        class="btn btn-sm vet-btn-outline"
+                                                <button type="button" class="btn btn-sm vet-btn-outline"
+                                                        disabled="@consultandoUsuarios"
                                                         @onclick="() => AbrirVinculacion(cliente)">
-                                                    Vincular cuenta
+                                                    @(usuariosCargados ? "Vincular cuenta" : "Consultar cuentas")
                                                 </button>
                                             </div>
                                         }
-                                </td>
-                                    </AuthorizeView>
+                                    </td>
+                                </AuthorizeView>
 
                                 <td class="text-end">
                                     @if (idConfirmarEliminar == cliente.IdCliente)
@@ -180,17 +179,22 @@ else
 
 @if (mostrarFormulario)
 {
-    <div class="vet-modal-backdrop">
-        <div class="vet-modal">
-            <div class="vet-modal-header">
-                <div>
+    <div class="vet-modal-backdrop tram-modal-backdrop">
+        <div class="vet-modal tram-modal" role="dialog" aria-modal="true" aria-labelledby="tram-cliente-titulo">
+            <div class="vet-modal-header tram-modal-header">
+                <span class="tram-modal-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4" /><path d="M4 21v-2a8 8 0 0 1 16 0v2z" /></svg>
+                </span>
+                <div class="tram-modal-heading">
                     <div class="vet-eyebrow">DATOS PERSONALES</div>
-                    <h2>@(modoEdicion ? "Editar cliente" : "Nuevo cliente")</h2>
+                    <h2 id="tram-cliente-titulo">@(modoEdicion ? "Editar cliente" : "Nuevo cliente")</h2>
                     <p>Completá la información del cliente.</p>
                 </div>
                 <button class="vet-modal-close"
                         type="button"
-                        @onclick="CerrarFormulario">
+                        @onclick="CerrarFormulario"
+                        aria-label="Cerrar formulario"
+                        disabled="@guardando">
                     ×
                 </button>
             </div>
@@ -253,7 +257,8 @@ else
                     <div class="vet-modal-actions">
                         <button type="button"
                                 class="btn vet-btn-outline"
-                                @onclick="CerrarFormulario">
+                                @onclick="CerrarFormulario"
+                                disabled="@guardando">
                             Cancelar
                         </button>
                         <button type="submit" class="btn vet-btn-primary"
@@ -321,7 +326,8 @@ else
                     <div class="vet-modal-actions">
                         <button type="button"
                                 class="btn vet-btn-outline"
-                                @onclick="CerrarFormulario">
+                                @onclick="CerrarFormulario"
+                                disabled="@guardando">
                             Cancelar
                         </button>
                         <button type="submit" class="btn vet-btn-primary"
@@ -336,98 +342,107 @@ else
 }
 @if (mostrarVinculacion)
 {
-    <div class="vet-modal-backdrop">
-        <div class="vet-modal">
-
-            <div class="vet-modal-header">
-                <div>
+    <div class="vet-modal-backdrop tram-modal-backdrop">
+        <div class="vet-modal tram-modal tram-link-modal" role="dialog" aria-modal="true" aria-labelledby="tram-link-titulo" aria-describedby="tram-link-descripcion">
+            <header class="vet-modal-header tram-modal-header">
+                <span class="tram-modal-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4" /><path d="M4 21v-2a8 8 0 0 1 16 0v2z" /></svg>
+                </span>
+                <div class="tram-modal-heading">
                     <div class="vet-eyebrow">CUENTA WEB</div>
-                    <h2>Vincular cuenta de usuario</h2>
-                    <p>
-                        Seleccioná la cuenta que corresponde a este cliente.
-                    </p>
+                    <h2 id="tram-link-titulo">Vincular cuenta de usuario</h2>
+                    <p id="tram-link-descripcion">Seleccioná la cuenta que corresponde a este cliente.</p>
                 </div>
-
-                <button type="button"
-                        class="vet-modal-close"
-                        @onclick="CerrarVinculacion">
+                <svg class="tram-modal-paw" viewBox="0 0 80 80" fill="currentColor" aria-hidden="true">
+                    <ellipse cx="17" cy="31" rx="9" ry="12" transform="rotate(-24 17 31)" />
+                    <ellipse cx="33" cy="17" rx="9" ry="13" transform="rotate(-8 33 17)" />
+                    <ellipse cx="52" cy="17" rx="9" ry="13" transform="rotate(12 52 17)" />
+                    <ellipse cx="66" cy="33" rx="9" ry="12" transform="rotate(26 66 33)" />
+                    <path d="M40 35c-8 0-11 8-18 16-5 6-8 13-4 19 6 9 16 2 22 2s17 7 23-2c4-6 1-13-4-19-7-8-11-16-19-16z" />
+                </svg>
+                <button type="button" class="vet-modal-close" aria-label="Cerrar vinculación"
+                        disabled="@(vinculando || cargandoUsuarios)" @onclick="CerrarVinculacion">
                     ×
                 </button>
-            </div>
+            </header>
 
-            @if (clienteVinculacion != null)
+            @if (clienteVinculacion is not null)
             {
-                <div class="alert alert-light">
-                    <strong>Cliente:</strong>
-                    @clienteVinculacion.Nombre
-                    @clienteVinculacion.Apellido
-
-                    <br />
-
-                    <strong>Documento:</strong>
-                    @(clienteVinculacion.Documento ?? "No especificado")
-
-                    <br />
-
-                    <strong>Correo:</strong>
-                    @(clienteVinculacion.Mail ?? "No especificado")
+                <div class="tram-modal-person">
+                    <div class="tram-modal-avatar" aria-hidden="true">@Iniciales(clienteVinculacion.Nombre, clienteVinculacion.Apellido)</div>
+                    <dl class="tram-modal-person-data">
+                        <div><dt>Cliente</dt><dd>@clienteVinculacion.Nombre @clienteVinculacion.Apellido</dd></div>
+                        <div><dt>Documento</dt><dd>@(string.IsNullOrWhiteSpace(clienteVinculacion.Documento) ? "No especificado" : clienteVinculacion.Documento)</dd></div>
+                        <div><dt>Correo</dt><dd>@(string.IsNullOrWhiteSpace(clienteVinculacion.Mail) ? "No especificado" : clienteVinculacion.Mail)</dd></div>
+                    </dl>
                 </div>
             }
 
             @if (cargandoUsuarios)
             {
-                <p>Cargando cuentas disponibles...</p>
+                <div class="tram-modal-notice" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Consultando cuentas disponibles...</div>
             }
-            else if (!usuariosDisponibles.Any())
+            else if (!usuariosCargados)
             {
-                <div class="alert alert-warning">
-                    No hay cuentas de usuario disponibles para vincular.
+                <div class="tram-modal-notice tram-modal-notice-danger" role="alert">
+                    <div><strong>No se pudo consultar el listado de cuentas.</strong><p>Comprobá la sesión y volvé a intentar.</p></div>
+                </div>
+            }
+            else if (clienteVinculacion is not null && TieneCuentaVinculada(clienteVinculacion.IdCliente))
+            {
+                <div class="tram-modal-notice" role="status"><div><strong>Este cliente ya tiene una cuenta vinculada.</strong><p>No es necesario asociar otra cuenta.</p></div></div>
+            }
+            else if (usuariosDisponibles.Count == 0)
+            {
+                <div class="tram-modal-empty">
+                    <span class="tram-modal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="6" /><path d="m14.5 14.5 6 6M7 10h6" /></svg></span>
+                    <h3>No hay cuentas disponibles</h3>
+                    <p>Cuando exista una cuenta de cliente activa y sin vincular, aparecerá aquí.</p>
                 </div>
             }
             else
             {
-                <div class="mb-3">
-                    <label class="form-label">
-                        Cuenta de usuario
-                    </label>
-
-                    <select class="form-select"
-                            @bind="idUsuarioSeleccionado">
-                        <option value="">Seleccioná una cuenta</option>
-
-                        @foreach (var usuario in usuariosDisponibles)
-                        {
-                            <option value="@usuario.IdUsuario">
-                                @usuario.NombreUsuario
-                            </option>
-                        }
-                    </select>
+                <label for="tram-buscar-cuenta" class="tram-modal-label">Buscar cuenta de usuario</label>
+                <div class="tram-modal-search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6" /><path d="m15 15 6 6" /></svg>
+                    <input id="tram-buscar-cuenta" type="search" class="form-control" placeholder="Buscar por nombre de usuario..."
+                           @bind="busquedaUsuario" @bind:event="oninput" @bind:after="LimpiarSeleccionFiltrada" disabled="@vinculando" />
                 </div>
+                <fieldset class="tram-modal-accounts">
+                    <legend>Cuentas disponibles <span>@UsuariosFiltrados.Count()</span></legend>
+                    @if (!UsuariosFiltrados.Any())
+                    {
+                        <p class="tram-modal-no-results">No encontramos cuentas con ese nombre.</p>
+                    }
+                    @foreach (var usuario in UsuariosFiltrados)
+                    {
+                        <label @key="usuario.IdUsuario" class="tram-modal-account @(idUsuarioSeleccionado == usuario.IdUsuario ? "is-selected" : "")">
+                            <input type="radio" name="tram-cuenta" checked="@(idUsuarioSeleccionado == usuario.IdUsuario)" disabled="@vinculando"
+                                   @onchange="() => SeleccionarUsuario(usuario.IdUsuario)" />
+                            <span class="tram-modal-account-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4" /><path d="M4 21v-2a8 8 0 0 1 16 0v2z" /></svg></span>
+                            <span class="tram-modal-account-text"><strong>@usuario.NombreUsuario</strong><small>Cliente · Usuario #@usuario.IdUsuario</small></span>
+                        </label>
+                    }
+                </fieldset>
+                <div class="tram-modal-notice tram-modal-notice-info"><span aria-hidden="true">ⓘ</span><div>Verificá la identidad del titular. Solo se muestran cuentas activas de clientes que aún no están vinculadas.</div></div>
             }
 
             @if (!string.IsNullOrWhiteSpace(mensajeVinculacion))
             {
-                <div class="alert alert-danger">
-                    @mensajeVinculacion
-                </div>
+                <div class="tram-modal-notice tram-modal-notice-danger" role="alert">@mensajeVinculacion</div>
             }
 
-            <div class="vet-modal-actions">
-                <button type="button"
-                        class="btn vet-btn-outline"
-                        @onclick="CerrarVinculacion"
-                        disabled="@vinculando">
-                    Cancelar
+            <footer class="vet-modal-actions tram-modal-actions">
+                <button type="button" class="btn vet-btn-outline tram-modal-refresh" disabled="@(vinculando || cargandoUsuarios)"
+                        @onclick="CargarCuentasVinculacion">
+                    ↻ Actualizar cuentas
                 </button>
-
-                <button type="button"
-                        class="btn vet-btn-primary"
-                        @onclick="ConfirmarVinculacion"
-                        disabled="@(vinculando || cargandoUsuarios || !usuariosDisponibles.Any() || !idUsuarioSeleccionado.HasValue)">
+                <button type="button" class="btn vet-btn-outline" @onclick="CerrarVinculacion" disabled="@(vinculando || cargandoUsuarios)">Cancelar</button>
+                <button type="button" class="btn vet-btn-primary" @onclick="ConfirmarVinculacion" disabled="@(!PuedeVincular)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2" /></svg>
                     @(vinculando ? "Vinculando..." : "Confirmar vinculación")
                 </button>
-            </div>
-
+            </footer>
         </div>
     </div>
 }
@@ -454,6 +469,9 @@ else
     private List<UsuarioResponseDTO> usuariosDisponibles = new();
 
     private bool esAdministrador;
+    private bool usuariosCargados;
+    private bool consultandoUsuarios;
+    private string busquedaUsuario = string.Empty;
     private bool mostrarVinculacion;
     private bool cargandoUsuarios;
     private bool vinculando;
@@ -523,19 +541,65 @@ else
         }
     }
 
-    private async Task CargarUsuarios()
-    {
-        if (!esAdministrador)
-            return;
+    // La API devuelve el nombre de usuario, pero no el correo de la cuenta.
+    private IEnumerable<UsuarioResponseDTO> UsuariosFiltrados => usuariosDisponibles.Where(u =>
+        string.IsNullOrWhiteSpace(busquedaUsuario) ||
+        (u.NombreUsuario?.Contains(busquedaUsuario.Trim(), StringComparison.OrdinalIgnoreCase) ?? false));
 
+    private bool PuedeVincular => esAdministrador && usuariosCargados &&
+        !consultandoUsuarios && !cargandoUsuarios && !vinculando && clienteVinculacion is not null &&
+        !TieneCuentaVinculada(clienteVinculacion.IdCliente) && idUsuarioSeleccionado.HasValue &&
+        UsuariosFiltrados.Any(u => u.IdUsuario == idUsuarioSeleccionado.Value);
+
+    private static string Iniciales(string? nombre, string? apellido)
+    {
+        var iniciales = string.Concat(new[] { nombre, apellido }
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Select(x => x!.Trim()[0])).ToUpperInvariant();
+        return iniciales.Length == 0 ? "CL" : iniciales;
+    }
+
+    private void SeleccionarUsuario(int id)
+    {
+        if (!vinculando && UsuariosFiltrados.Any(u => u.IdUsuario == id))
+        {
+            idUsuarioSeleccionado = id;
+            mensajeVinculacion = string.Empty;
+        }
+    }
+
+    private void LimpiarSeleccionFiltrada()
+    {
+        if (!UsuariosFiltrados.Any(u => u.IdUsuario == idUsuarioSeleccionado))
+            idUsuarioSeleccionado = null;
+    }
+
+    private async Task<bool> CargarUsuarios(bool mostrarErrorGeneral = true)
+    {
+        if (!esAdministrador || consultandoUsuarios)
+            return false;
+
+        consultandoUsuarios = true;
         try
         {
             usuarios = await UsuarioAdminService.GetAll();
+            usuariosCargados = true;
+            return true;
         }
         catch (Exception)
         {
-            esError = true;
-            mensaje = "No se pudieron cargar las cuentas de usuario.";
+            usuarios.Clear();
+            usuariosCargados = false;
+            if (mostrarErrorGeneral)
+            {
+                esError = true;
+                mensaje = "No se pudieron cargar las cuentas de usuario.";
+            }
+            return false;
+        }
+        finally
+        {
+            consultandoUsuarios = false;
         }
     }
 
@@ -546,35 +610,34 @@ else
 
     private async Task AbrirVinculacion(ClienteResponseDTO cliente)
     {
-        if (!esAdministrador)
+        if (!esAdministrador || consultandoUsuarios || mostrarVinculacion)
             return;
 
         LimpiarMensaje();
-
         clienteVinculacion = cliente;
+        busquedaUsuario = string.Empty;
+        mostrarVinculacion = true;
+        await CargarCuentasVinculacion();
+    }
+
+    private async Task CargarCuentasVinculacion()
+    {
+        if (!esAdministrador || clienteVinculacion is null || cargandoUsuarios || vinculando)
+            return;
+
         idUsuarioSeleccionado = null;
         mensajeVinculacion = string.Empty;
         usuariosDisponibles.Clear();
-
-        mostrarVinculacion = true;
         cargandoUsuarios = true;
-
         try
         {
-            await CargarUsuarios();
+            if (!await CargarUsuarios(mostrarErrorGeneral: false))
+                return;
 
             usuariosDisponibles = usuarios
-                .Where(u =>
-                    u.Rol == "Cliente" &&
-                    u.Activo &&
-                    !u.IdCliente.HasValue)
+                .Where(u => u.Rol == "Cliente" && u.Activo && !u.IdCliente.HasValue && !u.IdEmpleado.HasValue)
                 .OrderBy(u => u.NombreUsuario)
                 .ToList();
-        }
-        catch (Exception)
-        {
-            mensajeVinculacion =
-                "No se pudieron cargar las cuentas disponibles.";
         }
         finally
         {
@@ -584,41 +647,39 @@ else
 
     private async Task ConfirmarVinculacion()
     {
-        if (!esAdministrador ||
-            clienteVinculacion == null ||
-            !idUsuarioSeleccionado.HasValue)
-        {
-            mensajeVinculacion =
-                "Seleccioná una cuenta de usuario.";
+        if (!PuedeVincular || clienteVinculacion is null || !idUsuarioSeleccionado.HasValue)
             return;
-        }
 
         vinculando = true;
         mensajeVinculacion = string.Empty;
-
         try
         {
-            await UsuarioAdminService.VincularCliente(
-                idUsuarioSeleccionado.Value,
-                clienteVinculacion.IdCliente);
-
+            await UsuarioAdminService.VincularCliente(idUsuarioSeleccionado.Value, clienteVinculacion.IdCliente);
             mostrarVinculacion = false;
+            clienteVinculacion = null;
+            idUsuarioSeleccionado = null;
+            busquedaUsuario = string.Empty;
+            usuariosDisponibles.Clear();
 
-            esError = false;
-            mensaje =
-                "La cuenta se vinculó correctamente con el cliente.";
-
-            await CargarUsuarios();
+            var actualizadas = await CargarUsuarios(mostrarErrorGeneral: false);
+            esError = !actualizadas;
+            mensaje = actualizadas
+                ? "La cuenta se vinculó correctamente con el cliente."
+                : "La cuenta se vinculó, pero no se pudo actualizar el listado de usuarios. Volvé a consultarlo.";
         }
         catch (HttpRequestException ex)
         {
-            mensajeVinculacion =
-                $"No se pudo vincular la cuenta. {ex.Message}";
+            mensajeVinculacion = ex.StatusCode switch
+            {
+                System.Net.HttpStatusCode.Unauthorized => "Tu sesión venció o no está autenticada. Volvé a iniciar sesión.",
+                System.Net.HttpStatusCode.Forbidden => "No tenés permiso para vincular cuentas.",
+                System.Net.HttpStatusCode.Conflict => "La vinculación presenta un conflicto. Actualizá las cuentas y verificá la selección.",
+                _ => "No se pudo vincular la cuenta. Verificá los datos e intentá nuevamente."
+            };
         }
         catch (Exception)
         {
-            mensajeVinculacion =
-                "Ocurrió un error al vincular la cuenta.";
+            mensajeVinculacion = "Ocurrió un error al vincular la cuenta.";
         }
         finally
         {
@@ -628,10 +689,14 @@ else
 
     private void CerrarVinculacion()
     {
+        if (vinculando || cargandoUsuarios)
+            return;
         mostrarVinculacion = false;
         clienteVinculacion = null;
         idUsuarioSeleccionado = null;
+        busquedaUsuario = string.Empty;
         mensajeVinculacion = string.Empty;
+        usuariosDisponibles.Clear();
     }
 
     private void MostrarFormulario()
@@ -729,50 +794,51 @@ else
     }
 
     private void CancelarEliminar()
-{
-    idConfirmarEliminar = null;
-    LimpiarMensaje();
-}
+    {
+        idConfirmarEliminar = null;
+        LimpiarMensaje();
+    }
 
     
-private async Task Eliminar(int id)
-{
-    LimpiarMensaje();
-
-    try
+    private async Task Eliminar(int id)
     {
-        await ClienteService.Eliminar(id);
+        LimpiarMensaje();
 
-        idConfirmarEliminar = null;
-        esError = false;
-        mensaje = "El cliente se eliminó correctamente.";
+        try
+        {
+            await ClienteService.Eliminar(id);
 
-        await CargarClientes();
-    }
-    catch (HttpRequestException ex)
-        when (ex.StatusCode == System.Net.HttpStatusCode.Conflict)
-    {
-        idConfirmarEliminar = null;
-        esError = true;
-        mensaje = "No se puede eliminar este cliente porque tiene mascotas u otros registros asociados.";
-    }    
+            idConfirmarEliminar = null;
+            esError = false;
+            mensaje = "El cliente se eliminó correctamente.";
+
+            await CargarClientes();
+        }
+        catch (HttpRequestException ex)
+            when (ex.StatusCode == System.Net.HttpStatusCode.Conflict)
+        {
+            idConfirmarEliminar = null;
+            esError = true;
+            mensaje = "No se puede eliminar este cliente porque tiene mascotas u otros registros asociados.";
+        }
         catch (HttpRequestException ex)
         {
             idConfirmarEliminar = null;
             esError = true;
             mensaje = $"Error al eliminar: {ex.Message}";
         }
-    catch (Exception)
-    {
-        idConfirmarEliminar = null;
-        esError = true;
-        mensaje = "Ocurrió un error al intentar eliminar el cliente.";
+        catch (Exception)
+        {
+            idConfirmarEliminar = null;
+            esError = true;
+            mensaje = "Ocurrió un error al intentar eliminar el cliente.";
+        }
     }
-}
 
     private void CerrarFormulario()
     {
-        mostrarFormulario = false;
+        if (!guardando)
+            mostrarFormulario = false;
     }
 
     private void LimpiarMensaje()

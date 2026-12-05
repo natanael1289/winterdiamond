@@ -1,74 +1,84 @@
-﻿
-@inherits LayoutComponentBase
+﻿@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Authorization
 
-<div class="vet-shell">
+<div class="vet-shell tram-admin-shell">
+    @* El menú administrativo solo se muestra al personal autorizado. *@
+    <AuthorizeView Roles="Administrador,Recepcionista,Veterinario,Empleado" Context="sesionLateral">
+        <Authorized>
+            <aside class="vet-sidebar tram-admin-sidebar">
+                <a href="@(sesionLateral.User.IsInRole("Administrador") ? "/admin/dashboard" : "/")" class="vet-brand">
+                    <span class="vet-brand-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor" width="32" height="32">
+                            <ellipse cx="5.5" cy="8.5" rx="2.3" ry="3" transform="rotate(-25 5.5 8.5)" />
+                            <ellipse cx="10" cy="5.5" rx="2.2" ry="3" />
+                            <ellipse cx="15" cy="5.5" rx="2.2" ry="3" />
+                            <ellipse cx="19" cy="9" rx="2.2" ry="3" transform="rotate(25 19 9)" />
+                            <path d="M12 11c-3 0-4.2 2.4-6.4 4.5C2.8 19 7 22 10 20.3a4 4 0 0 1 4 0c3 1.7 7.2-1.3 4.4-4.8C16.2 13.4 15 11 12 11Z" />
+                        </svg>
+                    </span>
+                    <span><span class="vet-brand-name">Tramana</span><span class="vet-brand-subtitle">Clínica Veterinaria</span></span>
+                </a>
 
-    <aside class="vet-sidebar">
-
-        <a href="/" class="vet-brand">
-            <div class="vet-brand-icon">♡</div>
-
-            <div>
-                <div class="vet-brand-name">Tramana</div>
-                <div class="vet-brand-subtitle">
-                    Clínica Veterinaria
+                <div class="vet-sidebar-content">
+                    <NavMenu />
                 </div>
-            </div>
-        </a>
 
-        <div class="vet-sidebar-content">
-            <NavMenu />
-        </div>
-
-        <div class="vet-sidebar-footer">
-            <div class="vet-avatar">PV</div>
-            <div>
-                <div class="vet-user-name">Personal Veterinario</div>
-                <div class="vet-user-role">Sistema de Gestión</div>
-            </div>
-        </div>
-
-    </aside>
+                <div class="vet-sidebar-footer">
+                    <div class="vet-avatar">@Iniciales(sesionLateral.User.Identity?.Name)</div>
+                    <div class="tram-admin-usertext">
+                        <div class="vet-user-name">@sesionLateral.User.Identity?.Name</div>
+                        <div class="vet-user-role">@Rol(sesionLateral.User)</div>
+                    </div>
+                </div>
+            </aside>
+        </Authorized>
+    </AuthorizeView>
 
     <div class="vet-main">
-
-        <header class="vet-topbar">
-            <div>
-                <div class="vet-topbar-label">ESPACIO DE TRABAJO</div>
-               <strong> ¡Tecnología pensada para el bienestar de tu mejor amigo!</strong> 
-               <div class="vet-topbar-title">
-               
-                </div>
+        <header class="vet-topbar tram-admin-topbar">
+            <div class="tram-admin-heading">
+                <span class="vet-topbar-label">ESPACIO DE TRABAJO</span>
+                <strong class="vet-topbar-title">Panel administrativo</strong>
             </div>
 
-            <AuthorizeView>
+            <AuthorizeView Roles="Administrador,Recepcionista,Veterinario,Empleado" Context="sesion">
                 <Authorized>
-                    <div class="vet-auth-actions">
-                        @* <span class="vet-profile-dot"></span> *@
-                        <span class="vet-account-name">@context.User.Identity?.Name</span>
-                        <a href="/auth/logout" class="vet-logout-link">
-                            Cerrar sesión
-                        </a>
+                    <AdminModuleSearch />
+                    <div class="vet-auth-actions tram-admin-actions">
+                        @* Campana conectada a los turnos pendientes de la API. *@
+                        <AdminNotificaciones />
+                        <div class="tram-admin-account">
+                            <span class="vet-avatar">@Iniciales(sesion.User.Identity?.Name)</span>
+                            <span class="tram-admin-account-text"><strong>@sesion.User.Identity?.Name</strong><small>@Rol(sesion.User)</small></span>
+                        </div>
+                        <a href="/auth/logout" class="vet-logout-link">Cerrar sesión</a>
                     </div>
                 </Authorized>
                 <NotAuthorized>
-                    <a href="/login" class="vet-profile-link">
-                        <span class="vet-profile-dot"></span>
-                        Acceder
-                    </a>
+                    <AuthorizeView Context="visitante">
+                        <Authorized><a href="/" class="vet-profile-link">Volver al inicio</a></Authorized>
+                        <NotAuthorized><a href="/login" class="vet-profile-link">Acceder</a></NotAuthorized>
+                    </AuthorizeView>
                 </NotAuthorized>
             </AuthorizeView>
         </header>
 
-        <main class="vet-content">
-            @Body
-        </main>
-
-        <footer class="vet-footer">
-            Tramana · Un espacio dedicado a su bienestar, porque su salud es nuestra prioridad.
-        </footer>
-
+        @* Se renderiza una sola vez. Los permisos de cada página y API siguen siendo necesarios. *@
+        <main class="vet-content">@Body</main>
+        <footer class="vet-footer">Tramana · Un espacio dedicado a su bienestar, porque su salud es nuestra prioridad.</footer>
     </div>
-
-
 </div>
+
+@code {
+    private static string Iniciales(string? nombre)
+    {
+        var valor = nombre?.Trim() ?? string.Empty;
+        return valor.Length == 0 ? "PV" : valor[..Math.Min(2, valor.Length)].ToUpperInvariant();
+    }
+
+    private static string Rol(System.Security.Claims.ClaimsPrincipal usuario) =>
+        usuario.IsInRole("Administrador") ? "Administrador" :
+        usuario.IsInRole("Veterinario") ? "Veterinario" :
+        usuario.IsInRole("Recepcionista") ? "Recepcionista" :
+        usuario.IsInRole("Empleado") ? "Empleado" : "Personal veterinario";
+}
