@@ -4,10 +4,12 @@
 @layout Layout.PublicLayout
 @using VeterinariaWeb.Models.Producto
 @using VeterinariaWeb.Models.Carrito
+@using VeterinariaWeb.Models.Favorito
 @using VeterinariaWeb.Services
 @inject SesionService SesionService
 @inject ProductoService ProductoService
 @inject CarritoService CarritoService
+@inject FavoritoService FavoritoService
 
 <PageTitle>Productos | Tramana</PageTitle>
 
@@ -80,6 +82,12 @@
                             <h5 class="mb-3 mt-auto">
                                 @producto.PrecioVenta.ToString("C")
                             </h5>
+
+                            <button class="btn @ClaseBotonFavorito(producto.IdProducto) w-100 mb-2"
+                                    @onclick="() => AlternarFavorito(producto)"
+                                    disabled="@procesandoFavorito">
+                                @TextoBotonFavorito(producto.IdProducto)
+                            </button>
 
                             @if (producto.Disponible)
                             {
@@ -207,6 +215,7 @@
     private bool mostrarModal;
     private bool modoCantidad;
     private bool procesando;
+    private bool procesandoFavorito;
     private bool mostrarEnlaceLogin;
 
     private ProductoCatalogoDTO? productoSeleccionado;
@@ -215,6 +224,8 @@
 
     private string tituloModal = "";
     private string mensajeModal = "";
+
+    private HashSet<int> favoritosIds = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -229,6 +240,81 @@
         finally
         {
             cargando = false;
+        }
+
+        try
+        {
+            if (await SesionService.EsClienteAsync())
+            {
+                var favoritos = await FavoritoService.GetMios();
+                favoritosIds = favoritos
+                    .Select(f => f.IdProducto)
+                    .ToHashSet();
+            }
+        }
+        catch
+        {
+            favoritosIds = new HashSet<int>();
+        }
+    }
+
+    private bool EsFavorito(int idProducto) =>
+        favoritosIds.Contains(idProducto);
+
+    private string ClaseBotonFavorito(int idProducto) =>
+        EsFavorito(idProducto)
+            ? "btn-danger"
+            : "btn-outline-danger";
+
+    private string TextoBotonFavorito(int idProducto) =>
+        EsFavorito(idProducto)
+            ? "♥ Quitar de favoritos"
+            : "♡ Agregar a favoritos";
+
+    private async Task AlternarFavorito(ProductoCatalogoDTO producto)
+    {
+        if (!await SesionService.EsClienteAsync())
+        {
+            productoSeleccionado = producto;
+            tituloModal = "Iniciar sesión";
+            mensajeModal = "Para guardar productos en favoritos necesitás iniciar sesión con una cuenta de cliente.";
+            modoCantidad = false;
+            mostrarEnlaceLogin = true;
+            mostrarModal = true;
+            return;
+        }
+
+        try
+        {
+            procesandoFavorito = true;
+
+            if (EsFavorito(producto.IdProducto))
+            {
+                await FavoritoService.DeleteMio(producto.IdProducto);
+                favoritosIds.Remove(producto.IdProducto);
+            }
+            else
+            {
+                await FavoritoService.CreateMio(
+                    new FavoritoClienteCreateDTO
+                    {
+                        IdProducto = producto.IdProducto
+                    });
+
+                favoritosIds.Add(producto.IdProducto);
+            }
+        }
+        catch (Exception)
+        {
+            tituloModal = "No se pudieron actualizar tus favoritos";
+            mensajeModal = "Ocurrió un error al guardar el producto. Intentá nuevamente en unos instantes.";
+            modoCantidad = false;
+            mostrarEnlaceLogin = false;
+            mostrarModal = true;
+        }
+        finally
+        {
+            procesandoFavorito = false;
         }
     }
 

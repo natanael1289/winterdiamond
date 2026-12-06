@@ -87,7 +87,7 @@
                             </InputSelect>
 
                             <small class="text-muted">
-                                Solo se muestran turnos pendientes de consulta.
+                                Solo se muestran turnos pendientes o confirmados de consulta.
                             </small>
                         </div>
 
@@ -227,7 +227,7 @@
 
     private IEnumerable<TurnoResponseDTO> TurnosDisponibles =>
         turnos.Where(t =>
-            t.Estado == "Pendiente" &&
+            (t.Estado == "Pendiente" || t.Estado == "Confirmado") &&
             t.TipoTurno == "Consulta" &&
             t.IdVeterinario.HasValue &&
             (consulta.IdMascota == 0 ||

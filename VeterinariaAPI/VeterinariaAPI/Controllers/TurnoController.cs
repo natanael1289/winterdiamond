@@ -75,6 +75,21 @@ namespace VeterinariaAPI.Controllers
             return Ok(turno);
         }
 
+        // Confirmar un turno solicitado por el cliente.
+        [HttpPut("{id}/confirmar")]
+        [Authorize(Roles = "Recepcionista, Administrador")]
+        public async Task<IActionResult> Confirmar(int id)
+        {
+            var turno = await _service.Confirmar(id);
+
+            if (turno == null)
+                return BadRequest(
+                    "No se pudo confirmar el turno. Verificá que exista y que no esté realizado ni cancelado."
+                );
+
+            return Ok(turno);
+        }
+
         // Eliminar un turno: Generalmente una tarea exclusiva del Administrador o Recepcionista con permisos altos
         [HttpDelete("{id}")]
         [Authorize(Roles = "Administrador, Recepcionista")]

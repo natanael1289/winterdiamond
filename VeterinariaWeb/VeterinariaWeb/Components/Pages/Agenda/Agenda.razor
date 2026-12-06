@@ -65,6 +65,12 @@
             color: #fff;
         }
 
+        .tram-agenda .ag-btn.ok {
+            background: #e4f5e9;
+            border-color: #b9dfc8;
+            color: #27633d;
+        }
+
     .tram-agenda .ag-cards {
         display: grid;
         grid-template-columns: repeat(3,minmax(0,1fr));
@@ -167,6 +173,10 @@
             <button type="button" class="ag-btn" disabled="@cargando" @onclick="Cargar">Actualizar agenda ↻</button>
         </div>
     </header>
+    @if (!string.IsNullOrWhiteSpace(aviso))
+    {
+        <div class="alert @(avisoError ? "alert-danger" : "alert-success")" role="status">@aviso</div>
+    }
     <section class="ag-card">
         <div class="ag-actions mb-3">
             <button type="button" class="ag-btn" @onclick="() => MoverSemana(-7)">← Semana</button>
@@ -205,11 +215,11 @@
             <h2 class="h4">@fecha.ToString("dddd dd 'de' MMMM 'de' yyyy", cultura)</h2>
             <div style="overflow-x:auto">
                 <table class="ag-table">
-                    <thead><tr><th>Hora</th><th>Mascota</th><th>Cliente</th><th>Atención</th><th>Veterinario</th><th>Estado</th></tr></thead>
+                    <thead><tr><th>Hora</th><th>Mascota</th><th>Cliente</th><th>Atención</th><th>Veterinario</th><th>Estado</th><th>Acciones</th></tr></thead>
                     <tbody>
                         @if (DelDia.Count == 0)
                         {
-                            <tr><td colspan="6" class="text-center text-muted">No hay turnos registrados para este día.</td></tr>
+                            <tr><td colspan="7" class="text-center text-muted">No hay turnos registrados para este día.</td></tr>
                         }
                         @foreach (var t in DelDia)
                         {
@@ -220,6 +230,21 @@
                                 <td>@(string.IsNullOrWhiteSpace(t.NombreServicio) ? t.TipoTurno : t.NombreServicio)</td>
                                 <td>@(t.NombreVeterinario ?? "Sin asignar")</td>
                                 <td><span class="@ClaseEstado(t.Estado)">@t.Estado</span></td>
+                                <td>
+                                    @if (EsEstado(t, "Pendiente"))
+                                    {
+                                        <button type="button"
+                                                class="ag-btn ok"
+                                                disabled="@(confirmandoId.HasValue)"
+                                                @onclick="() => Confirmar(t)">
+                                            @(confirmandoId == t.IdTurno ? "Confirmando..." : "Confirmar")
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
                             </tr>
                         }
                     </tbody>
@@ -235,6 +260,9 @@
     private List<TurnoResponseDTO>? turnos;
     private bool cargando = true;
     private string error = string.Empty;
+    private string? aviso;
+    private bool avisoError;
+    private int? confirmandoId;
     private IEnumerable<DateTime> Semana => Enumerable.Range(0, 7).Select(i => fecha.Date.AddDays(i - (((int)fecha.DayOfWeek + 6) % 7)));
     private List<TurnoResponseDTO> DelDia => turnos?.Where(t => t.Fecha.Date == fecha.Date).OrderBy(t => t.Hora).ToList() ?? new();
     protected override async Task OnInitializedAsync() => await Cargar();
@@ -251,6 +279,43 @@
     private void Seleccionar(DateTime dia) => fecha = dia.Date;
     private void MoverSemana(int dias) => fecha = fecha.AddDays(dias);
     private void IrAHoy() => fecha = DateTime.Today;
+
+    private async Task Confirmar(TurnoResponseDTO turno)
+    {
+        if (confirmandoId.HasValue) return;
+
+        confirmandoId = turno.IdTurno;
+        aviso = null;
+
+        try
+        {
+            using var respuesta = await TurnoService.Confirmar(turno.IdTurno);
+
+            if (respuesta.IsSuccessStatusCode)
+            {
+                turno.Estado = "Confirmado";
+                avisoError = false;
+                aviso = $"Turno de {turno.NombreMascota} confirmado.";
+            }
+            else
+            {
+                var detalle = await respuesta.Content.ReadAsStringAsync();
+                avisoError = true;
+                aviso = string.IsNullOrWhiteSpace(detalle)
+                    ? "No se pudo confirmar el turno."
+                    : detalle;
+            }
+        }
+        catch (Exception)
+        {
+            avisoError = true;
+            aviso = "No se pudo confirmar el turno. Revisá la conexión.";
+        }
+        finally
+        {
+            confirmandoId = null;
+        }
+    }
     private static bool EsEstado(TurnoResponseDTO t, string estado) => string.Equals(t.Estado?.Trim(), estado, StringComparison.OrdinalIgnoreCase);
     private static string ClaseEstado(string? estado) => estado?.Trim().ToLowerInvariant() switch
     {

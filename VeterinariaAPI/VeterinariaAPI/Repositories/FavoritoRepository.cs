@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 using VeterinariaAPI.Data;
 using VeterinariaAPI.DTOs.Favorito;
 using VeterinariaAPI.Models;
@@ -14,18 +15,31 @@ namespace VeterinariaAPI.Repositories
             _context = context;
         }
 
+        private static readonly Expression<Func<Favorito, FavoritoResponseDTO>> Proyeccion =
+            f => new FavoritoResponseDTO
+            {
+                IdFavorito = f.IdFavorito,
+                IdCliente = f.IdCliente,
+                NombreCliente = f.IdClienteNavigation.Nombre
+                    + " " + f.IdClienteNavigation.Apellido,
+                IdProducto = f.IdProducto,
+                NombreProducto = f.IdProductoNavigation.Nombre,
+                PrecioVenta = f.IdProductoNavigation.PrecioVenta,
+                ImageUrl = f.IdProductoNavigation.ImageUrl
+            };
+
         public async Task<List<FavoritoResponseDTO>> GetAll()
         {
             return await _context.Favorito
-                .Select(f => new FavoritoResponseDTO
-                {
-                    IdFavorito = f.IdFavorito,
-                    IdCliente = f.IdCliente,
-                    NombreCliente = f.IdClienteNavigation.Nombre
-                        + " " + f.IdClienteNavigation.Apellido,
-                    IdProducto = f.IdProducto,
-                    NombreProducto = f.IdProductoNavigation.Nombre
-                })
+                .Select(Proyeccion)
+                .ToListAsync();
+        }
+
+        public async Task<List<FavoritoResponseDTO>> GetByCliente(int idCliente)
+        {
+            return await _context.Favorito
+                .Where(f => f.IdCliente == idCliente)
+                .Select(Proyeccion)
                 .ToListAsync();
         }
 
@@ -33,15 +47,7 @@ namespace VeterinariaAPI.Repositories
         {
             return await _context.Favorito
                 .Where(f => f.IdFavorito == id)
-                .Select(f => new FavoritoResponseDTO
-                {
-                    IdFavorito = f.IdFavorito,
-                    IdCliente = f.IdCliente,
-                    NombreCliente = f.IdClienteNavigation.Nombre
-                        + " " + f.IdClienteNavigation.Apellido,
-                    IdProducto = f.IdProducto,
-                    NombreProducto = f.IdProductoNavigation.Nombre
-                })
+                .Select(Proyeccion)
                 .FirstOrDefaultAsync();
         }
 
@@ -71,6 +77,34 @@ namespace VeterinariaAPI.Repositories
             {
                 IdCliente = dto.IdCliente,
                 IdProducto = dto.IdProducto
+            };
+
+            _context.Favorito.Add(favorito);
+            await _context.SaveChangesAsync();
+
+            return await GetById(favorito.IdFavorito);
+        }
+
+        public async Task<FavoritoResponseDTO?> CreateForCliente(
+            int idCliente, int idProducto)
+        {
+            var producto = await _context.Producto
+                .FindAsync(idProducto);
+
+            if (producto == null)
+                return null;
+
+            bool existe = await _context.Favorito.AnyAsync(f =>
+                f.IdCliente == idCliente &&
+                f.IdProducto == idProducto);
+
+            if (existe)
+                return null;
+
+            var favorito = new Favorito
+            {
+                IdCliente = idCliente,
+                IdProducto = idProducto
             };
 
             _context.Favorito.Add(favorito);
@@ -118,6 +152,22 @@ namespace VeterinariaAPI.Repositories
         public async Task<bool> Delete(int id)
         {
             var favorito = await _context.Favorito.FindAsync(id);
+
+            if (favorito == null)
+                return false;
+
+            _context.Favorito.Remove(favorito);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+        public async Task<bool> DeleteByCliente(int idCliente, int idProducto)
+        {
+            var favorito = await _context.Favorito
+                .FirstOrDefaultAsync(f =>
+                    f.IdCliente == idCliente &&
+                    f.IdProducto == idProducto);
 
             if (favorito == null)
                 return false;

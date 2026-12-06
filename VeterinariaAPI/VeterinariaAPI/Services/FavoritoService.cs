@@ -17,6 +17,11 @@ namespace VeterinariaAPI.Services
             return await _repository.GetAll();
         }
 
+        public async Task<List<FavoritoResponseDTO>> GetByCliente(int idCliente)
+        {
+            return await _repository.GetByCliente(idCliente);
+        }
+
         public async Task<FavoritoResponseDTO?> GetById(int id)
         {
             return await _repository.GetById(id);
@@ -28,6 +33,12 @@ namespace VeterinariaAPI.Services
             return await _repository.Create(dto);
         }
 
+        public async Task<FavoritoResponseDTO?> CreateForCliente(
+            int idCliente, int idProducto)
+        {
+            return await _repository.CreateForCliente(idCliente, idProducto);
+        }
+
         public async Task<FavoritoResponseDTO?> Update(
             int id, FavoritoUpdateDTO dto)
         {
@@ -37,6 +48,11 @@ namespace VeterinariaAPI.Services
         public async Task<bool> Delete(int id)
         {
             return await _repository.Delete(id);
+        }
+
+        public async Task<bool> DeleteByCliente(int idCliente, int idProducto)
+        {
+            return await _repository.DeleteByCliente(idCliente, idProducto);
         }
     }
 }

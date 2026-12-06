@@ -153,6 +153,26 @@ namespace VeterinariaAPI.Repositories
             return await GetById(id);
         }
 
+        public async Task<TurnoResponseDTO?> Confirmar(int id)
+        {
+            var turno = await _context.Turno.FindAsync(id);
+
+            if (turno == null)
+                return null;
+
+            // Un turno ya cerrado no puede volver a confirmarse.
+            if (turno.Estado == "Realizado" || turno.Estado == "Cancelado")
+                return null;
+
+            if (turno.Estado != "Confirmado")
+            {
+                turno.Estado = "Confirmado";
+                await _context.SaveChangesAsync();
+            }
+
+            return await GetById(id);
+        }
+
         public async Task<bool> Delete(int id)
         {
             var turno = await _context.Turno.FindAsync(id);

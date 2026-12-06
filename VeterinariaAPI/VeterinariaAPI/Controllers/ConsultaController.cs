@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para usar [Authorize]
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using VeterinariaAPI.DTOs.Consulta;
 using VeterinariaAPI.Services;
 
@@ -11,10 +12,14 @@ namespace VeterinariaAPI.Controllers
     public class ConsultaController : ControllerBase
     {
         private readonly ConsultaService _service;
+        private readonly ClienteService _clienteService;
 
-        public ConsultaController(ConsultaService service)
+        public ConsultaController(
+            ConsultaService service,
+            ClienteService clienteService)
         {
             _service = service;
+            _clienteService = clienteService;
         }
 
         // Ver todas las consultas: Permitido para Veterinarios, Administradores y Recepcionistas
@@ -23,6 +28,26 @@ namespace VeterinariaAPI.Controllers
         public async Task<IActionResult> GetAll()
         {
             var consultas = await _service.GetAll();
+            return Ok(consultas);
+        }
+
+        // Ver las consultas del cliente autenticado (a traves de sus mascotas)
+        [HttpGet("mis-consultas")]
+        [Authorize(Roles = "Cliente")]
+        public async Task<IActionResult> GetMisConsultas()
+        {
+            var idCliente = await ObtenerIdClienteAsync();
+
+            if (idCliente == null)
+            {
+                return NotFound(new
+                {
+                    mensaje = "No hay un perfil de cliente asociado a este usuario."
+                });
+            }
+
+            var consultas = await _service.GetByCliente(idCliente.Value);
+
             return Ok(consultas);
         }
 
@@ -87,6 +112,18 @@ namespace VeterinariaAPI.Controllers
                 return NotFound("No se pudo encontrar la consulta a eliminar.");
 
             return NoContent();
+        }
+
+        private async Task<int?> ObtenerIdClienteAsync()
+        {
+            var claim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(claim, out var userId))
+                return null;
+
+            var cliente = await _clienteService.GetForUser(userId);
+
+            return cliente?.IdCliente;
         }
     }
 }

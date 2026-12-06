@@ -1,5 +1,7 @@
 ﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using VeterinariaAPI.DTOs.ServicioMascota;
 using VeterinariaAPI.Services;
 
@@ -10,16 +12,37 @@ namespace VeterinariaAPI.Controllers;
 public class ServicioMascotaController : ControllerBase
 {
     private readonly ServicioMascotaService _service;
+    private readonly ClienteService _clienteService;
 
-    public ServicioMascotaController(ServicioMascotaService service)
+    public ServicioMascotaController(
+        ServicioMascotaService service,
+        ClienteService clienteService)
     {
         _service = service;
+        _clienteService = clienteService;
     }
 
     [HttpGet]
     public ActionResult<List<ServicioMascotaResponseDTO>> GetAll()
     {
         return Ok(_service.GetAll());
+    }
+
+    [HttpGet("mis-servicios")]
+    [Authorize(Roles = "Cliente")]
+    public async Task<ActionResult<List<ServicioMascotaResponseDTO>>> GetMisServicios()
+    {
+        var idCliente = await ObtenerIdClienteAsync();
+
+        if (idCliente == null)
+        {
+            return NotFound(new
+            {
+                mensaje = "No hay un perfil de cliente asociado a este usuario."
+            });
+        }
+
+        return Ok(_service.GetByCliente(idCliente.Value));
     }
 
     [HttpGet("{id}")]
@@ -93,5 +116,17 @@ public class ServicioMascotaController : ControllerBase
         _service.Delete(id);
 
         return NoContent();
+    }
+
+    private async Task<int?> ObtenerIdClienteAsync()
+    {
+        var claim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(claim, out var userId))
+            return null;
+
+        var cliente = await _clienteService.GetForUser(userId);
+
+        return cliente?.IdCliente;
     }
 }

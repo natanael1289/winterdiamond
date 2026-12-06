@@ -47,6 +47,15 @@
         </div>
     }
 
+    @if (!string.IsNullOrWhiteSpace(mensajeExito))
+    {
+        <div class="alert alert-success alert-dismissible mb-3">
+            @mensajeExito
+            <button type="button" class="btn-close"
+                    @onclick="() => mensajeExito = null"></button>
+        </div>
+    }
+
     <div class="card mb-3">
         <div class="card-body">
             <div class="row g-3">
@@ -195,6 +204,16 @@
                                 {
                                     <td>
                                         <div class="btn-list justify-content-end">
+                                            @if (string.Equals(turno.Estado?.Trim(), "Pendiente", StringComparison.OrdinalIgnoreCase))
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-success"
+                                                        disabled="@(confirmandoId.HasValue)"
+                                                        @onclick="() => ConfirmarTurno(turno)">
+                                                    @(confirmandoId == turno.IdTurno ? "Confirmando..." : "Confirmar")
+                                                </button>
+                                            }
+
                                             <button type="button"
                                                     class="btn btn-sm btn-outline-primary"
                                                     @onclick="() => EditarTurno(turno.IdTurno)">
@@ -283,7 +302,9 @@
     private bool eliminando = false;
 
     private string? mensaje;
+    private string? mensajeExito;
     private TurnoResponseDTO? turnoAEliminar;
+    private int? confirmandoId;
 
     private bool PuedeGestionar =>
         usuarioActual?.IsInRole("Recepcionista") == true ||
@@ -294,6 +315,7 @@
     private readonly string[] Estados =
 {
     "Pendiente",
+    "Confirmado",
     "Realizado",
     "Cancelado"
 };
@@ -367,6 +389,42 @@
         Navigation.NavigateTo($"/admin/turnos/editar/{id}");
     }
 
+    private async Task ConfirmarTurno(TurnoResponseDTO turno)
+    {
+        if (confirmandoId.HasValue)
+            return;
+
+        confirmandoId = turno.IdTurno;
+        mensaje = null;
+        mensajeExito = null;
+
+        try
+        {
+            using var respuesta = await TurnoService.Confirmar(turno.IdTurno);
+
+            if (respuesta.IsSuccessStatusCode)
+            {
+                turno.Estado = "Confirmado";
+                mensajeExito = $"El turno de {turno.NombreMascota} quedó confirmado.";
+            }
+            else
+            {
+                var detalle = await respuesta.Content.ReadAsStringAsync();
+                mensaje = string.IsNullOrWhiteSpace(detalle)
+                    ? "No se pudo confirmar el turno."
+                    : detalle;
+            }
+        }
+        catch (Exception ex)
+        {
+            mensaje = $"Ocurrió un error al confirmar el turno: {ex.Message}";
+        }
+        finally
+        {
+            confirmandoId = null;
+        }
+    }
+
     private void SolicitarEliminar(TurnoResponseDTO turno)
     {
         turnoAEliminar = turno;
@@ -424,6 +482,7 @@
         return estado switch
         {
             "Pendiente" => "badge bg-yellow-lt",
+            "Confirmado" => "badge bg-teal-lt",
             "Realizado" => "badge bg-green-lt",
             "Cancelado" => "badge bg-red-lt",
             _ => "badge bg-secondary-lt"

@@ -73,4 +73,14 @@ public class ClienteSaludController : ControllerBase
                 return StatusCode(201, resultado.Turno);
             return StatusCode(resultado.Estado, new { mensaje = resultado.Mensaje });
         });
+
+    [HttpPut("Turno/mi-turno/{id:int}/cancelar")]
+    public Task<IActionResult> CancelarTurno(int id) =>
+        ConCliente(async idCliente =>
+        {
+            var resultado = await _service.Cancelar(idCliente, id);
+            if (resultado.Turno is not null)
+                return Ok(resultado.Turno);
+            return StatusCode(resultado.Estado, new { mensaje = resultado.Mensaje });
+        });
 }

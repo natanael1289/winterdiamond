@@ -1,5 +1,6 @@
-﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using VeterinariaAPI.DTOs.Favorito;
 using VeterinariaAPI.Services;
 
@@ -7,17 +8,21 @@ namespace VeterinariaAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize] // Exige que cualquier petición tenga un token JWT válido por defecto
+    [Authorize]
     public class FavoritoController : ControllerBase
     {
         private readonly FavoritoService _service;
+        private readonly ClienteService _clienteService;
 
-        public FavoritoController(FavoritoService service)
+        public FavoritoController(
+            FavoritoService service,
+            ClienteService clienteService)
         {
             _service = service;
+            _clienteService = clienteService;
         }
 
-        // Ver todos los favoritos: Tarea de supervisión para Recepcionistas y Administradores
+        // Ver todos los favoritos: supervision para Recepcionistas y Administradores
         [HttpGet]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<ActionResult<List<FavoritoResponseDTO>>> GetAll()
@@ -26,30 +31,48 @@ namespace VeterinariaAPI.Controllers
             return Ok(favoritos);
         }
 
-        // Ver un favorito específico por ID: Accesible para Clientes y Personal autorizado
-        [HttpGet("{id}")]
-        [Authorize(Roles = "Cliente, Recepcionista, Administrador")]
+        // Ver los favoritos del cliente autenticado
+        [HttpGet("mios")]
+        [Authorize(Roles = "Cliente")]
+        public async Task<ActionResult<List<FavoritoResponseDTO>>> GetMios()
+        {
+            var idCliente = await ObtenerIdClienteAsync();
+
+            if (idCliente == null)
+            {
+                return NotFound(new
+                {
+                    mensaje = "No hay un perfil de cliente asociado a este usuario."
+                });
+            }
+
+            return Ok(await _service.GetByCliente(idCliente.Value));
+        }
+
+        // Ver un favorito especifico por ID
+        [HttpGet("{id:int}")]
+        [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<ActionResult<FavoritoResponseDTO>> GetById(int id)
         {
             var favorito = await _service.GetById(id);
 
             if (favorito == null)
-                return NotFound("No se encontró el favorito.");
+                return NotFound("No se encontro el favorito.");
 
             return Ok(favorito);
         }
 
-        // Agregar un producto a favoritos: Permitido para Clientes y Personal
+        // Agregar un producto a favoritos (uso interno / soporte)
         [HttpPost]
-        [Authorize(Roles = "Cliente, Recepcionista, Administrador")]
+        [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<ActionResult<FavoritoResponseDTO>> Create(
-            [FromBody] FavoritoCreateDTO dto) // <-- Se añade [FromBody] explícitamente
+            [FromBody] FavoritoCreateDTO dto)
         {
             var favorito = await _service.Create(dto);
 
             if (favorito == null)
                 return BadRequest(
-                    "El cliente o el producto no existen, o el producto ya está en favoritos.");
+                    "El cliente o el producto no existen, o el producto ya esta en favoritos.");
 
             return CreatedAtAction(
                 nameof(GetById),
@@ -57,32 +80,97 @@ namespace VeterinariaAPI.Controllers
                 favorito);
         }
 
-        // Actualizar un favorito: Permitido para Clientes y Personal autorizado
-        [HttpPut("{id}")]
-        [Authorize(Roles = "Cliente, Recepcionista, Administrador")]
+        // Agregar un producto a los favoritos del cliente autenticado
+        [HttpPost("mi-favorito")]
+        [Authorize(Roles = "Cliente")]
+        public async Task<ActionResult<FavoritoResponseDTO>> CreateMio(
+            [FromBody] FavoritoClienteCreateDTO dto)
+        {
+            var idCliente = await ObtenerIdClienteAsync();
+
+            if (idCliente == null)
+            {
+                return NotFound(new
+                {
+                    mensaje = "No hay un perfil de cliente asociado a este usuario."
+                });
+            }
+
+            var favorito = await _service.CreateForCliente(
+                idCliente.Value, dto.IdProducto);
+
+            if (favorito == null)
+                return BadRequest(
+                    "El producto no existe o ya esta en favoritos.");
+
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = favorito.IdFavorito },
+                favorito);
+        }
+
+        // Actualizar un favorito (uso interno / soporte)
+        [HttpPut("{id:int}")]
+        [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<ActionResult<FavoritoResponseDTO>> Update(
-            int id, [FromBody] FavoritoUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
+            int id, [FromBody] FavoritoUpdateDTO dto)
         {
             var favorito = await _service.Update(id, dto);
 
             if (favorito == null)
                 return BadRequest(
-                    "No se encontró el favorito, el cliente o el producto, o la combinación ya existe.");
+                    "No se encontro el favorito, el cliente o el producto, o la combinacion ya existe.");
 
             return Ok(favorito);
         }
 
-        // Eliminar un favorito: Permitido para el Cliente (quitar de favoritos) o el Personal
-        [HttpDelete("{id}")]
-        [Authorize(Roles = "Cliente, Recepcionista, Administrador")]
+        // Eliminar un favorito (uso interno / soporte)
+        [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Delete(int id)
         {
             bool eliminado = await _service.Delete(id);
 
             if (!eliminado)
-                return NotFound("No se encontró el favorito.");
+                return NotFound("No se encontro el favorito.");
 
             return NoContent();
+        }
+
+        // Quitar un producto de los favoritos del cliente autenticado
+        [HttpDelete("mi-favorito/{idProducto:int}")]
+        [Authorize(Roles = "Cliente")]
+        public async Task<IActionResult> DeleteMio(int idProducto)
+        {
+            var idCliente = await ObtenerIdClienteAsync();
+
+            if (idCliente == null)
+            {
+                return NotFound(new
+                {
+                    mensaje = "No hay un perfil de cliente asociado a este usuario."
+                });
+            }
+
+            bool eliminado = await _service.DeleteByCliente(
+                idCliente.Value, idProducto);
+
+            if (!eliminado)
+                return NotFound("El producto no estaba en favoritos.");
+
+            return NoContent();
+        }
+
+        private async Task<int?> ObtenerIdClienteAsync()
+        {
+            var claim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(claim, out var userId))
+                return null;
+
+            var cliente = await _clienteService.GetForUser(userId);
+
+            return cliente?.IdCliente;
         }
     }
 }

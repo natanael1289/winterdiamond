@@ -56,6 +56,28 @@ namespace VeterinariaAPI.Repositories
         }
 
 
+        public async Task<List<ConsultaResponseDTO>> GetByCliente(int idCliente)
+        {
+            return await _context.Consulta
+                .Where(c => c.IdMascotaNavigation.IdCliente == idCliente)
+                .OrderByDescending(c => c.Fecha)
+                .Select(c => new ConsultaResponseDTO
+                {
+                    IdConsulta = c.IdConsulta,
+                    Fecha = c.Fecha,
+                    Motivo = c.Motivo,
+                    Diagnostico = c.Diagnostico,
+                    Tratamiento = c.Tratamiento,
+                    Observaciones = c.Observaciones,
+                    Precio = c.Precio,
+                    IdMascota = c.IdMascota,
+                    IdVeterinario = c.IdVeterinario,
+                    IdTipoConsulta = c.IdTipoConsulta,
+                    IdTurno = c.IdTurno
+                })
+                .ToListAsync();
+        }
+
         public async Task<ConsultaResponseDTO?> Create(
             ConsultaCreateDTO dto)
         {
@@ -91,8 +113,9 @@ namespace VeterinariaAPI.Repositories
                 if (turnoAsociado.TipoTurno != "Consulta")
                     return null;
 
-                // Solamente se permiten turnos pendientes.
-                if (turnoAsociado.Estado != "Pendiente")
+                // Solamente se permiten turnos pendientes o confirmados.
+                if (turnoAsociado.Estado != "Pendiente" &&
+                    turnoAsociado.Estado != "Confirmado")
                     return null;
 
                 // La mascota debe coincidir con la del turno.
@@ -215,7 +238,9 @@ namespace VeterinariaAPI.Repositories
                 bool esElMismoTurno =
                     consulta.IdTurno == dto.IdTurno;
 
-                if (!esElMismoTurno && turnoNuevo.Estado != "Pendiente")
+                if (!esElMismoTurno &&
+                    turnoNuevo.Estado != "Pendiente" &&
+                    turnoNuevo.Estado != "Confirmado")
                     return null;
 
                 // Comprobamos que no esté asociado a otra consulta.

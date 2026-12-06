@@ -49,6 +49,11 @@ public sealed class AuthenticatedApiClient
         return SendAsync(HttpMethod.Put, requestUri, value);
     }
 
+    public Task<HttpResponseMessage> PutAsync(string requestUri)
+    {
+        return SendAsync(HttpMethod.Put, requestUri);
+    }
+
     public Task<HttpResponseMessage> DeleteAsync(string requestUri)
     {
         return SendAsync(HttpMethod.Delete, requestUri);

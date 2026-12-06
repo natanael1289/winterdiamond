@@ -76,4 +76,31 @@ public class ClienteSaludService
             ? (409, "No se pudo reservar ese horario. Elegí otro o revisá los datos.", null)
             : (201, "Solicitud registrada.", nuevo);
     }
+
+    public async Task<(int Estado, string Mensaje, TurnoResponseDTO? Turno)> Cancelar(
+        int idCliente, int idTurno)
+    {
+        var turno = await _repository.GetTurnoDelCliente(idCliente, idTurno);
+
+        // Un turno ajeno y uno inexistente reciben la misma respuesta.
+        if (turno is null)
+            return (404, "No se encontró el turno.", null);
+
+        if (turno.Estado == "Cancelado")
+            return (400, "El turno ya está cancelado.", null);
+
+        if (turno.Estado == "Realizado")
+            return (400, "No se puede cancelar un turno ya realizado.", null);
+
+        if (turno.Fecha.Date + turno.Hora <= DateTime.Now)
+            return (400, "Solo podés cancelar turnos futuros.", null);
+
+        if (await _repository.TieneConsulta(idTurno))
+            return (409, "No se puede cancelar un turno que ya tiene una consulta asociada.", null);
+
+        turno.Estado = "Cancelado";
+        await _repository.SaveChanges();
+
+        return (200, "Turno cancelado.", await _turnos.GetById(idTurno));
+    }
 }

@@ -25,6 +25,17 @@ public class ConsultaService
             ?? new List<ConsultaResponseDTO>();
     }
 
+    public async Task<List<ConsultaResponseDTO>> GetMisConsultas()
+    {
+        using var response = await _api.GetAsync("api/Consulta/mis-consultas");
+
+        await VerificarRespuesta(response);
+
+        return await response.Content
+            .ReadFromJsonAsync<List<ConsultaResponseDTO>>()
+            ?? new List<ConsultaResponseDTO>();
+    }
+
     public async Task<ConsultaResponseDTO?> GetById(int id)
     {
         using var response = await _api.GetAsync($"api/Consulta/{id}");

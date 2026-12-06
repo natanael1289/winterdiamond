@@ -1,0 +1,305 @@
+@page "/cliente/favoritos"
+@rendermode InteractiveServer
+@layout PublicLayout
+@attribute [Authorize(Roles = "Cliente")]
+
+@using Microsoft.AspNetCore.Authorization
+@using VeterinariaWeb.Models.Favorito
+@using VeterinariaWeb.Models.Carrito
+@using VeterinariaWeb.Services
+@inject FavoritoService FavoritoService
+@inject CarritoService CarritoService
+@inject NavigationManager Navigation
+
+<PageTitle>Mis favoritos | Tramana</PageTitle>
+
+<div class="container py-5">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="mb-1">Mis favoritos</h1>
+            <p class="text-muted mb-0">
+                Guardá los productos que te interesan para encontrarlos más rápido.
+            </p>
+        </div>        
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border" role="status"></div>
+            <p class="mt-3">Cargando tus favoritos...</p>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(error))
+    {
+        <div class="alert alert-danger">@error</div>
+
+        <button class="btn btn-primary" @onclick="CargarFavoritos">
+            Intentar nuevamente
+        </button>
+    }
+    else if (favoritos.Count == 0)
+    {
+        <div class="text-center py-5">
+            <h3>Todavía no tenés favoritos</h3>
+            <p class="text-muted">
+                Cuando guardes un producto desde el catálogo, aparecerá acá.
+            </p>
+
+            <button class="btn btn-primary mt-3" @onclick="IrAlCatalogo">
+                Explorar productos
+            </button>
+        </div>
+    }
+    else
+    {
+        @if (!string.IsNullOrWhiteSpace(mensajeExito))
+        {
+            <div class="alert alert-success">@mensajeExito</div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(errorCompra))
+        {
+            <div class="alert alert-danger">@errorCompra</div>
+        }
+
+        <div class="row g-4">
+            @foreach (var favorito in favoritos)
+            {
+                <div class="col-12 col-sm-6 col-lg-4 col-xl-3" @key="favorito.IdFavorito">
+                    <div class="card h-100 shadow-sm">
+
+                        <div class="favorito-imagen-container">
+                            @if (!string.IsNullOrWhiteSpace(favorito.ImageUrl))
+                            {
+                                <img src="@favorito.ImageUrl"
+                                     alt="@favorito.NombreProducto"
+                                     class="favorito-imagen" />
+                            }
+                            else
+                            {
+                                <div class="favorito-imagen-placeholder">
+                                    <span>🐾</span>
+                                    <small>Sin imagen</small>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">@favorito.NombreProducto</h5>
+
+                            <h5 class="mb-3 mt-auto">
+                                @favorito.PrecioVenta.ToString("C")
+                            </h5>
+
+                            <div class="mb-2">
+                                <label class="form-label small mb-1">Cantidad</label>
+                                <input type="number"
+                                       class="form-control form-control-sm"
+                                       min="1"
+                                       value="@ObtenerCantidad(favorito.IdProducto)"
+                                       disabled="@(productoProcesando.HasValue)"
+                                       @onchange="e => CambiarCantidad(favorito.IdProducto, e.Value?.ToString())" />
+                            </div>
+
+                            <button class="btn btn-primary w-100 mb-2"
+                                    disabled="@(productoProcesando.HasValue || procesando)"
+                                    @onclick="() => AgregarAlCarrito(favorito, false)">
+                                @(productoProcesando == favorito.IdProducto
+                                    ? "Agregando..."
+                                    : "Agregar al carrito")
+                            </button>                            
+
+                            <button class="btn btn-outline-danger w-100"
+                                    disabled="@(procesando || productoProcesando.HasValue)"
+                                    @onclick="() => QuitarFavorito(favorito)">
+                                Quitar de favoritos
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <p class="text-muted mt-4 mb-0">
+            Tenés @favoritos.Count producto(s) guardado(s).
+        </p>
+    }
+</div>
+
+<style>
+    .favorito-imagen-container {
+        width: 100%;
+        height: 210px;
+        background-color: #f8f6fb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border-radius: 8px 8px 0 0;
+    }
+
+    .favorito-imagen {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 12px;
+    }
+
+    .favorito-imagen-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: #8772B5;
+    }
+
+        .favorito-imagen-placeholder span {
+            font-size: 42px;
+        }
+
+        .favorito-imagen-placeholder small {
+            color: #888;
+        }
+</style>
+
+@code {
+    private List<FavoritoResponseDTO> favoritos = new();
+
+    private bool cargando = true;
+    private bool procesando;
+    private int? productoProcesando;
+    private string? error;
+    private string? errorCompra;
+    private string? mensajeExito;
+
+    private Dictionary<int, int> cantidades = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarFavoritos();
+    }
+
+    private async Task CargarFavoritos()
+    {
+        try
+        {
+            cargando = true;
+            error = null;
+
+            favoritos = await FavoritoService.GetMios();
+
+            cantidades = favoritos.ToDictionary(
+                f => f.IdProducto,
+                _ => 1);
+        }
+        catch (Exception ex)
+        {
+            error = "No se pudieron cargar tus favoritos: " + ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task QuitarFavorito(FavoritoResponseDTO favorito)
+    {
+        try
+        {
+            procesando = true;
+            errorCompra = null;
+            mensajeExito = null;
+
+            await FavoritoService.DeleteMio(favorito.IdProducto);
+
+            favoritos.Remove(favorito);
+
+            mensajeExito =
+                $"{favorito.NombreProducto} se quitó de tus favoritos.";
+        }
+        catch (Exception)
+        {
+            errorCompra =
+                "No se pudo quitar el producto de favoritos. Intentá nuevamente.";
+        }
+        finally
+        {
+            procesando = false;
+        }
+    }
+
+    private int ObtenerCantidad(int idProducto)
+    {
+        return cantidades.TryGetValue(idProducto, out int cantidad)
+            && cantidad > 0
+                ? cantidad
+                : 1;
+    }
+
+    private void CambiarCantidad(int idProducto, string? valor)
+    {
+        if (int.TryParse(valor, out int cantidad) && cantidad > 0)
+            cantidades[idProducto] = cantidad;
+        else
+            cantidades[idProducto] = 1;
+    }
+
+    private async Task AgregarAlCarrito(
+        FavoritoResponseDTO favorito,
+        bool irACheckout)
+    {
+        if (productoProcesando.HasValue)
+            return;
+
+        int cantidad = ObtenerCantidad(favorito.IdProducto);
+
+        try
+        {
+            productoProcesando = favorito.IdProducto;
+            errorCompra = null;
+            mensajeExito = null;
+
+            await CarritoService.AgregarProducto(
+                new DetalleCarritoClienteCreateDTO
+                {
+                    IdProducto = favorito.IdProducto,
+                    Cantidad = cantidad
+                });
+
+            if (irACheckout)
+            {
+                Navigation.NavigateTo("/checkout");
+                return;
+            }
+
+            mensajeExito =
+                $"Se agregó {cantidad} unidad(es) de " +
+                $"{favorito.NombreProducto} al carrito.";
+
+            cantidades[favorito.IdProducto] = 1;
+        }
+        catch (Exception)
+        {
+            errorCompra =
+                "No se pudo agregar el producto al carrito. " +
+                "Verificá el stock disponible e intentá nuevamente.";
+        }
+        finally
+        {
+            productoProcesando = null;
+        }
+    }
+
+    private void IrAlCarrito()
+    {
+        Navigation.NavigateTo("/carrito");
+    }
+
+    private void IrAlCatalogo()
+    {
+        Navigation.NavigateTo("/productos");
+    }
+}

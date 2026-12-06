@@ -23,6 +23,11 @@ public class ServicioMascotaService
         return _repository.GetById(id);
     }
 
+    public List<ServicioMascotaResponseDTO> GetByCliente(int idCliente)
+    {
+        return _repository.GetByCliente(idCliente);
+    }
+
     public bool ReferenciasValidas(
         int idMascota, int idServicio, int idEmpleado)
     {

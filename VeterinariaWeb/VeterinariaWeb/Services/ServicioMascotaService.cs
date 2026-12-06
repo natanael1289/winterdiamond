@@ -19,6 +19,12 @@ public class ServicioMascotaService
             "api/ServicioMascota") ?? new List<ServicioMascotaResponseDTO>();
     }
 
+    public async Task<List<ServicioMascotaResponseDTO>> GetMisServicios()
+    {
+        return await _api.GetFromJsonAsync<List<ServicioMascotaResponseDTO>>(
+            "api/ServicioMascota/mis-servicios") ?? new List<ServicioMascotaResponseDTO>();
+    }
+
     public async Task<ServicioMascotaResponseDTO?> GetById(int id)
     {
         return await _api.GetFromJsonAsync<ServicioMascotaResponseDTO>(

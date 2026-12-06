@@ -19,6 +19,32 @@ namespace VeterinariaAPI.Migrations
                 .HasAnnotation("ProductVersion", "10.0.12")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
+            modelBuilder.Entity("VeterinariaAPI.Models.Cargo", b =>
+                {
+                    b.Property<int>("IdCargo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(250)
+                        .HasColumnType("varchar(250)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.HasKey("IdCargo");
+
+                    b.HasAlternateKey("Nombre")
+                        .HasName("UQ_Cargo_Nombre");
+
+                    b.ToTable("cargo");
+                });
+
             modelBuilder.Entity("VeterinariaAPI.Models.Carrito", b =>
                 {
                     b.Property<int>("IdCarrito")
@@ -394,6 +420,8 @@ namespace VeterinariaAPI.Migrations
 
                     b.HasKey("IdEmpleado")
                         .HasName("PRIMARY");
+
+                    b.HasIndex("Cargo");
 
                     b.HasIndex(new[] { "Documento" }, "Documento")
                         .IsUnique()
@@ -1084,6 +1112,17 @@ namespace VeterinariaAPI.Migrations
                     b.Navigation("IdVentaNavigation");
                 });
 
+            modelBuilder.Entity("VeterinariaAPI.Models.Empleado", b =>
+                {
+                    b.HasOne("VeterinariaAPI.Models.Cargo", null)
+                        .WithMany("Empleados")
+                        .HasForeignKey("Cargo")
+                        .HasPrincipalKey("Nombre")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Empleado_Cargo");
+                });
+
             modelBuilder.Entity("VeterinariaAPI.Models.Favorito", b =>
                 {
                     b.HasOne("VeterinariaAPI.Models.Cliente", "IdClienteNavigation")
@@ -1267,6 +1306,11 @@ namespace VeterinariaAPI.Migrations
                         .HasConstraintName("FK_Veterinario_Empleado");
 
                     b.Navigation("IdEmpleadoNavigation");
+                });
+
+            modelBuilder.Entity("VeterinariaAPI.Models.Cargo", b =>
+                {
+                    b.Navigation("Empleados");
                 });
 
             modelBuilder.Entity("VeterinariaAPI.Models.Carrito", b =>

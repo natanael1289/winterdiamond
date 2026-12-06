@@ -4,6 +4,7 @@ using VeterinariaAPI.DTOs.Turno;
 using VeterinariaAPI.DTOs.Vacunacion;
 using VeterinariaAPI.DTOs.Receta;
 using VeterinariaAPI.DTOs.DetalleReceta;
+using VeterinariaAPI.Models;
 
 namespace VeterinariaAPI.Repositories;
 
@@ -43,6 +44,16 @@ public class ClienteSaludRepository
                         + t.IdVeterinarioNavigation.IdEmpleadoNavigation.Apellido : null
             }).ToListAsync();
     }
+
+    public Task<Turno?> GetTurnoDelCliente(int idCliente, int idTurno) =>
+        _context.Turno.FirstOrDefaultAsync(t =>
+            t.IdTurno == idTurno &&
+            t.IdMascotaNavigation.IdCliente == idCliente);
+
+    public Task<bool> TieneConsulta(int idTurno) =>
+        _context.Consulta.AnyAsync(c => c.IdTurno == idTurno);
+
+    public Task SaveChanges() => _context.SaveChangesAsync();
 
     public Task<List<VacunacionResponseDTO>> GetVacunaciones(int idCliente)
     {

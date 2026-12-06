@@ -11,5 +11,9 @@
         public int IdProducto { get; set; }
 
         public string NombreProducto { get; set; } = null!;
+
+        public decimal PrecioVenta { get; set; }
+
+        public string? ImageUrl { get; set; }
     }
 }

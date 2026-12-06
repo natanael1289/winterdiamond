@@ -23,6 +23,16 @@ public class MascotaService
                ?? new List<MascotaResponseDTO>();
     }
 
+    public async Task<List<MascotaResponseDTO>> GetMisMascotas()
+    {
+        using var response = await _api.GetAsync("api/Mascota/mis-mascotas");
+
+        await VerificarRespuesta(response);
+
+        return await response.Content.ReadFromJsonAsync<List<MascotaResponseDTO>>()
+               ?? new List<MascotaResponseDTO>();
+    }
+
     public async Task<MascotaResponseDTO?> GetById(int id)
     {
         using var response = await _api.GetAsync($"api/Mascota/{id}");

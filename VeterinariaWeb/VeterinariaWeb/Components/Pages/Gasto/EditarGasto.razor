@@ -1,0 +1,201 @@
+@page "/admin/gastos/editar/{Id:int}"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador")]
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using VeterinariaWeb.Models.Gasto
+@using VeterinariaWeb.Services
+@inject GastoService GastoService
+@inject NavigationManager Navigation
+
+<PageTitle>Editar gasto</PageTitle>
+
+<div class="container-xl">
+    <div class="page-header mb-4">
+        <div>
+            <h2 class="page-title">Editar gasto</h2>
+            <div class="text-secondary">
+                Modificá los datos del gasto seleccionado.
+            </div>
+        </div>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center p-4">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-secondary mt-2">Cargando gasto...</p>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorCarga))
+    {
+        <div class="alert alert-danger">@errorCarga</div>
+
+        <button class="btn btn-secondary" @onclick="Volver">
+            Volver al listado
+        </button>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body">
+                <EditForm Model="gastoEditar" OnValidSubmit="GuardarCambios">
+                    <DataAnnotationsValidator />
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Fecha *</label>
+                            <InputDate class="form-control"
+                                       @bind-Value="gastoEditar.Fecha" />
+                            <ValidationMessage For="@(() => gastoEditar.Fecha)" />
+                        </div>
+
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label">Tipo de gasto *</label>
+                            <InputSelect class="form-select"
+                                         @bind-Value="gastoEditar.TipoGasto">
+                                <option value="">Seleccioná un tipo</option>
+                                @foreach (var tipo in TiposGasto)
+                                {
+                                    <option value="@tipo">@tipo</option>
+                                }
+                                @if (!TiposGasto.Contains(gastoEditar.TipoGasto))
+                                {
+                                    <option value="@gastoEditar.TipoGasto">
+                                        @gastoEditar.TipoGasto
+                                    </option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="@(() => gastoEditar.TipoGasto)" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Concepto *</label>
+                        <InputText class="form-control"
+                                   @bind-Value="gastoEditar.Concepto" />
+                        <ValidationMessage For="@(() => gastoEditar.Concepto)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Importe *</label>
+                        <InputNumber class="form-control"
+                                     @bind-Value="gastoEditar.Importe"
+                                     step="0.01"
+                                     min="0.01" />
+                        <ValidationMessage For="@(() => gastoEditar.Importe)" />
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(error))
+                    {
+                        <div class="alert alert-danger">@error</div>
+                    }
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button"
+                                class="btn btn-secondary"
+                                @onclick="Volver">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                disabled="@guardando">
+                            @(guardando ? "Guardando..." : "Guardar cambios")
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private GastoUpdateDTO gastoEditar = new();
+
+    private bool cargando = true;
+    private bool guardando;
+
+    private string? error;
+    private string? errorCarga;
+
+    private static readonly string[] TiposGasto =
+    {
+        "Insumos",
+        "Servicios",
+        "Sueldos",
+        "Mantenimiento",
+        "Impuestos",
+        "Alquiler",
+        "Marketing",
+        "Otros"
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarGasto();
+    }
+
+    private async Task CargarGasto()
+    {
+        try
+        {
+            cargando = true;
+            errorCarga = null;
+
+            var gasto = await GastoService.GetById(Id);
+
+            if (gasto == null)
+            {
+                errorCarga = "No se encontró el gasto solicitado.";
+                return;
+            }
+
+            gastoEditar = new GastoUpdateDTO
+            {
+                Fecha = gasto.Fecha,
+                Concepto = gasto.Concepto,
+                Importe = gasto.Importe,
+                TipoGasto = gasto.TipoGasto
+            };
+        }
+        catch (Exception ex)
+        {
+            errorCarga = "Error al cargar el gasto: " + ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task GuardarCambios()
+    {
+        try
+        {
+            guardando = true;
+            error = null;
+
+            await GastoService.Update(Id, gastoEditar);
+
+            Navigation.NavigateTo("/admin/gastos");
+        }
+        catch (Exception ex)
+        {
+            error = "No se pudieron guardar los cambios: " + ex.Message;
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/admin/gastos");
+    }
+}

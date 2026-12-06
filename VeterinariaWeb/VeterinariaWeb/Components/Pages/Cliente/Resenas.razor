@@ -1,0 +1,504 @@
+@page "/cliente/resenas"
+@rendermode InteractiveServer
+@layout PublicLayout
+@attribute [Authorize(Roles = "Cliente")]
+
+@using Microsoft.AspNetCore.Authorization
+@using VeterinariaWeb.Models.Mascota
+@using VeterinariaWeb.Models.Consulta
+@using VeterinariaWeb.Models.ServicioMascota
+@using VeterinariaWeb.Models.Resena
+@using VeterinariaWeb.Services
+@inject ResenaService ResenaService
+@inject ConsultaService ConsultaService
+@inject ServicioMascotaService ServicioMascotaService
+@inject MascotaService MascotaService
+
+<PageTitle>Mis reseñas | Tramana</PageTitle>
+
+<div class="container py-5">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="mb-1">Mis reseñas</h1>
+            <p class="text-muted mb-0">
+                Contanos cómo fue tu experiencia con nuestras consultas y servicios.
+            </p>
+        </div>
+
+        <button class="btn btn-primary"
+                @onclick="AbrirFormularioNuevo"
+                disabled="@cargando">
+            + Nueva reseña
+        </button>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border" role="status"></div>
+            <p class="mt-3">Cargando tus reseñas...</p>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(error))
+    {
+        <div class="alert alert-danger">@error</div>
+
+        <button class="btn btn-primary" @onclick="CargarDatos">
+            Intentar nuevamente
+        </button>
+    }
+    else
+    {
+        @if (mostrarFormulario)
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h4 class="card-title">
+                        @(editandoId.HasValue ? "Editar reseña" : "Nueva reseña")
+                    </h4>
+
+                    <p class="text-muted">
+                        Elegí una consulta o un servicio que ya realizaste con tu mascota.
+                    </p>
+
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <label class="form-label">Consulta o servicio *</label>
+                            <select class="form-select" @bind="referenciaSeleccionada">
+                                <option value="">Seleccioná una opción</option>
+
+                                @if (Referencias.Any(r => r.Tipo == "Servicio"))
+                                {
+                                    <optgroup label="Servicios">
+                                        @foreach (var referencia in Referencias.Where(r => r.Tipo == "Servicio"))
+                                        {
+                                            <option value="@referencia.Valor">@referencia.Descripcion</option>
+                                        }
+                                    </optgroup>
+                                }
+
+                                @if (Referencias.Any(r => r.Tipo == "Consulta"))
+                                {
+                                    <optgroup label="Consultas">
+                                        @foreach (var referencia in Referencias.Where(r => r.Tipo == "Consulta"))
+                                        {
+                                            <option value="@referencia.Valor">@referencia.Descripcion</option>
+                                        }
+                                    </optgroup>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-5">
+                            <label class="form-label">Calificación *</label>
+                            <select class="form-select" @bind="calificacion">
+                                @for (int i = 5; i >= 1; i--)
+                                {
+                                    <option value="@i">@Estrellas(i) (@i)</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Comentario</label>
+                            <textarea class="form-control"
+                                      rows="3"
+                                      maxlength="1000"
+                                      placeholder="Contanos tu experiencia..."
+                                      @bind="comentario"></textarea>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(errorFormulario))
+                    {
+                        <div class="alert alert-danger mt-3 mb-0">
+                            @errorFormulario
+                        </div>
+                    }
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <button class="btn btn-secondary"
+                                @onclick="CerrarFormulario"
+                                disabled="@guardando">
+                            Cancelar
+                        </button>
+
+                        <button class="btn btn-primary"
+                                @onclick="GuardarResena"
+                                disabled="@guardando">
+                            @(guardando ? "Guardando..." : "Guardar reseña")
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (resenas.Count == 0)
+        {
+            <div class="text-center py-5">
+                <h3>Todavía no escribiste reseñas</h3>
+                <p class="text-muted">
+                    Cuando realices una consulta o un servicio vas a poder calificarlo acá.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var resena in resenas)
+                {
+                    <div class="col-12" @key="resena.IdResena">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                                    <div>
+                                        <div class="text-warning fs-5">
+                                            @Estrellas(resena.Calificacion)
+                                        </div>
+
+                                        <h5 class="mb-1">
+                                            @(resena.NombreServicio
+                                                ?? resena.NombreConsulta
+                                                ?? "Experiencia en Tramana")
+                                        </h5>
+
+                                        <small class="text-muted">
+                                            @resena.Fecha.ToString("dd/MM/yyyy HH:mm")
+                                        </small>
+                                    </div>
+
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-outline-primary"
+                                                @onclick="() => EditarResena(resena)">
+                                            Editar
+                                        </button>
+
+                                        <button class="btn btn-sm btn-outline-danger"
+                                                @onclick="() => ConfirmarEliminar(resena)">
+                                            Eliminar
+                                        </button>
+                                    </div>
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(resena.Comentario))
+                                {
+                                    <p class="mt-3 mb-0">@resena.Comentario</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>
+
+@if (mostrarModalEliminar && resenaSeleccionada != null)
+{
+    <div class="vet-modal-backdrop">
+        <div class="vet-modal">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Eliminar reseña</h3>
+
+                    <p>
+                        ¿Estás seguro de que querés eliminar esta reseña?
+                    </p>
+
+                    @if (!string.IsNullOrWhiteSpace(errorEliminar))
+                    {
+                        <div class="alert alert-danger">@errorEliminar</div>
+                    }
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <button class="btn btn-secondary"
+                                @onclick="CancelarEliminar">
+                            Cancelar
+                        </button>
+
+                        <button class="btn btn-danger"
+                                disabled="@eliminando"
+                                @onclick="EliminarResena">
+                            @(eliminando ? "Eliminando..." : "Eliminar")
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<ResenaResponseDTO> resenas = new();
+    private List<ConsultaResponseDTO> consultas = new();
+    private List<ServicioMascotaResponseDTO> servicios = new();
+    private List<MascotaResponseDTO> mascotas = new();
+
+    private bool cargando = true;
+    private bool mostrarFormulario;
+    private bool guardando;
+
+    private int? editandoId;
+    private string referenciaSeleccionada = string.Empty;
+    private int calificacion = 5;
+    private string? comentario;
+
+    private string? error;
+    private string? errorFormulario;
+
+    private bool mostrarModalEliminar;
+    private bool eliminando;
+    private string? errorEliminar;
+    private ResenaResponseDTO? resenaSeleccionada;
+
+    private class ReferenciaOpcion
+    {
+        public string Valor { get; set; } = string.Empty;
+        public string Tipo { get; set; } = string.Empty;
+        public string Descripcion { get; set; } = string.Empty;
+    }
+
+    private IEnumerable<ReferenciaOpcion> Referencias
+    {
+        get
+        {
+            var serviciosRevisados = resenas
+                .Where(r => r.IdServicioMascota.HasValue && r.IdResena != editandoId)
+                .Select(r => r.IdServicioMascota!.Value)
+                .ToHashSet();
+
+            var consultasRevisadas = resenas
+                .Where(r => r.IdConsulta.HasValue && r.IdResena != editandoId)
+                .Select(r => r.IdConsulta!.Value)
+                .ToHashSet();
+
+            var lista = new List<ReferenciaOpcion>();
+
+            foreach (var servicio in servicios)
+            {
+                if (serviciosRevisados.Contains(servicio.IdServicioMascota))
+                    continue;
+
+                lista.Add(new ReferenciaOpcion
+                {
+                    Valor = $"S:{servicio.IdServicioMascota}",
+                    Tipo = "Servicio",
+                    Descripcion = $"{servicio.NombreServicio} · {servicio.NombreMascota} · {servicio.Fecha:dd/MM/yyyy}"
+                });
+            }
+
+            foreach (var consulta in consultas)
+            {
+                if (consultasRevisadas.Contains(consulta.IdConsulta))
+                    continue;
+
+                var nombreMascota = ObtenerNombreMascota(consulta.IdMascota);
+                var detalle = string.IsNullOrWhiteSpace(consulta.Motivo)
+                    ? "Consulta"
+                    : consulta.Motivo;
+
+                lista.Add(new ReferenciaOpcion
+                {
+                    Valor = $"C:{consulta.IdConsulta}",
+                    Tipo = "Consulta",
+                    Descripcion = $"{detalle} · {nombreMascota} · {consulta.Fecha:dd/MM/yyyy}"
+                });
+            }
+
+            return lista;
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarDatos();
+    }
+
+    private async Task CargarDatos()
+    {
+        try
+        {
+            cargando = true;
+            error = null;
+
+            var resenasTask = ResenaService.GetMias();
+            var consultasTask = ConsultaService.GetMisConsultas();
+            var serviciosTask = ServicioMascotaService.GetMisServicios();
+            var mascotasTask = MascotaService.GetMisMascotas();
+
+            await Task.WhenAll(
+                resenasTask,
+                consultasTask,
+                serviciosTask,
+                mascotasTask);
+
+            resenas = await resenasTask;
+            consultas = await consultasTask;
+            servicios = await serviciosTask;
+            mascotas = await mascotasTask;
+        }
+        catch (Exception ex)
+        {
+            error = "No se pudieron cargar tus reseñas: " + ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private string ObtenerNombreMascota(int idMascota)
+    {
+        return mascotas.FirstOrDefault(m => m.IdMascota == idMascota)?.Nombre
+            ?? $"Mascota #{idMascota}";
+    }
+
+    private static string Estrellas(int calificacion)
+    {
+        if (calificacion < 0)
+            calificacion = 0;
+
+        if (calificacion > 5)
+            calificacion = 5;
+
+        return new string('★', calificacion)
+            + new string('☆', 5 - calificacion);
+    }
+
+    private void AbrirFormularioNuevo()
+    {
+        editandoId = null;
+        referenciaSeleccionada = string.Empty;
+        calificacion = 5;
+        comentario = null;
+        errorFormulario = null;
+        mostrarFormulario = true;
+    }
+
+    private void EditarResena(ResenaResponseDTO resena)
+    {
+        editandoId = resena.IdResena;
+
+        referenciaSeleccionada = resena.IdServicioMascota.HasValue
+            ? $"S:{resena.IdServicioMascota.Value}"
+            : resena.IdConsulta.HasValue
+                ? $"C:{resena.IdConsulta.Value}"
+                : string.Empty;
+
+        calificacion = resena.Calificacion;
+        comentario = resena.Comentario;
+        errorFormulario = null;
+        mostrarFormulario = true;
+    }
+
+    private void CerrarFormulario()
+    {
+        if (guardando)
+            return;
+
+        mostrarFormulario = false;
+        errorFormulario = null;
+    }
+
+    private async Task GuardarResena()
+    {
+        errorFormulario = null;
+
+        var partes = referenciaSeleccionada.Split(':', StringSplitOptions.RemoveEmptyEntries);
+
+        if (partes.Length != 2 || !int.TryParse(partes[1], out int idReferencia))
+        {
+            errorFormulario = "Seleccioná una consulta o un servicio.";
+            return;
+        }
+
+        bool esServicio = partes[0] == "S";
+
+        if (calificacion < 1 || calificacion > 5)
+        {
+            errorFormulario = "La calificación debe estar entre 1 y 5.";
+            return;
+        }
+
+        try
+        {
+            guardando = true;
+
+            if (editandoId.HasValue)
+            {
+                var dto = new ResenaClienteUpdateDTO
+                {
+                    IdServicioMascota = esServicio ? idReferencia : null,
+                    IdConsulta = esServicio ? null : idReferencia,
+                    Calificacion = calificacion,
+                    Comentario = comentario
+                };
+
+                await ResenaService.UpdateMia(editandoId.Value, dto);
+            }
+            else
+            {
+                var dto = new ResenaClienteCreateDTO
+                {
+                    IdServicioMascota = esServicio ? idReferencia : null,
+                    IdConsulta = esServicio ? null : idReferencia,
+                    Calificacion = calificacion,
+                    Comentario = comentario
+                };
+
+                await ResenaService.CreateMia(dto);
+            }
+
+            mostrarFormulario = false;
+            await CargarDatos();
+        }
+        catch (Exception ex)
+        {
+            errorFormulario = "No se pudo guardar la reseña: " + ex.Message;
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void ConfirmarEliminar(ResenaResponseDTO resena)
+    {
+        resenaSeleccionada = resena;
+        errorEliminar = null;
+        mostrarModalEliminar = true;
+    }
+
+    private void CancelarEliminar()
+    {
+        mostrarModalEliminar = false;
+        resenaSeleccionada = null;
+        errorEliminar = null;
+    }
+
+    private async Task EliminarResena()
+    {
+        if (resenaSeleccionada == null)
+            return;
+
+        try
+        {
+            eliminando = true;
+            errorEliminar = null;
+
+            await ResenaService.DeleteMia(resenaSeleccionada.IdResena);
+
+            CancelarEliminar();
+            await CargarDatos();
+        }
+        catch (Exception ex)
+        {
+            errorEliminar = "No se pudo eliminar la reseña: " + ex.Message;
+        }
+        finally
+        {
+            eliminando = false;
+        }
+    }
+}

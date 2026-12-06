@@ -435,151 +435,152 @@
                 }
             </section>
         }
-        @if (mostrarFormulario)
-        {
-            <div class="vet-modal-backdrop">
-                <div class="vet-modal">
+    </div>
 
-                    <div class="vet-modal-header">
-                        <div>
-                            <div class="vet-eyebrow">TRAMANA · MI ESPACIO</div>
-                            <h2>@(idMascotaEdicion.HasValue ? "Editar mascota" : "Agregar mascota")</h2>
-                            <p>@(idMascotaEdicion.HasValue ? "Actualizá los datos de tu compañero." : "Completá los datos de tu compañero.")</p>
+    @if (mostrarFormulario)
+    {
+        <div class="vet-modal-backdrop">
+            <div class="vet-modal">
+
+                <div class="vet-modal-header">
+                    <div>
+                        <div class="vet-eyebrow">TRAMANA · MI ESPACIO</div>
+                        <h2>@(idMascotaEdicion.HasValue ? "Editar mascota" : "Agregar mascota")</h2>
+                        <p>@(idMascotaEdicion.HasValue ? "Actualizá los datos de tu compañero." : "Completá los datos de tu compañero.")</p>
+                    </div>
+
+                    <button type="button"
+                            class="vet-modal-close"
+                            @onclick="CerrarFormulario">
+                        ×
+                    </button>
+                </div>
+
+                <EditForm Model="formMascota"
+                          OnValidSubmit="GuardarMascota"
+                          FormName="formMascota">
+
+                    <DataAnnotationsValidator />
+
+                    <div class="mb-3">
+                        <label class="form-label">Nombre *</label>
+                        <InputText class="form-control"
+                                   @bind-Value="formMascota.Nombre" />
+                        <ValidationMessage For="@(() => formMascota.Nombre)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Especie *</label>
+                        <InputSelect class="form-select"
+                                     @bind-Value="formMascota.Especie">
+                            <option value="">Seleccioná una especie</option>
+                            @if (!string.IsNullOrWhiteSpace(formMascota.Especie) &&
+                                 !new[] { "Perro", "Gato", "Ave", "Conejo", "Otro" }.Contains(formMascota.Especie))
+                            {
+                                <option value="@formMascota.Especie">@formMascota.Especie</option>
+                            }
+                            <option value="Perro">Perro</option>
+                            <option value="Gato">Gato</option>
+                            <option value="Ave">Ave</option>
+                            <option value="Conejo">Conejo</option>
+                            <option value="Otro">Otro</option>
+                        </InputSelect>
+                        <ValidationMessage For="@(() => formMascota.Especie)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Raza</label>
+                        <InputText class="form-control"
+                                   @bind-Value="formMascota.Raza" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Sexo</label>
+                        <InputSelect class="form-select"
+                                     @bind-Value="formMascota.Sexo">
+                            <option value="">Sin especificar</option>
+                            @if (!string.IsNullOrWhiteSpace(formMascota.Sexo) && formMascota.Sexo != "Macho" && formMascota.Sexo != "Hembra")
+                            {
+                                <option value="@formMascota.Sexo">@formMascota.Sexo</option>
+                            }
+                            <option value="Macho">Macho</option>
+                            <option value="Hembra">Hembra</option>
+                        </InputSelect>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Fecha de nacimiento</label>
+                        <InputDate class="form-control"
+                                   @bind-Value="formMascota.FechaNacimiento" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Peso (kg)</label>
+                        <InputNumber class="form-control"
+                                     @bind-Value="formMascota.Peso"
+                                     step="0.01"
+                                     min="0.01" />
+                        <ValidationMessage For="@(() => formMascota.Peso)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Observaciones</label>
+                        <InputTextArea class="form-control"
+                                       @bind-Value="formMascota.Observaciones"
+                                       rows="3" />
+                        <ValidationMessage For="@(() => formMascota.Observaciones)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Fotografía de la mascota</label>
+                        @if (!string.IsNullOrWhiteSpace(imagenActual))
+                        {
+                            <img src="@imagenActual" class="mascota-editar-foto" alt="Fotografía actual" />
+                            <p class="text-muted small">Si no seleccionás otra foto, se conserva la actual.</p>
+                        }
+
+                        <InputFile class="form-control"
+                                   accept="image/jpeg,image/png,image/webp"
+                                   OnChange="SeleccionarImagen" />
+
+                        <small class="text-muted">
+                            Formatos permitidos: JPG, PNG y WEBP. Máximo 5 MB.
+                        </small>
+
+                        @if (archivoImagen != null)
+                        {
+                            <p class="mt-2 mb-0">
+                                Imagen seleccionada: @archivoImagen.Name
+                            </p>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(errorFormulario))
+                    {
+                        <div class="alert alert-danger">
+                            @errorFormulario
                         </div>
+                    }
 
+                    <div class="d-flex justify-content-end gap-2 mt-4">
                         <button type="button"
-                                class="vet-modal-close"
-                                @onclick="CerrarFormulario">
-                            ×
+                                class="btn btn-outline-secondary"
+                                @onclick="CerrarFormulario"
+                                disabled="@guardando">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn vet-btn-primary"
+                                disabled="@guardando">
+                            @(guardando ? "Guardando..." : idMascotaEdicion.HasValue ? "Guardar cambios" : "Registrar mascota")
                         </button>
                     </div>
 
-                    <EditForm Model="formMascota"
-                              OnValidSubmit="GuardarMascota"
-                              FormName="formMascota">
-
-                        <DataAnnotationsValidator />
-
-                        <div class="mb-3">
-                            <label class="form-label">Nombre *</label>
-                            <InputText class="form-control"
-                                       @bind-Value="formMascota.Nombre" />
-                            <ValidationMessage For="@(() => formMascota.Nombre)" />
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Especie *</label>
-                            <InputSelect class="form-select"
-                                         @bind-Value="formMascota.Especie">
-                                <option value="">Seleccioná una especie</option>
-                                @if (!string.IsNullOrWhiteSpace(formMascota.Especie) &&
-                                     !new[] { "Perro", "Gato", "Ave", "Conejo", "Otro" }.Contains(formMascota.Especie))
-                                {
-                                    <option value="@formMascota.Especie">@formMascota.Especie</option>
-                                }
-                                <option value="Perro">Perro</option>
-                                <option value="Gato">Gato</option>
-                                <option value="Ave">Ave</option>
-                                <option value="Conejo">Conejo</option>
-                                <option value="Otro">Otro</option>
-                            </InputSelect>
-                            <ValidationMessage For="@(() => formMascota.Especie)" />
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Raza</label>
-                            <InputText class="form-control"
-                                       @bind-Value="formMascota.Raza" />
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Sexo</label>
-                            <InputSelect class="form-select"
-                                         @bind-Value="formMascota.Sexo">
-                                <option value="">Sin especificar</option>
-                                @if (!string.IsNullOrWhiteSpace(formMascota.Sexo) && formMascota.Sexo != "Macho" && formMascota.Sexo != "Hembra")
-                                {
-                                    <option value="@formMascota.Sexo">@formMascota.Sexo</option>
-                                }
-                                <option value="Macho">Macho</option>
-                                <option value="Hembra">Hembra</option>
-                            </InputSelect>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Fecha de nacimiento</label>
-                            <InputDate class="form-control"
-                                       @bind-Value="formMascota.FechaNacimiento" />
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Peso (kg)</label>
-                            <InputNumber class="form-control"
-                                         @bind-Value="formMascota.Peso"
-                                         step="0.01"
-                                         min="0.01" />
-                            <ValidationMessage For="@(() => formMascota.Peso)" />
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Observaciones</label>
-                            <InputTextArea class="form-control"
-                                           @bind-Value="formMascota.Observaciones"
-                                           rows="3" />
-                            <ValidationMessage For="@(() => formMascota.Observaciones)" />
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Fotografía de la mascota</label>
-                            @if (!string.IsNullOrWhiteSpace(imagenActual))
-                            {
-                                <img src="@imagenActual" class="mascota-editar-foto" alt="Fotografía actual" />
-                                <p class="text-muted small">Si no seleccionás otra foto, se conserva la actual.</p>
-                            }
-
-                            <InputFile class="form-control"
-                                       accept="image/jpeg,image/png,image/webp"
-                                       OnChange="SeleccionarImagen" />
-
-                            <small class="text-muted">
-                                Formatos permitidos: JPG, PNG y WEBP. Máximo 5 MB.
-                            </small>
-
-                            @if (archivoImagen != null)
-                            {
-                                <p class="mt-2 mb-0">
-                                    Imagen seleccionada: @archivoImagen.Name
-                                </p>
-                            }
-                        </div>
-
-                        @if (!string.IsNullOrWhiteSpace(errorFormulario))
-                        {
-                            <div class="alert alert-danger">
-                                @errorFormulario
-                            </div>
-                        }
-
-                        <div class="d-flex justify-content-end gap-2 mt-4">
-                            <button type="button"
-                                    class="btn btn-outline-secondary"
-                                    @onclick="CerrarFormulario"
-                                    disabled="@guardando">
-                                Cancelar
-                            </button>
-
-                            <button type="submit"
-                                    class="btn vet-btn-primary"
-                                    disabled="@guardando">
-                                @(guardando ? "Guardando..." : idMascotaEdicion.HasValue ? "Guardar cambios" : "Registrar mascota")
-                            </button>
-                        </div>
-
-                    </EditForm>
-                </div>
+                </EditForm>
             </div>
-        }
-    </div>
+        </div>
+    }
 </div>
 
 @code {

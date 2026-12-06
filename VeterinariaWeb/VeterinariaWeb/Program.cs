@@ -55,12 +55,15 @@ builder.Services.AddScoped<ProveedorService>();
 builder.Services.AddScoped<ProductoService>();
 builder.Services.AddScoped<CompraService>();
 builder.Services.AddScoped<DetalleCompraService>();
+builder.Services.AddScoped<GastoService>();
 builder.Services.AddScoped<VacunaService>();
 builder.Services.AddScoped<VacunacionService>();
 builder.Services.AddScoped<RecetaService>();
 builder.Services.AddScoped<DetalleRecetaService>();
 builder.Services.AddScoped<CarritoService>();
 builder.Services.AddScoped<VentaService>();
+builder.Services.AddScoped<FavoritoService>();
+builder.Services.AddScoped<ResenaService>();
 builder.Services.AddScoped<AuthenticatedApiClient>();
 
 // CONEXION CON LA API

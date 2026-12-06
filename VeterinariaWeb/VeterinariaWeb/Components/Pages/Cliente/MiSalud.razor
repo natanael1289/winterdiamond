@@ -325,6 +325,11 @@
         background: #fff0d8;
         color: #91520e;
     }
+
+    .tram-fondo-portal .salud-badge-confirmado {
+        background: #e4f5e9;
+        color: #27633d;
+    }
 </style>
 
 <div class='tram-fondo-portal @(seccion == "turnos" ? "tram-fondo-turnos" : "tram-fondo-salud")'>
@@ -429,7 +434,7 @@
                                 </div>
                             }
                             <div><label for="salud-fecha">Fecha</label><InputDate id="salud-fecha" class="form-control" @bind-Value="solicitud.Fecha" min="@FechaMinima" /></div>
-                            <div><label for="salud-hora">Hora solicitada</label><InputText id="salud-hora" type="time" class="form-control" @bind-Value="hora" /></div>
+                            <div><label for="salud-hora">Hora solicitada</label><InputDate id="salud-hora" Type="InputDateType.Time" step="60" class="form-control" @bind-Value="hora" ParsingErrorMessage="Ingresá una hora válida." /></div>
                             <div class="salud-full"><label for="salud-motivo">Motivo de la solicitud</label><InputTextArea id="salud-motivo" class="form-control" rows="3" maxlength="300" @bind-Value="solicitud.Motivo" /></div>
                             <div class="salud-full"><button type="submit" class="salud-btn primary" disabled="@(guardando || !OpcionSeleccionada)">@(guardando ? "Enviando..." : "Solicitar turno →")</button></div>
                         </div>
@@ -457,7 +462,7 @@
                     {
                         <div class="salud-item" @key="t.IdTurno">
                             <h3>@t.NombreMascota · @t.Fecha.ToString("dd/MM/yyyy") · @(t.Hora.ToString(@"hh\:mm"))</h3>
-                            <p class="salud-muted">@t.TipoTurno · @(t.TipoTurno == "Consulta" ? t.NombreVeterinario : t.NombreServicio)</p><p class="salud-muted">@t.Motivo</p><span class='salud-badge @(string.Equals(t.Estado, "Pendiente", StringComparison.OrdinalIgnoreCase) ? "salud-badge-pendiente" : "")'>@t.Estado</span>
+                            <p class="salud-muted">@t.TipoTurno · @(t.TipoTurno == "Consulta" ? t.NombreVeterinario : t.NombreServicio)</p><p class="salud-muted">@t.Motivo</p><span class='salud-badge @(string.Equals(t.Estado, "Pendiente", StringComparison.OrdinalIgnoreCase) ? "salud-badge-pendiente" : string.Equals(t.Estado, "Confirmado", StringComparison.OrdinalIgnoreCase) ? "salud-badge-confirmado" : "")'>@t.Estado</span>
                         </div>
                     }
                 }
@@ -552,7 +557,8 @@
     private const string RutaRecetas = "api/Receta/mis-recetas";
     private string seccion = "turnos";
     private bool cargando = true, guardando, exito, detalleCargando;
-    private string mensaje = string.Empty, hora = "09:00";
+    private string mensaje = string.Empty;
+    private TimeOnly hora = new(9, 0);
     private int? recetaAbierta;
     private string? detalleError;
     private SolicitudTurno solicitud = new();
@@ -650,20 +656,28 @@
         if (guardando) return;
         exito = false;
         mensaje = string.Empty;
-        if (!mascotas.Any(m => m.IdMascota == solicitud.IdMascota) ||
-            !TimeSpan.TryParseExact(hora, @"hh\:mm", System.Globalization.CultureInfo.InvariantCulture, out var h) ||
-            solicitud.Fecha.Date.Add(h) <= DateTime.Now)
-        { mensaje = "Seleccioná una mascota y una fecha y hora futuras."; return; }
+
+        if (!mascotas.Any(m => m.IdMascota == solicitud.IdMascota))
+        {
+            mensaje = "Seleccioná una mascota.";
+            return;
+        }
+        if (solicitud.Fecha.Date.Add(hora.ToTimeSpan()) <= DateTime.Now)
+        {
+            mensaje = "Seleccioná una fecha y hora futuras.";
+            return;
+        }
         if (!OpcionSeleccionada)
         {
             mensaje = "Seleccioná un veterinario o servicio según el tipo de atención.";
             return;
         }
+
         guardando = true;
         try
         {
             // El servidor debe comprobar titularidad, fecha y disponibilidad nuevamente.
-            solicitud.Hora = h;
+            solicitud.Hora = hora.ToTimeSpan();
             // No se envían referencias que no correspondan al tipo elegido.
             if (solicitud.TipoTurno == "Consulta") solicitud.IdServicio = null;
             else solicitud.IdVeterinario = null;
@@ -675,12 +689,31 @@
                 solicitud = new();
                 turnos = await Leer<TurnoResponseDTO>("turnos", RutaTurnos);
             }
-            else if (respuesta.StatusCode == System.Net.HttpStatusCode.Conflict) mensaje = "Ese horario ya no está disponible. Elegí otro.";
-            else if (respuesta.StatusCode == System.Net.HttpStatusCode.BadRequest) mensaje = "La fecha, hora o los datos de atención no son válidos.";
-            else mensaje = DescribirError(respuesta.StatusCode);
+            else
+            {
+                var detalle = await LeerMensajeError(respuesta);
+                mensaje = detalle ?? (respuesta.StatusCode == System.Net.HttpStatusCode.Conflict
+                    ? "Ese horario ya no está disponible. Elegí otro."
+                    : respuesta.StatusCode == System.Net.HttpStatusCode.BadRequest
+                        ? "La fecha, hora o los datos de atención no son válidos."
+                        : DescribirError(respuesta.StatusCode));
+            }
         }
         catch (Exception) { mensaje = "No se pudo comprobar el resultado. Actualizá tus turnos antes de volver a solicitar."; }
         finally { guardando = false; }
+    }
+
+    private static async Task<string?> LeerMensajeError(HttpResponseMessage respuesta)
+    {
+        try
+        {
+            var error = await respuesta.Content.ReadFromJsonAsync<ErrorApi>();
+            return string.IsNullOrWhiteSpace(error?.Mensaje) ? null : error.Mensaje;
+        }
+        catch
+        {
+            return null;
+        }
     }
     private async Task VerDetalle(int id)
     {
@@ -698,6 +731,10 @@
     {
         public int Id { get; set; }
         public string Nombre { get; set; } = string.Empty;
+    }
+    private sealed class ErrorApi
+    {
+        public string? Mensaje { get; set; }
     }
     private sealed class SolicitudTurno
     {

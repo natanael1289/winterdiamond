@@ -35,6 +35,11 @@ public class TurnoService
         return await _repository.Update(id, dto);
     }
 
+    public async Task<TurnoResponseDTO?> Confirmar(int id)
+    {
+        return await _repository.Confirmar(id);
+    }
+
     public async Task<bool> Delete(int id)
     {
         return await _repository.Delete(id);

@@ -32,6 +32,13 @@
     .tram-admin-shell .tram-notificaciones .tram-notif-estado { color:#a15b0a; font-weight:700; }
     .tram-admin-shell .tram-notificaciones .tram-notif-titulo { color:#70589f; font-size:15px; }
     .tram-admin-shell .tram-notificaciones .tram-notif-aviso { color:#a52e4d; }
+    .tram-admin-shell .tram-notificaciones .tram-notif-confirmar {
+        justify-self:start; border:1px solid #b9dfc8; border-radius:8px;
+        background:#e8f6ed; color:#27633d; font-size:12px; font-weight:700;
+        padding:6px 10px; cursor:pointer;
+    }
+    .tram-admin-shell .tram-notificaciones .tram-notif-confirmar:hover:not(:disabled) { background:#d8efdf; }
+    .tram-admin-shell .tram-notificaciones .tram-notif-confirmar:disabled { opacity:.6; cursor:default; }
     .tram-admin-shell .tram-notificaciones .tram-notif-refrescar {
         border:1px solid #e8ddf4; border-radius:8px; background:#fff;
         color:#70589f; font-size:12px; padding:7px; cursor:pointer;
@@ -65,6 +72,10 @@
             else
             {
                 <small aria-live="polite">@pendientes.Count @(pendientes.Count == 1 ? "turno pendiente de confirmación" : "turnos pendientes de confirmación").</small>
+                @if (!string.IsNullOrWhiteSpace(errorAccion))
+                {
+                    <small class="tram-notif-aviso" role="alert">@errorAccion</small>
+                }
                 <div class="tram-notif-lista">
                     @foreach (var turno in pendientes.Take(8))
                     {
@@ -73,6 +84,15 @@
                             <span>@turno.Fecha.ToString("dd/MM/yyyy") · @turno.Hora.ToString(@"hh\:mm")</span>
                             <small>@(turno.NombreServicio ?? turno.TipoTurno) @(!string.IsNullOrWhiteSpace(turno.NombreVeterinario) ? $" · {turno.NombreVeterinario}" : "")</small>
                             <span class="tram-notif-estado">@(turno.Fecha.Date < DateTime.Today ? "Pendiente · Fecha pasada" : "Pendiente")</span>
+                            @if (puedeConfirmar)
+                            {
+                                <button type="button"
+                                        class="tram-notif-confirmar"
+                                        disabled="@(confirmandoId.HasValue)"
+                                        @onclick="() => ConfirmarTurno(turno)">
+                                    @(confirmandoId == turno.IdTurno ? "Confirmando..." : "Confirmar")
+                                </button>
+                            }
                         </div>
                     }
                 </div>
@@ -94,9 +114,12 @@
     private List<TurnoResponseDTO>? pendientes;
     private PeriodicTimer? timer;
     private bool puedeConsultar;
+    private bool puedeConfirmar;
     private bool cargando;
     private bool error;
     private bool eliminado;
+    private int? confirmandoId;
+    private string? errorAccion;
 
     private string EtiquetaCampana => pendientes is { Count: > 0 }
         ? $"Notificaciones: {pendientes.Count} turnos pendientes"
@@ -107,6 +130,7 @@
         var estado = await AuthenticationState.GetAuthenticationStateAsync();
         var usuario = estado.User;
         puedeConsultar = usuario.IsInRole("Administrador") || usuario.IsInRole("Recepcionista") || usuario.IsInRole("Veterinario");
+        puedeConfirmar = usuario.IsInRole("Administrador") || usuario.IsInRole("Recepcionista");
         if (!puedeConsultar || eliminado) return;
         await ConsultarTurnos();
         if (!eliminado)
@@ -120,6 +144,7 @@
     {
         if (cargando || eliminado || !puedeConsultar) return;
         cargando = true;
+        errorAccion = null;
         try
         {
             var turnos = await TurnoService.GetAll();
@@ -136,6 +161,41 @@
             LoggerFactory.CreateLogger("Tramana.Notificaciones").LogWarning("No se pudieron consultar turnos: {Tipo}", ex.GetType().Name);
         }
         finally { cargando = false; }
+    }
+
+    private async Task ConfirmarTurno(TurnoResponseDTO turno)
+    {
+        if (confirmandoId.HasValue || eliminado) return;
+
+        confirmandoId = turno.IdTurno;
+        errorAccion = null;
+
+        try
+        {
+            using var respuesta = await TurnoService.Confirmar(turno.IdTurno);
+
+            if (respuesta.IsSuccessStatusCode)
+            {
+                pendientes?.RemoveAll(t => t.IdTurno == turno.IdTurno);
+            }
+            else
+            {
+                var detalle = await respuesta.Content.ReadAsStringAsync();
+                errorAccion = string.IsNullOrWhiteSpace(detalle)
+                    ? "No se pudo confirmar el turno."
+                    : detalle;
+            }
+        }
+        catch (Exception ex)
+        {
+            errorAccion = "No se pudo confirmar el turno. Revisá la conexión o la sesión.";
+            LoggerFactory.CreateLogger("Tramana.Notificaciones")
+                .LogWarning("No se pudo confirmar el turno {Id}: {Tipo}", turno.IdTurno, ex.GetType().Name);
+        }
+        finally
+        {
+            confirmandoId = null;
+        }
     }
 
     private async Task Vigilar(PeriodicTimer temporizador)

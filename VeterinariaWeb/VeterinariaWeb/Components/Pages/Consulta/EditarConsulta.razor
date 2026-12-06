@@ -97,7 +97,7 @@
                             </InputSelect>
 
                             <small class="text-muted">
-                                Se muestran los turnos pendientes de consulta
+                                Se muestran los turnos pendientes o confirmados
                                 y el turno actualmente asociado.
                             </small>
                         </div>
@@ -266,6 +266,7 @@
             t.TipoTurno == "Consulta" &&
             t.IdVeterinario.HasValue &&
             (t.Estado == "Pendiente" ||
+             t.Estado == "Confirmado" ||
              t.IdTurno == idTurnoOriginal) &&
             (consulta.IdMascota == 0 ||
              t.IdMascota == consulta.IdMascota ||

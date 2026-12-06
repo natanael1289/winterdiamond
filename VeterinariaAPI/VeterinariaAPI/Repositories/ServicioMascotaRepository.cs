@@ -55,6 +55,28 @@ public class ServicioMascotaRepository
             .FirstOrDefault();
     }
 
+    public List<ServicioMascotaResponseDTO> GetByCliente(int idCliente)
+    {
+        return _context.Serviciomascota
+            .Where(sm => sm.IdMascotaNavigation.IdCliente == idCliente)
+            .OrderByDescending(sm => sm.Fecha)
+            .Select(sm => new ServicioMascotaResponseDTO
+            {
+                IdServicioMascota = sm.IdServicioMascota,
+                Fecha = sm.Fecha,
+                Precio = sm.Precio,
+                Observaciones = sm.Observaciones,
+                IdMascota = sm.IdMascota,
+                NombreMascota = sm.IdMascotaNavigation.Nombre,
+                IdServicio = sm.IdServicio,
+                NombreServicio = sm.IdServicioNavigation.Nombre,
+                IdEmpleado = sm.IdEmpleado,
+                NombreEmpleado = sm.IdEmpleadoNavigation.Nombre
+                    + " " + sm.IdEmpleadoNavigation.Apellido
+            })
+            .ToList();
+    }
+
     public bool ReferenciasValidas(
         int idMascota, int idServicio, int idEmpleado)
     {
