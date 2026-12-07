@@ -62,6 +62,7 @@ builder.Services.AddScoped<RecetaService>();
 builder.Services.AddScoped<DetalleRecetaService>();
 builder.Services.AddScoped<CarritoService>();
 builder.Services.AddScoped<VentaService>();
+builder.Services.AddScoped<DetalleVentaService>();
 builder.Services.AddScoped<FavoritoService>();
 builder.Services.AddScoped<ResenaService>();
 builder.Services.AddScoped<AuthenticatedApiClient>();

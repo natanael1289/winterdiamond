@@ -14,6 +14,9 @@
 @using VeterinariaWeb.Models.Producto
 @using VeterinariaWeb.Models.Consulta
 @using VeterinariaWeb.Models.Compra
+@using VeterinariaWeb.Models.Venta
+@using VeterinariaWeb.Models.DetalleVenta
+@using VeterinariaWeb.Models.Gasto
 @using VeterinariaWeb.Models.ServicioMascota
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
@@ -27,6 +30,9 @@
 @inject ProductoService ProductoService
 @inject ConsultaService ConsultaService
 @inject CompraService CompraService
+@inject VentaService VentaService
+@inject DetalleVentaService DetalleVentaService
+@inject GastoService GastoService
 @inject ServicioMascotaService ServicioMascotaService
 
 <PageTitle>Panel administrativo | Tramana</PageTitle>
@@ -683,10 +689,10 @@
             <span class="tram-dash-icon" aria-hidden="true">✚</span>
             <div><span>Próximas vacunas</span><strong>@Numero(proximasVacunas?.Count)</strong><small>Próximos 7 días, desde hoy</small></div>
         </a>
-        <article class="tram-dash-kpi">
+        <a class="tram-dash-kpi" href="/admin/ventas">
             <span class="tram-dash-icon" aria-hidden="true">$</span>
-            <div><span>Ventas del mes</span><strong>—</strong><small>Falta consulta de ventas</small></div>
-        </article>
+            <div><span>Ventas del mes</span><strong>@Moneda(ventasMes)</strong><small>@(ventasMes is null ? MensajeDatos() : $"{Numero(ventasMesCantidad)} ventas registradas")</small></div>
+        </a>
         <a class="tram-dash-kpi" href="/admin/productos">
             <span class="tram-dash-icon tram-dash-rose" aria-hidden="true">!</span>
             <div><span>Stock bajo</span><strong>@Numero(stockBajo?.Count)</strong><small>5 unidades o menos</small></div>
@@ -753,11 +759,12 @@
             <div><dt>Importe de consultas</dt><dd>@Moneda(consultasMesImporte)</dd></div>
             <div><dt>Importe de servicios</dt><dd>@Moneda(serviciosMesImporte)</dd></div>
             <div><dt>Compras registradas</dt><dd>@Moneda(comprasMes)</dd></div>
-            <div><dt>Productos vendidos</dt><dd>—</dd></div>
-            <div><dt>Ingresos / egresos totales</dt><dd>—</dd></div>
-            <div class="tram-dash-balance"><dt>Balance financiero</dt><dd>—</dd></div>
+            <div><dt>Gastos registrados</dt><dd>@Moneda(gastosMes)</dd></div>
+            <div><dt>Productos vendidos</dt><dd>@Numero(productosVendidosMes)</dd></div>
+            <div><dt>Ingresos / egresos totales</dt><dd>@Moneda(ventasMes) / @Moneda(egresosMes)</dd></div>
+            <div class="tram-dash-balance"><dt>Balance financiero</dt><dd>@Moneda(balanceMes)</dd></div>
         </dl>
-        <p class="dash-note">No se calcula el balance hasta disponer de ventas, gastos y datos de cobro. Los importes de consultas y servicios no se suman entre sí.</p>
+        <p class="dash-note">Balance = ventas del mes − compras − gastos. No incluye cobros de consultas ni servicios, cuyos importes se informan por separado.</p>
     </article>
 </section>
 
@@ -828,6 +835,8 @@
     private bool actualizandoTurnos;
     private bool eliminado;
     private decimal? consultasMesImporte, serviciosMesImporte, comprasMes;
+    private decimal? ventasMes, gastosMes, egresosMes, balanceMes;
+    private int? ventasMesCantidad, productosVendidosMes;
     private List<TurnoResponseDTO>? turnosHoy;
     private List<VacunacionResponseDTO>? proximasVacunas;
     private List<ProductoResponseDTO>? stockBajo;
@@ -904,6 +913,9 @@
         if (actualizandoTurnos || eliminado) return;
         cargando = true;
         errores.Clear();
+        productosVendidosMes = null;
+        egresosMes = null;
+        balanceMes = null;
         hoy = DateTime.Today;
         var inicioMes = new DateTime(hoy.Year, hoy.Month, 1);
         var finPeriodo = hoy.AddDays(1);
@@ -937,6 +949,31 @@
 
             var compras = await Consultar("compras", CompraService.GetAll);
             comprasMes = compras?.Where(c => c.Fecha >= inicioMes && c.Fecha < finPeriodo).Sum(c => c.Total);
+
+            var ventas = await Consultar("ventas", VentaService.GetAll);
+            var ventasPeriodo = ventas?
+                .Where(v => v.Fecha >= inicioMes && v.Fecha < finPeriodo)
+                .ToList();
+            ventasMes = ventasPeriodo?.Sum(v => v.Total);
+            ventasMesCantidad = ventasPeriodo?.Count;
+
+            var detallesVenta = await Consultar("detalles de venta", DetalleVentaService.GetAll);
+            if (ventasPeriodo is not null && detallesVenta is not null)
+            {
+                var idsVentas = ventasPeriodo.Select(v => v.IdVenta).ToHashSet();
+                productosVendidosMes = detallesVenta
+                    .Where(d => idsVentas.Contains(d.IdVenta))
+                    .Sum(d => d.Cantidad);
+            }
+
+            var gastos = await Consultar("gastos", GastoService.GetAll);
+            gastosMes = gastos?.Where(g => g.Fecha >= inicioMes && g.Fecha < finPeriodo).Sum(g => g.Importe);
+
+            if (ventasMes.HasValue && comprasMes.HasValue && gastosMes.HasValue)
+            {
+                egresosMes = comprasMes.Value + gastosMes.Value;
+                balanceMes = ventasMes.Value - egresosMes.Value;
+            }
 
             var servicios = await Consultar("servicios realizados", ServicioMascotaService.GetAll);
             CalcularServicios(servicios, inicioMes, finPeriodo);

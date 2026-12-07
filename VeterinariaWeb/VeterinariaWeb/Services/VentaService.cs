@@ -13,6 +13,18 @@ public class VentaService
         _api = api;
     }
 
+    public async Task<List<VentaResponseDTO>> GetAll()
+    {
+        return await _api.GetFromJsonAsync<List<VentaResponseDTO>>(
+            "api/Venta") ?? new List<VentaResponseDTO>();
+    }
+
+    public async Task<VentaResponseDTO?> GetById(int id)
+    {
+        return await _api.GetFromJsonAsync<VentaResponseDTO>(
+            $"api/Venta/{id}");
+    }
+
     public async Task<VentaResponseDTO?> Comprar()
     {
         using var response = await _api.PostAsync(

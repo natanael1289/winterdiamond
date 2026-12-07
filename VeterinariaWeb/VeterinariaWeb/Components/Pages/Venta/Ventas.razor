@@ -1,0 +1,259 @@
+@page "/admin/ventas"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador,Recepcionista")]
+
+@using Microsoft.AspNetCore.Authorization
+@using VeterinariaWeb.Models.DetalleVenta
+@using VeterinariaWeb.Models.Venta
+@using VeterinariaWeb.Services
+
+@inject VentaService VentaService
+@inject DetalleVentaService DetalleVentaService
+@inject NavigationManager Navigation
+
+<PageTitle>Ventas</PageTitle>
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Ventas</h2>
+            <p class="text-muted mb-0">
+                Historial de ventas realizadas en la tienda online
+            </p>
+        </div>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="text-muted mt-2">Cargando ventas...</p>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-danger d-flex justify-content-between align-items-center">
+            <span>@error</span>
+            <button class="btn btn-sm btn-outline-danger" @onclick="CargarVentas">
+                Reintentar
+            </button>
+        </div>
+    }
+    else
+    {
+        var filtradas = VentasFiltradas.ToList();
+        var totalPeriodo = filtradas.Sum(v => v.Total);
+        var ticketPromedio = filtradas.Count > 0 ? totalPeriodo / filtradas.Count : 0m;
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="text-muted mb-1">Ventas del período</div>
+                        <h3 class="mb-0">@filtradas.Count</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="text-muted mb-1">Total vendido</div>
+                        <h3 class="mb-0">$@totalPeriodo.ToString("N2")</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="text-muted mb-1">Ticket promedio</div>
+                        <h3 class="mb-0">$@ticketPromedio.ToString("N2")</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label" for="ventas-desde">Desde</label>
+                        <input id="ventas-desde"
+                               type="date"
+                               class="form-control"
+                               @bind="fechaDesde" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label" for="ventas-hasta">Hasta</label>
+                        <input id="ventas-hasta"
+                               type="date"
+                               class="form-control"
+                               @bind="fechaHasta" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="ventas-cliente">Cliente</label>
+                        <input id="ventas-cliente"
+                               class="form-control"
+                               placeholder="Buscar por cliente..."
+                               @bind="busqueda"
+                               @bind:event="oninput" />
+                    </div>
+
+                    <div class="col-md-2 d-grid">
+                        <button class="btn btn-outline-secondary"
+                                @onclick="LimpiarFiltros">
+                            Limpiar filtros
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Listado de ventas</h5>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>N.º</th>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Productos</th>
+                            <th>Total</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (!filtradas.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    No se encontraron ventas para los filtros seleccionados.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var venta in filtradas)
+                            {
+                                <tr>
+                                    <td>@venta.IdVenta</td>
+
+                                    <td>
+                                        @venta.Fecha.ToString("dd/MM/yyyy HH:mm")
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(venta.NombreCliente)
+                                            ? "Cliente sin identificar"
+                                            : venta.NombreCliente)
+                                    </td>
+
+                                    <td>
+                                        @TextoProductos(venta.IdVenta)
+                                    </td>
+
+                                    <td>
+                                        $@venta.Total.ToString("N2")
+                                    </td>
+
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-outline-info"
+                                                @onclick="() => VerDetalle(venta.IdVenta)">
+                                            Ver detalle
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<VentaResponseDTO> ventas = new();
+    private Dictionary<int, (int Items, int Unidades)> productosPorVenta = new();
+
+    private bool cargando = true;
+    private string error = string.Empty;
+    private string busqueda = string.Empty;
+
+    private DateTime fechaDesde = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private DateTime fechaHasta = DateTime.Today;
+
+    private IEnumerable<VentaResponseDTO> VentasFiltradas =>
+        ventas
+            .Where(v => v.Fecha.Date >= fechaDesde.Date && v.Fecha.Date <= fechaHasta.Date)
+            .Where(v =>
+                string.IsNullOrWhiteSpace(busqueda) ||
+                (v.NombreCliente ?? string.Empty).Contains(
+                    busqueda,
+                    StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(v => v.Fecha);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarVentas();
+    }
+
+    private async Task CargarVentas()
+    {
+        try
+        {
+            cargando = true;
+            error = string.Empty;
+
+            ventas = await VentaService.GetAll();
+
+            var detalles = await DetalleVentaService.GetAll();
+
+            productosPorVenta = detalles
+                .GroupBy(d => d.IdVenta)
+                .ToDictionary(
+                    g => g.Key,
+                    g => (g.Count(), g.Sum(d => d.Cantidad)));
+        }
+        catch (Exception ex)
+        {
+            error = "No se pudieron cargar las ventas: " + ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void LimpiarFiltros()
+    {
+        busqueda = string.Empty;
+        fechaDesde = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        fechaHasta = DateTime.Today;
+    }
+
+    private string TextoProductos(int idVenta)
+    {
+        if (!productosPorVenta.TryGetValue(idVenta, out var resumen))
+            return "Sin ítems";
+
+        var items = resumen.Items == 1 ? "1 ítem" : $"{resumen.Items} ítems";
+        var unidades = resumen.Unidades == 1 ? "1 unidad" : $"{resumen.Unidades} unidades";
+
+        return $"{items} · {unidades}";
+    }
+
+    private void VerDetalle(int idVenta)
+    {
+        Navigation.NavigateTo($"/admin/ventas/{idVenta}");
+    }
+}
