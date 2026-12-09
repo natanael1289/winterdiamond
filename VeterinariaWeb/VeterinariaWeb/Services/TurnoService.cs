@@ -42,8 +42,8 @@ public class TurnoService
         return await _api.PutAsync($"api/Turno/{id}/confirmar");
     }
 
-    public async Task<HttpResponseMessage> Eliminar(int id)
+    public async Task Eliminar(int id)
     {
-        return await _api.DeleteAsync($"api/Turno/{id}");
+        await _api.DeleteAsync($"api/Turno/{id}");
     }
 }

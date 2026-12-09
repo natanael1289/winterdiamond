@@ -208,33 +208,49 @@
 @if (mostrarModalEliminar)
 {
     <div class="vet-modal-backdrop">
-        <div class="vet-modal">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="mb-0">Eliminar vacuna</h5>
+        <div class="vet-modal vet-modal-confirmacion" role="dialog" aria-modal="true">
+            <div class="vet-modal-header">
+                <div>
+                    <h2>Eliminar vacuna</h2>
+                    <p>Confirmación de eliminación</p>
+                </div>
 
-                <button class="btn-close"
+                <button type="button"
+                        class="vet-modal-close"
+                        aria-label="Cerrar"
                         @onclick="CerrarModalEliminar">
+                    ×
                 </button>
             </div>
 
-            <p>
-                ¿Estás seguro de que querés eliminar la vacuna
-                <strong>@nombreVacunaEliminar</strong>?
-            </p>
-
-            <p class="text-muted small">
-                No se podrá eliminar si ya existen vacunaciones asociadas.
-            </p>
-
-            @if (!string.IsNullOrEmpty(errorEliminar))
-            {
-                <div class="alert alert-danger">
-                    @errorEliminar
+            <div class="vet-modal-body">
+                <div class="confirmacion-icono">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                        <path d="M12 9v4" />
+                        <path d="M12 17h.01" />
+                    </svg>
                 </div>
-            }
 
-            <div class="d-flex justify-content-end gap-2">
-                <button class="btn btn-light"
+                <p>
+                    ¿Estás seguro de que querés eliminar la vacuna
+                    <strong>@nombreVacunaEliminar</strong>?
+                </p>
+
+                <span class="text-muted">
+                    No se podrá eliminar si ya existen vacunaciones asociadas.
+                </span>
+
+                @if (!string.IsNullOrEmpty(errorEliminar))
+                {
+                    <div class="alert alert-danger mt-3 mb-0">
+                        @errorEliminar
+                    </div>
+                }
+            </div>
+
+            <div class="vet-modal-footer">
+                <button class="btn btn-outline-secondary"
                         @onclick="CerrarModalEliminar"
                         disabled="@eliminando">
                     Cancelar

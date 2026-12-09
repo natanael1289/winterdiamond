@@ -80,14 +80,16 @@ public class EmpleadoService
 
     public async Task<bool> Delete(int id)
     {
-        using var response = await _apiClient.DeleteAsync($"api/Empleado/{id}");
-
-        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+        try
+        {
+            await _apiClient.DeleteAsync($"api/Empleado/{id}");
+            return true;
+        }
+        catch (HttpRequestException ex)
+            when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
             return false;
-
-        response.EnsureSuccessStatusCode();
-
-        return true;
+        }
     }
 
     private static async Task VerificarRespuesta(HttpResponseMessage respuesta)

@@ -129,24 +129,46 @@
     @if (idEliminar.HasValue)
     {
         <div class="vet-modal-backdrop">
-            <div class="vet-modal">
-                <div class="modal-header">
-                    <h5 class="modal-title">Eliminar receta</h5>
+            <div class="vet-modal vet-modal-confirmacion" role="dialog" aria-modal="true">
+                <div class="vet-modal-header">
+                    <div>
+                        <h2>Eliminar receta</h2>
+                        <p>Confirmación de eliminación</p>
+                    </div>
+
                     <button type="button"
-                            class="btn-close"
+                            class="vet-modal-close"
+                            aria-label="Cerrar"
                             @onclick="CancelarEliminar">
+                        ×
                     </button>
                 </div>
 
-                <div class="modal-body">
-                    ¿Estás seguro de que deseas eliminar esta receta?
-                    También podrían eliminarse sus detalles asociados,
-                    dependiendo de la relación configurada en la base de datos.
+                <div class="vet-modal-body">
+                    <div class="confirmacion-icono">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                            <path d="M12 9v4" />
+                            <path d="M12 17h.01" />
+                        </svg>
+                    </div>
+
+                    <p>¿Estás seguro de que querés eliminar esta receta?</p>
+
+                    <span class="text-muted">
+                        Esta acción no se puede deshacer.
+                    </span>
+
+                    @if (!string.IsNullOrWhiteSpace(error))
+                    {
+                        <div class="alert alert-danger mt-3 mb-0">@error</div>
+                    }
                 </div>
 
-                <div class="modal-footer">
-                    <button class="btn btn-light"
-                            @onclick="CancelarEliminar">
+                <div class="vet-modal-footer">
+                    <button class="btn btn-outline-secondary"
+                            @onclick="CancelarEliminar"
+                            disabled="@eliminando">
                         Cancelar
                     </button>
 

@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using VeterinariaAPI.DTOs.Carrito;
 using VeterinariaAPI.DTOs.DetalleCarrito;
@@ -83,12 +84,22 @@ namespace VeterinariaAPI.Controllers
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Delete(int id)
         {
-            var eliminado = await _service.Delete(id);
+            try
+            {
+                var eliminado = await _service.Delete(id);
 
-            if (!eliminado)
-                return NotFound("No se encontró el carrito a eliminar.");
+                if (!eliminado)
+                    return NotFound("No se encontró el carrito a eliminar.");
 
-            return NoContent();
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new
+                {
+                    mensaje = "Este dato no se puede borrar porque tiene registros asociados."
+                });
+            }
         }
 
         // Obtener el carrito del cliente autenticado.
@@ -170,14 +181,24 @@ namespace VeterinariaAPI.Controllers
             if (!int.TryParse(claim, out var idCliente))
                 return Unauthorized("La cuenta no está vinculada a un cliente.");
 
-            var eliminado = await _detalleService.EliminarProductoCliente(
-                idCliente, idProducto);
+            try
+            {
+                var eliminado = await _detalleService.EliminarProductoCliente(
+                    idCliente, idProducto);
 
-            if (!eliminado)
-                return NotFound(
-                    "No se encontró ese producto en tu carrito.");
+                if (!eliminado)
+                    return NotFound(
+                        "No se encontró ese producto en tu carrito.");
 
-            return NoContent();
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new
+                {
+                    mensaje = "Este dato no se puede borrar porque tiene registros asociados."
+                });
+            }
         }
     }
 }

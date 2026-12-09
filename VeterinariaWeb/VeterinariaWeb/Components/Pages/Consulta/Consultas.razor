@@ -204,62 +204,59 @@
 @if (mostrarModalEliminar)
 {
     <div class="vet-modal-backdrop">
-        <div class="vet-modal">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-
-                <div class="modal-header">
-                    <h5 class="modal-title">Eliminar consulta</h5>
-
-                    <button type="button"
-                            class="btn-close"
-                            @onclick="CancelarEliminar">
-                    </button>
+        <div class="vet-modal vet-modal-confirmacion" role="dialog" aria-modal="true">
+            <div class="vet-modal-header">
+                <div>
+                    <h2>Eliminar consulta</h2>
+                    <p>Confirmación de eliminación</p>
                 </div>
 
-                <div class="modal-body">
-                    <p>
-                        ¿Estás seguro de que querés eliminar esta consulta?
-                    </p>
+                <button type="button"
+                        class="vet-modal-close"
+                        aria-label="Cerrar"
+                        @onclick="CancelarEliminar">
+                    ×
+                </button>
+            </div>
 
-                    <p class="text-muted mb-0">
-                        Esta acción no se puede deshacer.
-                    </p>
-
-                    @if (!string.IsNullOrWhiteSpace(errorEliminar))
-                    {
-                        <div class="alert alert-danger mt-3 mb-0">
-                            @errorEliminar
-                        </div>
-                    }
+            <div class="vet-modal-body">
+                <div class="confirmacion-icono">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                        <path d="M12 9v4" />
+                        <path d="M12 17h.01" />
+                    </svg>
                 </div>
 
-                <div class="modal-footer">
-                    <button type="button"
-                            class="btn btn-outline-secondary"
-                            @onclick="CancelarEliminar"
-                            disabled="@eliminando">
-                        Cancelar
-                    </button>
+                <p>¿Estás seguro de que querés eliminar esta consulta?</p>
 
-                    <button type="button"
-                            class="btn btn-danger"
-                            @onclick="ConfirmarEliminar"
-                            disabled="@eliminando">
+                <span class="text-muted">
+                    Esta acción no se puede deshacer.
+                </span>
 
-                        @if (eliminando)
-                        {
-                            <span>Eliminando...</span>
-                        }
-                        else
-                        {
-                            <span>Confirmar eliminación</span>
-                        }
+                @if (!string.IsNullOrWhiteSpace(errorEliminar))
+                {
+                    <div class="alert alert-danger mt-3 mb-0">
+                        @errorEliminar
+                    </div>
+                }
+            </div>
 
-                    </button>
-                </div>
-                </div>
-                </div>
+            <div class="vet-modal-footer">
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        @onclick="CancelarEliminar"
+                        disabled="@eliminando">
+                    Cancelar
+                </button>
+
+                <button type="button"
+                        class="btn btn-danger"
+                        @onclick="ConfirmarEliminar"
+                        disabled="@eliminando">
+                    @(eliminando ? "Eliminando..." : "Eliminar")
+                </button>
+            </div>
         </div>
     </div>
 }

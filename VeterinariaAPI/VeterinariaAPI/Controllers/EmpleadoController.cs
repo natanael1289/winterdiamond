@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Empleado;
 using VeterinariaAPI.Services;
 
@@ -67,7 +68,19 @@ public class EmpleadoController : ControllerBase
     [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Delete(int id)
     {
-        if (!await _service.Delete(id)) return NotFound("No se encontró el empleado a eliminar.");
-        return NoContent();
+        try
+        {
+            if (!await _service.Delete(id))
+                return NotFound("No se encontró el empleado a eliminar.");
+
+            return NoContent();
+        }
+        catch (DbUpdateException)
+        {
+            return Conflict(new
+            {
+                mensaje = "Este dato no se puede borrar porque tiene registros asociados."
+            });
+        }
     }
 }

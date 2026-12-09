@@ -190,10 +190,10 @@ public bool CambiarRol(int id, string nuevoRol)
         }
 
         if (usuario.Rol == "Administrador" &&
-            (usuario.IdCliente.HasValue || usuario.IdEmpleado.HasValue))
+            usuario.IdCliente.HasValue)
         {
             throw new InvalidOperationException(
-                "El administrador no debe estar asociado a un cliente ni a un empleado.");
+                "El administrador no debe estar asociado a un cliente.");
         }
 
         if (usuario.IdCliente.HasValue &&

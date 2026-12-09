@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Servicio;
 using VeterinariaAPI.Services;
 
@@ -81,12 +82,22 @@ namespace VeterinariaAPI.Controllers
             if (_service.EstaEnUso(id))
                 return Conflict(new
                 {
-                    mensaje = "No se puede eliminar el servicio porque está asociado a una mascota."
+                    mensaje = "Este dato no se puede borrar porque tiene registros asociados."
                 });
 
-            _service.Delete(id);
+            try
+            {
+                _service.Delete(id);
 
-            return NoContent();
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new
+                {
+                    mensaje = "Este dato no se puede borrar porque tiene registros asociados."
+                });
+            }
         }
     }
 }

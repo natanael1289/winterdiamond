@@ -1,6 +1,6 @@
 ﻿@page "/admin/mascotas/editar/{id:int}"
 @rendermode InteractiveServer
-@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Recepcionista,Veterinario,Administrador")]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Recepcionista,Administrador")]
 
 @using System.ComponentModel.DataAnnotations
 @using VeterinariaWeb.Models.Mascota

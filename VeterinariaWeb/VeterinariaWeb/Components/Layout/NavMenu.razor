@@ -1,45 +1,60 @@
 ﻿@using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Components.Routing
+@using System.Security.Claims
 
 <nav class="vet-nav tram-admin-nav" aria-label="Navegación administrativa">
-    <AuthorizeView Roles="Administrador">
+    <AuthorizeView Roles="Administrador,Recepcionista,Veterinario,Empleado" Context="sesionNav">
         <Authorized>
-            <NavLink href="/admin/dashboard" class="vet-nav-link tram-admin-home" Match="NavLinkMatch.All">
-                <svg class="tram-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10h-6v-7H9v7H3Z" /></svg>
-                <span>Dashboard</span>
-            </NavLink>
+            @if (sesionNav.User.IsInRole("Administrador"))
+            {
+                <NavLink href="/admin/dashboard" class="vet-nav-link tram-admin-home" Match="NavLinkMatch.All">
+                    <svg class="tram-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10h-6v-7H9v7H3Z" /></svg>
+                    <span>Dashboard</span>
+                </NavLink>
+            }
+
+            @foreach (var grupo in GruposDisponibles(sesionNav.User))
+            {
+                <details class="tram-admin-navgroup" open>
+                    <summary>@grupo.Titulo <span class="tram-admin-chevron" aria-hidden="true"></span></summary>
+                    @foreach (var modulo in grupo.Modulos)
+                    {
+                        <NavLink href="@modulo.Ruta" class="vet-nav-link" Match="NavLinkMatch.Prefix">
+                            <svg class="tram-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="@modulo.Icono" /></svg>
+                            <span>@modulo.Nombre</span>
+                        </NavLink>
+                        @if (modulo.Ruta == "/admin/empleados")
+                        {
+                            <AuthorizeView Roles="Administrador">
+                                <Authorized>
+                                    <NavLink href="/admin/cargos" class="vet-nav-link" Match="NavLinkMatch.Prefix">
+                                        <svg class="tram-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v14H3z M8 7V3h8v4 M3 12h18" /></svg>
+                                        <span>Cargos</span>
+                                    </NavLink>
+                                </Authorized>
+                            </AuthorizeView>
+                        }
+                    }
+                </details>
+            }
         </Authorized>
     </AuthorizeView>
-
-    @foreach (var grupo in Grupos)
-    {
-        <details class="tram-admin-navgroup" open>
-            <summary>@grupo.Titulo <span class="tram-admin-chevron" aria-hidden="true"></span></summary>
-            @foreach (var modulo in grupo.Modulos)
-            {
-                <NavLink href="@modulo.Ruta" class="vet-nav-link" Match="NavLinkMatch.Prefix">
-                    <svg class="tram-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="@modulo.Icono" /></svg>
-                    <span>@modulo.Nombre</span>
-                </NavLink>
-                @if (modulo.Ruta == "/admin/empleados")
-                {
-                    <AuthorizeView Roles="Administrador">
-                        <Authorized>
-                            <NavLink href="/admin/cargos" class="vet-nav-link" Match="NavLinkMatch.Prefix">
-                                <svg class="tram-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v14H3z M8 7V3h8v4 M3 12h18" /></svg>
-                                <span>Cargos</span>
-                            </NavLink>
-                        </Authorized>
-                    </AuthorizeView>
-                }
-            }
-        </details>
-    }
 </nav>
 
 @code {
     private record Modulo(string Nombre, string Ruta, string Icono);
     private record Grupo(string Titulo, Modulo[] Modulos);
+
+    // Devuelve solo los grupos y módulos que el rol puede ver, ocultando los grupos vacíos.
+    private static IEnumerable<Grupo> GruposDisponibles(ClaimsPrincipal usuario) =>
+        Grupos
+            .Select(grupo => grupo with
+            {
+                Modulos = grupo.Modulos
+                    .Where(modulo => AdminModuleAccess.PuedeVer(usuario, modulo.Ruta))
+                    .ToArray()
+            })
+            .Where(grupo => grupo.Modulos.Length > 0);
 
     // Se conservan todas las rutas que ya existían en tu NavMenu.
     private static readonly Grupo[] Grupos =

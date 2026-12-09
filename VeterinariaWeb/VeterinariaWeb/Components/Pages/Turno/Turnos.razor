@@ -241,50 +241,52 @@
 @if (turnoAEliminar != null)
 {
     <div class="vet-modal-backdrop">
-        <div class="vet-modal">
-            <div class="card">
-                <div class="card-body text-center p-4">
-                    <div class="mb-3">
-                        <span class="avatar avatar-xl bg-danger-lt">
-                            <i class="ti ti-alert-triangle"
-                               style="font-size: 30px;"></i>
-                        </span>
-                    </div>
-
-                    <h3>¿Eliminar turno?</h3>
-
-                    <p class="text-secondary">
-                        ¿Estás seguro de que querés eliminar el turno de
-                        <strong>@turnoAEliminar.NombreMascota</strong>
-                        del @turnoAEliminar.Fecha.ToString("dd/MM/yyyy")?
-                    </p>
-
-                    <p class="text-secondary small">
-                        Si el turno tiene una consulta asociada, la API no permitirá eliminarlo.
-                    </p>
-
-                    <div class="d-flex justify-content-center gap-2">
-                        <button class="btn btn-outline-secondary"
-                                @onclick="CancelarEliminar">
-                            Cancelar
-                        </button>
-
-                        <button class="btn btn-danger"
-                                disabled="@eliminando"
-                                @onclick="ConfirmarEliminar">
-                            @if (eliminando)
-                            {
-                                <span class="spinner-border spinner-border-sm me-1"></span>
-                                <span>Eliminando...</span>
-                            }
-                            else
-                            {
-                                <i class="ti ti-trash me-1"></i>
-                                <span>Eliminar</span>
-                            }
-                        </button>
-                    </div>
+        <div class="vet-modal vet-modal-confirmacion" role="dialog" aria-modal="true">
+            <div class="vet-modal-header">
+                <div>
+                    <h2>Eliminar turno</h2>
+                    <p>Confirmación de eliminación</p>
                 </div>
+
+                <button type="button"
+                        class="vet-modal-close"
+                        aria-label="Cerrar"
+                        @onclick="CancelarEliminar">
+                    ×
+                </button>
+            </div>
+
+            <div class="vet-modal-body">
+                <div class="confirmacion-icono">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                        <path d="M12 9v4" />
+                        <path d="M12 17h.01" />
+                    </svg>
+                </div>
+
+                <p>
+                    ¿Estás seguro de que querés eliminar el turno de
+                    <strong>@turnoAEliminar.NombreMascota</strong>
+                    del @turnoAEliminar.Fecha.ToString("dd/MM/yyyy")?
+                </p>
+
+                <span class="text-muted">
+                    Si el turno tiene una consulta asociada, la API no permitirá eliminarlo.
+                </span>
+            </div>
+
+            <div class="vet-modal-footer">
+                <button class="btn btn-outline-secondary"
+                        @onclick="CancelarEliminar">
+                    Cancelar
+                </button>
+
+                <button class="btn btn-danger"
+                        disabled="@eliminando"
+                        @onclick="ConfirmarEliminar">
+                    @(eliminando ? "Eliminando..." : "Eliminar")
+                </button>
             </div>
         </div>
     </div>
@@ -445,23 +447,14 @@
 
         try
         {
-            using var respuesta = await TurnoService.Eliminar(turnoAEliminar.IdTurno);
+            await TurnoService.Eliminar(turnoAEliminar.IdTurno);
 
-            if (respuesta.IsSuccessStatusCode)
-            {
-                turnos.RemoveAll(t => t.IdTurno == turnoAEliminar.IdTurno);
-                turnoAEliminar = null;
-            }
-            else
-            {
-                var detalle = await respuesta.Content.ReadAsStringAsync();
-                mensaje = $"No se pudo eliminar el turno: {detalle}";
-                turnoAEliminar = null;
-            }
+            turnos.RemoveAll(t => t.IdTurno == turnoAEliminar.IdTurno);
+            turnoAEliminar = null;
         }
         catch (Exception ex)
         {
-            mensaje = $"Ocurrió un error: {ex.Message}";
+            mensaje = ex.Message;
         }
         finally
         {

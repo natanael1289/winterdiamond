@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using System.Net.Http.Headers;
+using System.Text.Json;
 
 namespace VeterinariaWeb.Services;
 
@@ -54,9 +55,82 @@ public sealed class AuthenticatedApiClient
         return SendAsync(HttpMethod.Put, requestUri);
     }
 
-    public Task<HttpResponseMessage> DeleteAsync(string requestUri)
+    public async Task<HttpResponseMessage> DeleteAsync(string requestUri)
     {
-        return SendAsync(HttpMethod.Delete, requestUri);
+        var response = await SendAsync(HttpMethod.Delete, requestUri);
+        await EnsureSuccessAsync(response);
+        return response;
+    }
+
+    private static async Task EnsureSuccessAsync(HttpResponseMessage response)
+    {
+        if (response.IsSuccessStatusCode)
+            return;
+
+        var statusCode = response.StatusCode;
+        var mensaje = await LeerMensajeErrorAsync(response);
+        response.Dispose();
+
+        if (string.IsNullOrWhiteSpace(mensaje))
+        {
+            mensaje = statusCode switch
+            {
+                System.Net.HttpStatusCode.Unauthorized =>
+                    "Tu sesión no es válida o venció. Iniciá sesión nuevamente.",
+                System.Net.HttpStatusCode.Forbidden =>
+                    "No tenés permisos para realizar esta operación.",
+                System.Net.HttpStatusCode.NotFound =>
+                    "El registro que querés eliminar ya no existe.",
+                _ => "No se pudo completar la operación."
+            };
+        }
+
+        throw new HttpRequestException(mensaje, null, statusCode);
+    }
+
+    private static async Task<string?> LeerMensajeErrorAsync(
+        HttpResponseMessage response)
+    {
+        var contenido = await response.Content.ReadAsStringAsync();
+
+        if (string.IsNullOrWhiteSpace(contenido))
+            return null;
+
+        try
+        {
+            using var documento = JsonDocument.Parse(contenido);
+            var raiz = documento.RootElement;
+
+            if (raiz.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var propiedad in raiz.EnumerateObject())
+                {
+                    if (!propiedad.Name.Equals("mensaje", StringComparison.OrdinalIgnoreCase) &&
+                        !propiedad.Name.Equals("detail", StringComparison.OrdinalIgnoreCase) &&
+                        !propiedad.Name.Equals("title", StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    if (propiedad.Value.ValueKind != JsonValueKind.String)
+                        continue;
+
+                    var texto = propiedad.Value.GetString();
+
+                    if (!string.IsNullOrWhiteSpace(texto))
+                        return texto;
+                }
+            }
+
+            if (raiz.ValueKind == JsonValueKind.String)
+                return raiz.GetString();
+        }
+        catch (JsonException)
+        {
+            // El cuerpo no es JSON; se usa el texto tal cual.
+        }
+
+        return contenido.Trim().Trim('"');
     }
 
     private async Task<HttpResponseMessage> SendAsync<T>(

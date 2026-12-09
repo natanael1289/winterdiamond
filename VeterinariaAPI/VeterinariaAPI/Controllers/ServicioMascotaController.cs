@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using VeterinariaAPI.DTOs.ServicioMascota;
 using VeterinariaAPI.Services;
@@ -109,13 +110,23 @@ public class ServicioMascotaController : ControllerBase
         {
             return Conflict(new
             {
-                mensaje = "No se puede eliminar el registro porque tiene reseñas asociadas."
+                mensaje = "Este dato no se puede borrar porque tiene registros asociados."
             });
         }
 
-        _service.Delete(id);
+        try
+        {
+            _service.Delete(id);
 
-        return NoContent();
+            return NoContent();
+        }
+        catch (DbUpdateException)
+        {
+            return Conflict(new
+            {
+                mensaje = "Este dato no se puede borrar porque tiene registros asociados."
+            });
+        }
     }
 
     private async Task<int?> ObtenerIdClienteAsync()

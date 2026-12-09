@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.DetalleReceta;
 using VeterinariaAPI.Services;
 
@@ -94,9 +95,19 @@ namespace VeterinariaAPI.Controllers
             if (_service.GetById(id) == null)
                 return NotFound(new { mensaje = "Detalle de receta no encontrado." });
 
-            _service.Delete(id);
+            try
+            {
+                _service.Delete(id);
 
-            return NoContent();
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new
+                {
+                    mensaje = "Este dato no se puede borrar porque tiene registros asociados."
+                });
+            }
         }
     }
 }

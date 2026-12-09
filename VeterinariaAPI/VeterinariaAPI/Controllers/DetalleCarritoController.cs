@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.DetalleCarrito;
 using VeterinariaAPI.Services;
 
@@ -79,12 +80,22 @@ namespace VeterinariaAPI.Controllers
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Delete(int id)
         {
-            bool eliminado = await _service.Delete(id);
+            try
+            {
+                bool eliminado = await _service.Delete(id);
 
-            if (!eliminado)
-                return NotFound("No se encontró el detalle del carrito.");
+                if (!eliminado)
+                    return NotFound("No se encontró el detalle del carrito.");
 
-            return NoContent();
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new
+                {
+                    mensaje = "Este dato no se puede borrar porque tiene registros asociados."
+                });
+            }
         }
     }
 }

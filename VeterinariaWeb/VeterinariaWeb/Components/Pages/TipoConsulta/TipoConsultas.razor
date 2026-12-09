@@ -137,46 +137,61 @@
 @if (mostrarModalEliminar)
 {
     <div class="vet-modal-backdrop">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-
-                <div class="modal-header">
-                    <h5 class="modal-title">Eliminar tipo de consulta</h5>
-
-                    <button type="button"
-                            class="btn-close"
-                            @onclick="CancelarEliminar">
-                    </button>
+        <div class="vet-modal vet-modal-confirmacion" role="dialog" aria-modal="true">
+            <div class="vet-modal-header">
+                <div>
+                    <h2>Eliminar tipo de consulta</h2>
+                    <p>Confirmación de eliminación</p>
                 </div>
 
-                <div class="modal-body">
+                <button type="button"
+                        class="vet-modal-close"
+                        aria-label="Cerrar"
+                        @onclick="CancelarEliminar">
+                    ×
+                </button>
+            </div>
+
+            <div class="vet-modal-body">
+                <div class="confirmacion-icono">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                        <path d="M12 9v4" />
+                        <path d="M12 17h.01" />
+                    </svg>
+                </div>
+
+                <p>
                     ¿Estás seguro de que querés eliminar
                     el tipo de consulta <strong>@tipoSeleccionado?.Nombre</strong>?
+                </p>
 
-                    @if (!string.IsNullOrWhiteSpace(errorEliminar))
-                    {
-                        <div class="alert alert-danger mt-3 mb-0">
-                            @errorEliminar
-                        </div>
-                    }
-                </div>
+                <span class="text-muted">
+                    Esta acción no se puede deshacer.
+                </span>
 
-                <div class="modal-footer">
-                    <button type="button"
-                            class="btn btn-outline-secondary"
-                            @onclick="CancelarEliminar"
-                            disabled="@eliminando">
-                        Cancelar
-                    </button>
+                @if (!string.IsNullOrWhiteSpace(errorEliminar))
+                {
+                    <div class="alert alert-danger mt-3 mb-0">
+                        @errorEliminar
+                    </div>
+                }
+            </div>
 
-                    <button type="button"
-                            class="btn btn-danger"
-                            @onclick="ConfirmarEliminar"
-                            disabled="@eliminando">
-                        @(eliminando ? "Eliminando..." : "Confirmar eliminación")
-                    </button>
-                </div>
+            <div class="vet-modal-footer">
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        @onclick="CancelarEliminar"
+                        disabled="@eliminando">
+                    Cancelar
+                </button>
 
+                <button type="button"
+                        class="btn btn-danger"
+                        @onclick="ConfirmarEliminar"
+                        disabled="@eliminando">
+                    @(eliminando ? "Eliminando..." : "Eliminar")
+                </button>
             </div>
         </div>
     </div>

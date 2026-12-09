@@ -6,7 +6,7 @@
     <AuthorizeView Roles="Administrador,Recepcionista,Veterinario,Empleado" Context="sesionLateral">
         <Authorized>
             <aside class="vet-sidebar tram-admin-sidebar">
-                <a href="@(sesionLateral.User.IsInRole("Administrador") ? "/admin/dashboard" : "/")" class="vet-brand">
+                <a href="@AdminLanding.Para(sesionLateral.User)" class="vet-brand">
                     <span class="vet-brand-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="currentColor" width="32" height="32">
                             <ellipse cx="5.5" cy="8.5" rx="2.3" ry="3" transform="rotate(-25 5.5 8.5)" />

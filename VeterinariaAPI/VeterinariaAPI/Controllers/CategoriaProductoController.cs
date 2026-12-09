@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.CategoriaProducto;
 using VeterinariaAPI.Services;
 
@@ -73,12 +74,22 @@ namespace VeterinariaAPI.Controllers
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Delete(int id)
         {
-            var eliminado = await _service.Delete(id);
+            try
+            {
+                var eliminado = await _service.Delete(id);
 
-            if (!eliminado)
-                return NotFound("No se encontró la categoría a eliminar.");
+                if (!eliminado)
+                    return NotFound("No se encontró la categoría a eliminar.");
 
-            return NoContent();
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new
+                {
+                    mensaje = "Este dato no se puede borrar porque tiene registros asociados."
+                });
+            }
         }
     }
 }

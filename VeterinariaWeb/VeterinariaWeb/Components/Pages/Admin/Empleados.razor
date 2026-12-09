@@ -87,7 +87,7 @@
                         </div>
                     </div>
                     <div class="alert mt-3 mb-0" style="background:#F0EAF8;color:#70589F">
-                        La cuenta se vinculará automáticamente con este empleado.
+                        La cuenta se vinculará automáticamente con este empleado con el rol <strong>@rolCuentaEmpleado</strong>.
                     </div>
                     <div class="d-flex justify-content-end gap-2 mt-4">
                         <button type="button" class="btn btn-outline-secondary"
@@ -220,10 +220,6 @@
                                                 Crear cuenta
                                             </button>
                                         }
-                                        else if (!empleadosConCuenta.Contains(empleado.IdEmpleado))
-                                        {
-                                            <span class="text-muted small" title="El cargo no asigna permisos automáticamente">Cuenta por configurar</span>
-                                        }
                                     </div>
                                 </td>
                             </tr>
@@ -237,16 +233,31 @@
 @if (empleadoAEliminar != null)
 {
     <div class="vet-modal-backdrop">
-        <div class="vet-modal vet-confirm-modal">
-
-            <div class="text-center mb-3">
-                <div class="vet-confirm-icon">
-                    <i class="ti ti-alert-triangle"></i>
+        <div class="vet-modal vet-modal-confirmacion" role="dialog" aria-modal="true">
+            <div class="vet-modal-header">
+                <div>
+                    <h2>Eliminar empleado</h2>
+                    <p>Confirmación de eliminación</p>
                 </div>
 
-                <h3 class="mt-3">Confirmar eliminación</h3>
+                <button type="button"
+                        class="vet-modal-close"
+                        aria-label="Cerrar"
+                        @onclick="CancelarEliminarEmpleado">
+                    ×
+                </button>
+            </div>
 
-                <p class="text-muted">
+            <div class="vet-modal-body">
+                <div class="confirmacion-icono">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                        <path d="M12 9v4" />
+                        <path d="M12 17h.01" />
+                    </svg>
+                </div>
+
+                <p>
                     ¿Estás seguro de que querés eliminar a
                     <strong>
                         @empleadoAEliminar.Nombre
@@ -254,13 +265,13 @@
                     </strong>?
                 </p>
 
-                <p class="text-muted small">
+                <span class="text-muted">
                     Esta acción no se puede deshacer.
                     También se eliminará su cuenta de usuario vinculada.
-                </p>
+                </span>
             </div>
 
-            <div class="d-flex justify-content-center gap-2">
+            <div class="vet-modal-footer">
                 <button type="button"
                         class="btn btn-outline-secondary"
                         @onclick="CancelarEliminarEmpleado"
@@ -272,20 +283,9 @@
                         class="btn btn-danger"
                         @onclick="EliminarEmpleado"
                         disabled="@guardando">
-                    @if (guardando)
-                    {
-                        <span>Eliminando...</span>
-                    }
-                    else
-                    {
-                        <span>
-                            <i class="ti ti-trash me-1"></i>
-                            Eliminar
-                        </span>
-                    }
+                    @(guardando ? "Eliminando..." : "Eliminar")
                 </button>
             </div>
-
         </div>
     </div>
 }
@@ -298,7 +298,18 @@
         ($"{e.Nombre} {e.Apellido} {e.Documento}".Contains(busqueda.Trim(), StringComparison.OrdinalIgnoreCase)))
         .ToList();
     private void LimpiarFiltros() { busqueda = string.Empty; filtroCargo = string.Empty; }
-    private static bool CargoConCuentaPermitida(string cargo) => cargo is "Veterinario" or "Recepcionista";
+    // Solo estos cargos pueden tener una cuenta de usuario y el rol se asigna según el cargo.
+    private static readonly string[] CargosConCuenta = { "Administrador", "Recepcionista", "Veterinario" };
+
+    private static bool CargoConCuentaPermitida(string cargo) => RolParaCargo(cargo) is not null;
+
+    private static string? RolParaCargo(string cargo)
+    {
+        var valor = cargo?.Trim() ?? string.Empty;
+        return CargosConCuenta.FirstOrDefault(
+            rol => string.Equals(rol, valor, StringComparison.OrdinalIgnoreCase));
+    }
+
     private HashSet<int> empleadosConCuenta = new();
     private EmpleadoResponseDTO? empleadoAEliminar;
 
@@ -311,6 +322,7 @@
 
     private int? idEmpleadoCuenta;
     private string nombreEmpleadoCuenta = string.Empty;
+    private string rolCuentaEmpleado = string.Empty;
 
     private CrearCuentaEmpleadoDTO nuevaCuentaEmpleado = new();
     private bool guardandoCuenta;
@@ -422,13 +434,22 @@
 
     private void MostrarFormularioCuenta(EmpleadoResponseDTO empleado)
     {
+        var rol = RolParaCargo(empleado.Cargo);
+
+        if (rol is null)
+        {
+            mensajeError = "Este cargo no permite crear una cuenta de usuario.";
+            return;
+        }
+
         idEmpleadoCuenta = empleado.IdEmpleado;
         nombreEmpleadoCuenta = $"{empleado.Nombre} {empleado.Apellido}";
+        rolCuentaEmpleado = rol;
 
         nuevaCuentaEmpleado = new CrearCuentaEmpleadoDTO
         {
             IdEmpleado = empleado.IdEmpleado,
-            Rol = "Empleado"
+            Rol = rol
         };
 
         mensaje = string.Empty;
@@ -439,6 +460,7 @@
     {
         idEmpleadoCuenta = null;
         nombreEmpleadoCuenta = string.Empty;
+        rolCuentaEmpleado = string.Empty;
         nuevaCuentaEmpleado = new CrearCuentaEmpleadoDTO();
         mensajeError = string.Empty;
     }
@@ -462,13 +484,17 @@
                 return;
             }
 
-            nuevaCuentaEmpleado.IdEmpleado = idEmpleadoCuenta.Value;
-            if (!CargoConCuentaPermitida(empleado.Cargo))
+            var rol = RolParaCargo(empleado.Cargo);
+
+            if (rol is null)
             {
-                mensajeError = "Este cargo necesita una configuración de rol independiente.";
+                mensajeError = "Este cargo no permite crear una cuenta de usuario.";
                 return;
             }
-            nuevaCuentaEmpleado.Rol = empleado.Cargo == "Veterinario" ? "Veterinario" : "Recepcionista";
+
+            nuevaCuentaEmpleado.IdEmpleado = idEmpleadoCuenta.Value;
+            nuevaCuentaEmpleado.Rol = rol;
+            rolCuentaEmpleado = rol;
 
             await CuentaEmpleadoService.CrearCuenta(nuevaCuentaEmpleado);
 
@@ -482,6 +508,7 @@
 
             idEmpleadoCuenta = null;
             nombreEmpleadoCuenta = string.Empty;
+            rolCuentaEmpleado = string.Empty;
             nuevaCuentaEmpleado = new CrearCuentaEmpleadoDTO();
         }
         catch (UnauthorizedAccessException)

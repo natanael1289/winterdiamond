@@ -85,7 +85,7 @@
                         || auth.User.IsInRole("Veterinario")
                         || auth.User.IsInRole("Recepcionista"))
                     {
-                        <a href="/admin/clientes"
+                        <a href="@AdminLanding.Para(auth.User)"
                            class="public-admin-link">
 
                             ⚙ Panel de administración

@@ -77,7 +77,7 @@
                 </article>
                 <article class="ns-persona">
                     <div class="ns-avatar ns-avatar-foto ns-avatar-retrato">
-                        <img src="/images/Nosotros/Natanael-Fundador.png"
+                        <img src="/images/Nosotros/Natanael-Fundador.jpeg"
                              alt="Natanael Cabrera" />
                     </div>
                     <h3>Natanael Cabrera</h3>
@@ -437,9 +437,10 @@
     }
 
     /* Retratos de Natanael y Marcos: mismo círculo, sin el zoom de Agustina. */
-    .ns-avatar-retrato img {
-        object-position: center 35%;
-        transform: none;
+    .ns-avatar-retrato img {        
+        object-fit: contain;
+        object-position: center;
+        transform: scale(1.5);
         transform-origin: center;
     }
 

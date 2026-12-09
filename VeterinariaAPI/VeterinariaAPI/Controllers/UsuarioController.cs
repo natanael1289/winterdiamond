@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using VeterinariaAPI.DTOs.Usuario;
 using VeterinariaAPI.Services;
@@ -58,6 +59,13 @@ namespace VeterinariaAPI.Controllers
         [Authorize(Roles = "Recepcionista, Administrador")]
         public ActionResult<UsuarioResponseDTO> Create([FromBody] UsuarioCreateDTO dto) // <-- Se añade [FromBody] explícitamente
         {
+            // Solo un administrador puede crear otra cuenta de administrador.
+            if (string.Equals(dto.Rol, "Administrador", StringComparison.OrdinalIgnoreCase) &&
+                !User.IsInRole("Administrador"))
+            {
+                return Forbid();
+            }
+
             try
             {
                 var usuario = _service.Create(dto);
@@ -150,10 +158,20 @@ namespace VeterinariaAPI.Controllers
         [Authorize(Roles = "Administrador")]
         public IActionResult Delete(int id)
         {
-            if (!_service.Delete(id))
-                return NotFound("No se encontró el usuario a eliminar.");
+            try
+            {
+                if (!_service.Delete(id))
+                    return NotFound("No se encontró el usuario a eliminar.");
 
-            return NoContent();
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new
+                {
+                    mensaje = "Este dato no se puede borrar porque tiene registros asociados."
+                });
+            }
         }
 
         [HttpPost("Login")]

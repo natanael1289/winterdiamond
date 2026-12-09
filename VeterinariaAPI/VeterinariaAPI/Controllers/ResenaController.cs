@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using VeterinariaAPI.DTOs.Resena;
 using VeterinariaAPI.Services;
@@ -200,9 +201,19 @@ namespace VeterinariaAPI.Controllers
             if (resena == null)
                 return NotFound(new { mensaje = "Resena no encontrada." });
 
-            _service.Delete(id);
+            try
+            {
+                _service.Delete(id);
 
-            return NoContent();
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new
+                {
+                    mensaje = "Este dato no se puede borrar porque tiene registros asociados."
+                });
+            }
         }
 
         // Eliminar una resena propia del cliente autenticado
@@ -220,10 +231,20 @@ namespace VeterinariaAPI.Controllers
                 });
             }
 
-            if (!_service.DeleteForCliente(id, idCliente.Value))
-                return NotFound(new { mensaje = "Resena no encontrada." });
+            try
+            {
+                if (!_service.DeleteForCliente(id, idCliente.Value))
+                    return NotFound(new { mensaje = "Resena no encontrada." });
 
-            return NoContent();
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new
+                {
+                    mensaje = "Este dato no se puede borrar porque tiene registros asociados."
+                });
+            }
         }
 
         private async Task<int?> ObtenerIdClienteAsync()

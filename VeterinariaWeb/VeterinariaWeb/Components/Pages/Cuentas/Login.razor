@@ -107,11 +107,9 @@
             {
                 var destino = resultado.Rol switch
                 {
-                    "Administrador" => "/admin/dashboard",
-                    "Recepcionista" or "Empleado" => "/admin/clientes",
                     "Cliente" when resultado.IdCliente is null => "/cliente/registro",
                     "Cliente" => "/cliente/inicio",
-                    _ => "/"
+                    _ => AdminLanding.ParaRol(resultado.Rol)
                 };
                 Navigation.NavigateTo(destino, forceLoad: true);
                 return;

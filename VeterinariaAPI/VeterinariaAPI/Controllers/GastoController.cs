@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Gasto;
 using VeterinariaAPI.Services;
 
@@ -72,10 +73,20 @@ namespace VeterinariaAPI.Controllers
         [Authorize(Roles = "Administrador")]
         public IActionResult Delete(int id)
         {
-            if (!_service.Delete(id))
-                return NotFound(new { mensaje = "Gasto no encontrado." });
+            try
+            {
+                if (!_service.Delete(id))
+                    return NotFound(new { mensaje = "Gasto no encontrado." });
 
-            return NoContent();
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new
+                {
+                    mensaje = "Este dato no se puede borrar porque tiene registros asociados."
+                });
+            }
         }
     }
 }

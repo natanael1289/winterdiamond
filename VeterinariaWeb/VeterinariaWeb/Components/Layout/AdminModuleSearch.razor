@@ -8,22 +8,22 @@
     </div>
     @if (!string.IsNullOrWhiteSpace(consulta))
     {
-        <div class="tram-admin-searchresults" aria-label="Resultados de búsqueda">
-            <AuthorizeView Roles="Administrador">
-                <Authorized>
-                    @if (Coincide("Dashboard Panel administrativo"))
+        <AuthorizeView Roles="Administrador,Recepcionista,Veterinario,Empleado" Context="sesionBusqueda">
+            <Authorized>
+                <div class="tram-admin-searchresults" aria-label="Resultados de búsqueda">
+                    @if (sesionBusqueda.User.IsInRole("Administrador") && Coincide("Dashboard Panel administrativo"))
                     {
                         <a href="/admin/dashboard" @onclick="Limpiar">Dashboard <span>→</span></a>
                     }
-                </Authorized>
-            </AuthorizeView>
-            @foreach (var modulo in Modulos.Where(m => Coincide(m.Nombre)))
-            {
-                <a href="@modulo.Ruta" @onclick="Limpiar">@modulo.Nombre <span>→</span></a>
-            }
-            <small>Busca por nombre de módulo.</small>
-            <button type="button" @onclick="Limpiar">Cerrar búsqueda</button>
-        </div>
+                    @foreach (var modulo in Modulos.Where(m => AdminModuleAccess.PuedeVer(sesionBusqueda.User, m.Ruta) && Coincide(m.Nombre)))
+                    {
+                        <a href="@modulo.Ruta" @onclick="Limpiar">@modulo.Nombre <span>→</span></a>
+                    }
+                    <small>Busca por nombre de módulo.</small>
+                    <button type="button" @onclick="Limpiar">Cerrar búsqueda</button>
+                </div>
+            </Authorized>
+        </AuthorizeView>
     }
 </div>
 

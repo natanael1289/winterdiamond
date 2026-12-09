@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using VeterinariaAPI.DTOs.Favorito;
 using VeterinariaAPI.Services;
@@ -129,12 +130,22 @@ namespace VeterinariaAPI.Controllers
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Delete(int id)
         {
-            bool eliminado = await _service.Delete(id);
+            try
+            {
+                bool eliminado = await _service.Delete(id);
 
-            if (!eliminado)
-                return NotFound("No se encontro el favorito.");
+                if (!eliminado)
+                    return NotFound("No se encontro el favorito.");
 
-            return NoContent();
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new
+                {
+                    mensaje = "Este dato no se puede borrar porque tiene registros asociados."
+                });
+            }
         }
 
         // Quitar un producto de los favoritos del cliente autenticado
@@ -152,13 +163,23 @@ namespace VeterinariaAPI.Controllers
                 });
             }
 
-            bool eliminado = await _service.DeleteByCliente(
-                idCliente.Value, idProducto);
+            try
+            {
+                bool eliminado = await _service.DeleteByCliente(
+                    idCliente.Value, idProducto);
 
-            if (!eliminado)
-                return NotFound("El producto no estaba en favoritos.");
+                if (!eliminado)
+                    return NotFound("El producto no estaba en favoritos.");
 
-            return NoContent();
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new
+                {
+                    mensaje = "Este dato no se puede borrar porque tiene registros asociados."
+                });
+            }
         }
 
         private async Task<int?> ObtenerIdClienteAsync()

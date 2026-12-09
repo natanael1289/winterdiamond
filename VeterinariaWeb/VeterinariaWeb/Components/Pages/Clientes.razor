@@ -141,38 +141,79 @@ else
                                 </AuthorizeView>
 
                                 <td class="text-end">
-                                    @if (idConfirmarEliminar == cliente.IdCliente)
-                                    {
-                                        <div class="vet-actions">
-                                            <button class="btn btn-sm btn-danger"
-                                                    @onclick="() => Eliminar(cliente.IdCliente)">
-                                                Confirmar
-                                            </button>
-                                            <button class="btn btn-sm btn-outline-secondary"
-                                                    @onclick="CancelarEliminar">
-                                                Cancelar
-                                            </button>
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <div class="vet-actions">
-                                            <button class="btn btn-sm vet-btn-outline"
-                                                    @onclick="() => Editar(cliente)">
-                                                Editar
-                                            </button>
-                                            <button class="btn btn-sm btn-outline-danger"
-                                                    @onclick="() => PreguntarEliminar(cliente.IdCliente)">
-                                                Eliminar
-                                            </button>
-                                        </div>
-                                    }
+                                    <div class="vet-actions">
+                                        <button class="btn btn-sm vet-btn-outline"
+                                                @onclick="() => Editar(cliente)">
+                                            Editar
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger"
+                                                @onclick="() => PreguntarEliminar(cliente.IdCliente)">
+                                            Eliminar
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         }
                     }
                 </tbody>
             </table>
+        </div>
+    </div>
+}
+
+@if (ClienteAEliminar != null)
+{
+    <div class="vet-modal-backdrop">
+        <div class="vet-modal vet-modal-confirmacion" role="dialog" aria-modal="true">
+            <div class="vet-modal-header">
+                <div>
+                    <h2>Eliminar cliente</h2>
+                    <p>Confirmación de eliminación</p>
+                </div>
+
+                <button type="button"
+                        class="vet-modal-close"
+                        aria-label="Cerrar"
+                        @onclick="CancelarEliminar">
+                    ×
+                </button>
+            </div>
+
+            <div class="vet-modal-body">
+                <div class="confirmacion-icono">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                        <path d="M12 9v4" />
+                        <path d="M12 17h.01" />
+                    </svg>
+                </div>
+
+                <p>
+                    ¿Estás seguro de que querés eliminar a
+                    <strong>@ClienteAEliminar.Nombre @ClienteAEliminar.Apellido</strong>?
+                </p>
+
+                <span class="text-muted">
+                    Esta acción no se puede deshacer.
+                </span>
+
+                @if (!string.IsNullOrWhiteSpace(errorEliminar))
+                {
+                    <div class="alert alert-danger mt-3 mb-0">@errorEliminar</div>
+                }
+            </div>
+
+            <div class="vet-modal-footer">
+                <button class="btn btn-outline-secondary"
+                        @onclick="CancelarEliminar">
+                    Cancelar
+                </button>
+
+                <button class="btn btn-danger"
+                        @onclick="() => Eliminar(ClienteAEliminar.IdCliente)">
+                    Eliminar
+                </button>
+            </div>
         </div>
     </div>
 }
@@ -460,6 +501,12 @@ else
 
     private int idEditando;
     private int? idConfirmarEliminar;
+    private string? errorEliminar;
+
+    private ClienteResponseDTO? ClienteAEliminar =>
+        idConfirmarEliminar.HasValue
+            ? clientes.FirstOrDefault(c => c.IdCliente == idConfirmarEliminar.Value)
+            : null;
 
     private string busqueda = string.Empty;
     private string mensaje = string.Empty;
@@ -790,19 +837,21 @@ else
     private void PreguntarEliminar(int id)
     {
         LimpiarMensaje();
+        errorEliminar = null;
         idConfirmarEliminar = id;
     }
 
     private void CancelarEliminar()
     {
         idConfirmarEliminar = null;
-        LimpiarMensaje();
+        errorEliminar = null;
     }
 
     
     private async Task Eliminar(int id)
     {
         LimpiarMensaje();
+        errorEliminar = null;
 
         try
         {
@@ -817,21 +866,15 @@ else
         catch (HttpRequestException ex)
             when (ex.StatusCode == System.Net.HttpStatusCode.Conflict)
         {
-            idConfirmarEliminar = null;
-            esError = true;
-            mensaje = "No se puede eliminar este cliente porque tiene mascotas u otros registros asociados.";
+            errorEliminar = ex.Message;
         }
         catch (HttpRequestException ex)
         {
-            idConfirmarEliminar = null;
-            esError = true;
-            mensaje = $"Error al eliminar: {ex.Message}";
+            errorEliminar = $"Error al eliminar: {ex.Message}";
         }
         catch (Exception)
         {
-            idConfirmarEliminar = null;
-            esError = true;
-            mensaje = "Ocurrió un error al intentar eliminar el cliente.";
+            errorEliminar = "Ocurrió un error al intentar eliminar el cliente.";
         }
     }
 

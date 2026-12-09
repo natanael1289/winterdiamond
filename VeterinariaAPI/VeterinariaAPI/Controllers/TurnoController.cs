@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization; // <-- Asegúrate de incluir este using para [Authorize]
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Turno;
 using VeterinariaAPI.Services;
 
@@ -95,14 +96,33 @@ namespace VeterinariaAPI.Controllers
         [Authorize(Roles = "Administrador, Recepcionista")]
         public async Task<IActionResult> Delete(int id)
         {
-            var eliminado = await _service.Delete(id);
+            try
+            {
+                var turno = await _service.GetById(id);
 
-            if (!eliminado)
-                return BadRequest(
-                    "No se pudo eliminar el turno. Puede que no exista o que tenga una consulta asociada."
-                );
+                if (turno == null)
+                    return NotFound(new
+                    {
+                        mensaje = "No se encontró el turno a eliminar."
+                    });
 
-            return NoContent();
+                if (!await _service.Delete(id))
+                {
+                    return Conflict(new
+                    {
+                        mensaje = "Este dato no se puede borrar porque tiene registros asociados."
+                    });
+                }
+
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new
+                {
+                    mensaje = "Este dato no se puede borrar porque tiene registros asociados."
+                });
+            }
         }
     }
 }

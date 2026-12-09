@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para usar [Authorize]
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using VeterinariaAPI.DTOs.Consulta;
 using VeterinariaAPI.Services;
@@ -106,12 +107,22 @@ namespace VeterinariaAPI.Controllers
         [Authorize(Roles = "Administrador, Veterinario, Recepcionista")]
         public async Task<IActionResult> Delete(int id)
         {
-            var eliminado = await _service.Delete(id);
+            try
+            {
+                var eliminado = await _service.Delete(id);
 
-            if (!eliminado)
-                return NotFound("No se pudo encontrar la consulta a eliminar.");
+                if (!eliminado)
+                    return NotFound("No se pudo encontrar la consulta a eliminar.");
 
-            return NoContent();
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new
+                {
+                    mensaje = "Este dato no se puede borrar porque tiene registros asociados."
+                });
+            }
         }
 
         private async Task<int?> ObtenerIdClienteAsync()

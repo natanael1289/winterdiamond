@@ -182,7 +182,7 @@ namespace VeterinariaAPI.Controllers
             {
                 return Conflict(new
                 {
-                    mensaje = "No se puede eliminar este cliente porque tiene mascotas u otros registros asociados."
+                    mensaje = "Este dato no se puede borrar porque tiene registros asociados."
                 });
             }
         }
