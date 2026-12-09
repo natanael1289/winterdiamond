@@ -13,6 +13,7 @@
 
     <ResourcePreloader />
 
+
     @* =========================================
        LIBRERÍAS BOOTSTRAP Y TABLER
        ========================================= *@
@@ -25,60 +26,72 @@
 
 
     @* =========================================
-       ESTILOS GENERALES
+       ESTILOS GENERALES DE LA APLICACIÓN
        ========================================= *@
 
     <link rel="stylesheet" href="/app.css" />
 
 
     @* =========================================
-       ADMINISTRACIÓN
-       ========================================= *@
-
-    <link rel="stylesheet" href="/admin.css" />
-
-
-    @* =========================================
-       PORTAL PÚBLICO
+       PORTAL PÚBLICO DE TRAMANA
        ========================================= *@
 
     <link rel="stylesheet" href="/publico.css" />
 
 
     @* =========================================
-       INICIO DE SESIÓN
+       AUTENTICACIÓN Y REGISTRO DE USUARIOS
        ========================================= *@
 
-    <link rel="stylesheet" href="/login.css" />
-
-
-    @* =========================================
-       REGISTRO DE USUARIOS
-       ========================================= *@
+    <link rel="stylesheet" href="/login.css?v=10" />
 
     <link rel="stylesheet" href="/registro.css" />
 
+    <link rel="stylesheet" href="/acceso-mixto.css?v=1" />
+
 
     @* =========================================
-       MASCOTAS
+       PANEL ADMINISTRATIVO
+       ========================================= *@
+
+    <link rel="stylesheet" href="/admin.css" />
+
+    <link rel="stylesheet" href="/admin-layout.css" />
+
+    <link rel="stylesheet" href="/dashboard.css?v=2" />
+
+    <link rel="stylesheet" href="/admin-modales.css?v=1" />
+
+    <link rel="stylesheet" href="/admin-tema-tramana.css?v=1" />
+
+
+    @* =========================================
+       PORTAL PERSONAL DEL CLIENTE
+       ========================================= *@
+
+    <link rel="stylesheet" href="/cliente-registro.css?v=2" />
+
+    <link rel="stylesheet" href="/perfil-tramana.css" />
+
+    @* Dashboard del cliente pendiente de activación.
+
+
+
+
+
+
+    <link rel="stylesheet" href="/dashboard-cliente.css?v=2" />
+
+
+
+    *@
+
+
+    @* =========================================
+       GESTIÓN DE MASCOTAS
        ========================================= *@
 
     <link rel="stylesheet" href="/mascotas.css" />
-
-
-    @* =========================================
-       ESTILOS PROPIOS DE BLAZOR
-       ========================================= *@
-
-    <link rel="stylesheet"
-          href="@Assets["VeterinariaWeb.styles.css"]" />
-
-
-    @* =========================================
-       PERFIL DEL CLIENTE
-       ========================================= *@
-
-    <link rel="stylesheet" href="/perfil-tramana.css" />
 
 
     @* =========================================
@@ -88,49 +101,46 @@
     <link rel="stylesheet" href="/carrito.css" />
 
 
-    @* =========================================
-       NUEVO DISEÑO ADMINISTRATIVO
-       ========================================= *@
-
-    <link rel="stylesheet" href="/admin-layout.css" />
-
 
     @* =========================================
-       DASHBOARD ADMINISTRATIVO
+       ESTILOS PROPIOS DE BLAZOR
        ========================================= *@
 
-    <link rel="stylesheet" href="/dashboard.css?v=2" />
 
-    @* DISEÑO DE MODALES ADMINISTRATIVOS *@
-    <link rel="stylesheet" href="/admin-modales.css?v=1" />
 
-    @* DISEÑO DEL REGISTRO PERSONAL DEL CLIENTE *@
-    <link rel="stylesheet" href="/cliente-registro.css?v=2" />
 
-    @* DASHBOARD PERSONALIZADO DEL CLIENTE *@
-    @* <link rel="stylesheet" href="/dashboard-cliente.css?v=2" /> *@
-    
 
-    <link rel="stylesheet" href="/login.css?v=10" />
 
-    @* Estilos de inicio de sesión *@
-    <link rel="stylesheet" href="/login.css" />
+    <link rel="stylesheet"
+          href="@Assets["VeterinariaWeb.styles.css"]" />
 
-    @* Estilos de registro *@
-    <link rel="stylesheet" href="/registro.css" />
 
-    @* Nuevo diseño de acceso multicolor *@
-    <link rel="stylesheet" href="/acceso-mixto.css?v=1" />
+    @* =========================================
+       DISEÑO PROFESIONAL DE SERVICIOS VETERINARIOS
 
-    @* NUEVA IDENTIDAD VISUAL DEL PANEL ADMINISTRATIVO *@
-    <link rel="stylesheet" href="/admin-tema-tramana.css?v=1" />
+       - Consultas veterinarias
+       - Vacunación
+       - Baño y esquila
 
-    
+       ========================================= *@
+
+
+<link rel="stylesheet" href="/servicios.css?v=11" />
+
     @* =========================================
        CONFIGURACIÓN DE BLAZOR
        ========================================= *@
 
+       @* =========================================
+   RESULTADO DE PAGOS - TRAMANA
+   ========================================= *@
+
+<link rel="stylesheet" href="/pagos.css?v=1" />
+
+
+
     <ImportMap />
+
 
     <link rel="icon"
           type="image/png"
@@ -138,15 +148,24 @@
 
     <HeadOutlet />
 
-</head>
 
-<body>
+    </head>
 
-    @* Rutas de la aplicación *@
+
+    <body>
+
+
+
+    @* =========================================
+       NAVEGACIÓN DE LA APLICACIÓN
+       ========================================= *@
 
     <Routes />
 
-    @* Modal de reconexión *@
+
+    @* =========================================
+       MODAL DE RECONEXIÓN
+       ========================================= *@
 
     <ReconnectModal />
 
@@ -155,11 +174,16 @@
        ARCHIVOS JAVASCRIPT
        ========================================= *@
 
-    <script src="https://cdn.jsdelivr.net/npm/@@tabler/core@1.6.1/dist/js/tabler.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@@tabler/core@1.6.1/dist/js/tabler.min.js"></script>
 
-    <script src="js/login.js"></script>
+<script src="js/login.js"></script>
 
-    <script src="js/registro.js"></script>
+<script src="js/registro.js"></script>
+
+
+@* =========================================
+       CONFIGURACIÓN JAVASCRIPT DE BLAZOR
+       ========================================= *@
 
     <script src="@Assets["_framework/blazor.web.js"]"></script>
 

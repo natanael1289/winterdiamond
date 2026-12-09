@@ -28,6 +28,12 @@ public class ProductoService
             $"api/Producto/{id}");
     }
 
+    public async Task<List<ProductoInventarioDTO>> GetInventario()
+    {
+        return await _api.GetFromJsonAsync<List<ProductoInventarioDTO>>(
+            "api/Producto/inventario") ?? new List<ProductoInventarioDTO>();
+    }
+
     // CATÁLOGO PÚBLICO
 
     public async Task<List<ProductoCatalogoDTO>> GetAllPublico()

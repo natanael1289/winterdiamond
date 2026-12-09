@@ -40,6 +40,8 @@ public partial class VeterinariaContext : DbContext
 
     public virtual DbSet<Mascota> Mascota { get; set; }
 
+    public virtual DbSet<Pago> Pago { get; set; }
+
     public virtual DbSet<Producto> Producto { get; set; }
 
     public virtual DbSet<Proveedor> Proveedor { get; set; }
@@ -224,6 +226,17 @@ public partial class VeterinariaContext : DbContext
                 .HasConstraintName("FK_Mascota_Cliente");
         });
 
+        modelBuilder.Entity<Pago>(entity =>
+        {
+            entity.HasKey(e => e.IdPago).HasName("PRIMARY");
+
+            entity.Property(e => e.Origen).HasDefaultValueSql("'CARRITO'");
+            entity.Property(e => e.Moneda).HasDefaultValueSql("'UYU'");
+            entity.Property(e => e.Estado).HasDefaultValueSql("'PENDIENTE'");
+            entity.Property(e => e.FechaCreacion)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+        });
+
         modelBuilder.Entity<Producto>(entity =>
         {
             entity.HasKey(e => e.IdProducto).HasName("PRIMARY");
@@ -306,7 +319,9 @@ public partial class VeterinariaContext : DbContext
         {
             entity.HasKey(e => e.IdUsuario).HasName("PRIMARY");
 
-            entity.Property(e => e.Activo).HasDefaultValueSql("'1'");
+            entity.Property(e => e.Activo)
+                .HasDefaultValueSql("'1'")
+                .HasSentinel(true);
 
             entity.HasOne(d => d.IdClienteNavigation).WithOne(p => p.Usuario).HasConstraintName("FK_Usuario_Cliente");
 

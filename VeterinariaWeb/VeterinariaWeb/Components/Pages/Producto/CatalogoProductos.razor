@@ -2,6 +2,7 @@
 @rendermode InteractiveServer
 
 @layout Layout.PublicLayout
+
 @using VeterinariaWeb.Models.Producto
 @using VeterinariaWeb.Models.Carrito
 @using VeterinariaWeb.Models.Favorito
@@ -10,16 +11,62 @@
 @inject ProductoService ProductoService
 @inject CarritoService CarritoService
 @inject FavoritoService FavoritoService
+@inject NavigationManager Navigation
 
 <PageTitle>Productos | Tramana</PageTitle>
 
-<div class="container py-4">
+<div class="container py-4 catalogo-tramana">
 
-    <div class="mb-4">
-        <h2>Productos</h2>
-        <p class="text-muted">
-            Encontrá todo lo que necesitás para el cuidado de tu mascota.
+    <section class="catalogo-portada">
+
+        <div class="catalogo-presentacion">
+
+            <span class="catalogo-etiqueta">
+                TRAMANA · TIENDA VETERINARIA
+            </span>
+
+            <h1>
+                Todo para quienes
+                <span>más querés.</span>
+            </h1>
+
+            <p>
+                Alimentación, cuidado y bienestar para acompañar
+                a tu mascota en cada etapa de su vida.
+            </p>
+
+            <a href="/productos#nuestros-productos"
+               class="catalogo-explorar">
+                Explorar productos ↓
+            </a>
+
+        </div>
+
+        <div class="catalogo-banner">
+            <img src="/productos/catalogo-tramana-lila.png"
+                 alt="Alimentación de calidad y cuidado integral" />
+        </div>
+
+    </section>
+
+    <div id="nuestros-productos"
+         class="catalogo-encabezado">
+
+        <span class="catalogo-huella" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="27" height="27" fill="currentColor">
+                <ellipse cx="6" cy="12" rx="3.5" ry="5" transform="rotate(-25 6 12)" />
+                <ellipse cx="13" cy="6" rx="3.5" ry="5" transform="rotate(-12 13 6)" />
+                <ellipse cx="22" cy="7" rx="3.5" ry="5" transform="rotate(15 22 7)" />
+                <ellipse cx="27" cy="15" rx="3.5" ry="5" transform="rotate(25 27 15)" />
+                <path d="M16 15c-4 0-6 4-9 7-4 4 0 9 4 8 2-.5 3-2 5-2s4 1.5 6 2c4 1 8-4 4-8-3-3-6-7-10-7z" />
+            </svg>
+        </span>
+        <h2>Nuestros productos</h2>
+
+        <p>
+            Pequeños cuidados que hacen una gran diferencia.
         </p>
+
     </div>
 
     @if (cargando)
@@ -40,11 +87,11 @@
     }
     else
     {
-        <div class="row g-4">
+        <div class="row g-4 justify-content-center">
             @foreach (var producto in productos)
             {
                 <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
-                    <div class="card h-100 shadow-sm">
+                    <div class="card h-100 shadow-sm catalogo-producto">
 
                         <div class="producto-imagen-container">
                             @if (!string.IsNullOrWhiteSpace(producto.ImageUrl))
@@ -83,34 +130,64 @@
                                 @producto.PrecioVenta.ToString("C")
                             </h5>
 
-                            <button class="btn @ClaseBotonFavorito(producto.IdProducto) w-100 mb-2"
-                                    @onclick="() => AlternarFavorito(producto)"
-                                    disabled="@procesandoFavorito">
-                                @TextoBotonFavorito(producto.IdProducto)
-                            </button>
-
-                            @if (producto.Disponible)
+                            @if (PuedeComprar(producto))
                             {
-                                <span class="text-success mb-2">
-                                    Disponible
-                                </span>
-
-                                <button class="btn btn-primary w-100"
-                                        @onclick="() => AbrirModal(producto)">
-                                    Agregar al carrito
-                                </button>
+                                <!-- Cada producto tiene su propia cantidad seleccionada. -->
+                                <div class="mb-3">
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <span class="fw-semibold small">Cantidad:</span>
+                                        <div class="btn-group" role="group"
+                                             aria-label="Cantidad del producto">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                    aria-label="Disminuir cantidad"
+                                                    disabled="@(procesando || ObtenerCantidad(producto) <= 1)"
+                                                    @onclick="() => CambiarCantidad(producto, -1)">
+                                                −
+                                            </button>
+                                            <span class="btn btn-sm border" aria-live="polite">
+                                                @ObtenerCantidad(producto)
+                                            </span>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                    aria-label="Aumentar cantidad"
+                                                    disabled="@(procesando || ObtenerCantidad(producto) >= producto.Stock)"
+                                                    @onclick="() => CambiarCantidad(producto, 1)">
+                                                +
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <small class="text-success d-block mt-2">
+                                        (@producto.Stock @(producto.Stock == 1 ? "unidad disponible" : "unidades disponibles"))
+                                    </small>
+                                    <div class="d-flex justify-content-between mt-2 small">
+                                        <span>Subtotal:</span>
+                                        <strong>@((producto.PrecioVenta * ObtenerCantidad(producto)).ToString("C"))</strong>
+                                    </div>
+                                </div>
                             }
                             else
                             {
-                                <span class="text-danger">
-                                    Sin stock
-                                </span>
-
-                                <button class="btn btn-secondary w-100 mt-2"
-                                        disabled>
-                                    No disponible
-                                </button>
+                                <span class="text-danger mb-3">Sin stock</span>
                             }
+
+                            <button class="btn @ClaseBotonFavorito(producto.IdProducto) w-100 mb-2"
+                                    @onclick="() => AlternarFavorito(producto)"
+                                    disabled="@(procesandoFavorito || procesando)">
+                                @TextoBotonFavorito(producto.IdProducto)
+                            </button>
+
+                            <button class="btn btn-outline-primary producto-agregar-carrito w-100 mb-2"
+                                    disabled="@(procesando || procesandoFavorito || !PuedeComprar(producto))"
+                                    @onclick="() => AgregarAlCarrito(producto)">
+                                Agregar al carrito
+                            </button>
+
+                            @* Compra directa del producto y la cantidad seleccionada. *@
+                            <button type="button"
+                                    class="btn btn-primary producto-comprar-ahora w-100"
+                                    disabled="@(procesando || procesandoFavorito || !PuedeComprar(producto))"
+                                    @onclick="() => ComprarAhora(producto)">
+                                Comprar ahora
+                            </button>
 
                         </div>
                     </div>
@@ -123,7 +200,7 @@
 
 @if (mostrarModal)
 {
-    <div class="modal-fondo">
+    <div class="modal-fondo catalogo-modal">
         <div class="modal-contenido">
 
             <div class="modal-encabezado">
@@ -139,67 +216,20 @@
 
             <div class="modal-cuerpo">
 
-                @if (modoCantidad)
+                <p>@mensajeModal</p>
+
+                @if (mostrarEnlaceLogin)
                 {
-                    <p class="mb-3">
-                        ¿Cuántas unidades de
-                        <strong>@productoSeleccionado?.Nombre</strong>
-                        querés agregar?
-                    </p>
-
-                    <label class="form-label">
-                        Cantidad
-                    </label>
-
-                    <input type="number"
-                           class="form-control"
-                           min="1"
-                           @bind="cantidad"
-                           disabled="@procesando" />
-
-                    <p class="text-muted mt-2 mb-0">
-                        Precio unitario:
-                        @productoSeleccionado?.PrecioVenta.ToString("C")
-                    </p>
+                    <a href="/login" class="btn btn-primary mt-2">
+                        Iniciar sesión
+                    </a>
                 }
-                else
-                {
-                    <p>@mensajeModal</p>
-
-                    @if (mostrarEnlaceLogin)
-                    {
-                        <a href="/login" class="btn btn-primary mt-2">
-                            Iniciar sesión
-                        </a>
-                    }
-                }
-
             </div>
 
             <div class="modal-pie">
-
-                @if (modoCantidad)
-                {
-                    <button class="btn btn-outline-secondary"
-                            @onclick="CerrarModal"
-                            disabled="@procesando">
-                        Cancelar
-                    </button>
-
-                    <button class="btn btn-primary"
-                            @onclick="ConfirmarAgregar"
-                            disabled="@(procesando || cantidad <= 0)">
-                        @(procesando ? "Agregando..." : "Agregar al carrito")
-                    </button>
-                }
-                else
-                {
-                    <button class="btn btn-primary"
-                            @onclick="CerrarModal">
-                        Aceptar
-                    </button>
-                }
-
+                <button class="btn btn-primary" @onclick="CerrarModal">
+                    Aceptar
+                </button>
             </div>
 
         </div>
@@ -213,14 +243,12 @@
     private string? errorCarga;
 
     private bool mostrarModal;
-    private bool modoCantidad;
     private bool procesando;
     private bool procesandoFavorito;
     private bool mostrarEnlaceLogin;
 
-    private ProductoCatalogoDTO? productoSeleccionado;
-
-    private int cantidad = 1;
+    // La clave es el ID del producto y el valor es su cantidad elegida.
+    private readonly Dictionary<int, int> cantidades = new();
 
     private string tituloModal = "";
     private string mensajeModal = "";
@@ -275,10 +303,8 @@
     {
         if (!await SesionService.EsClienteAsync())
         {
-            productoSeleccionado = producto;
             tituloModal = "Iniciar sesión";
             mensajeModal = "Para guardar productos en favoritos necesitás iniciar sesión con una cuenta de cliente.";
-            modoCantidad = false;
             mostrarEnlaceLogin = true;
             mostrarModal = true;
             return;
@@ -308,7 +334,6 @@
         {
             tituloModal = "No se pudieron actualizar tus favoritos";
             mensajeModal = "Ocurrió un error al guardar el producto. Intentá nuevamente en unos instantes.";
-            modoCantidad = false;
             mostrarEnlaceLogin = false;
             mostrarModal = true;
         }
@@ -318,59 +343,70 @@
         }
     }
 
-    private async Task AbrirModal(ProductoCatalogoDTO producto)
+    // La disponibilidad se comprueba con el stock informado por la API.
+    private bool PuedeComprar(ProductoCatalogoDTO producto) =>
+        producto.Disponible && producto.Stock > 0;
+
+    private int ObtenerCantidad(ProductoCatalogoDTO producto)
     {
-        productoSeleccionado = producto;
-        cantidad = 1;
+        if (!PuedeComprar(producto))
+            return 0;
 
-        if (await SesionService.EsClienteAsync())
-        {
-            tituloModal = "Agregar producto al carrito";
-            mensajeModal = string.Empty;
-            modoCantidad = true;
-            mostrarEnlaceLogin = false;
-        }
-        else
-        {
-            tituloModal = "Iniciar sesión";
-            mensajeModal = "Para agregar productos al carrito necesitás iniciar sesión con una cuenta de cliente.";
-            modoCantidad = false;
-            mostrarEnlaceLogin = true;
-        }
-
-        mostrarModal = true;
+        return cantidades.TryGetValue(producto.IdProducto, out int cantidad)
+            ? Math.Clamp(cantidad, 1, producto.Stock)
+            : 1;
     }
 
-    private async Task ConfirmarAgregar()
+    private void CambiarCantidad(ProductoCatalogoDTO producto, int cambio)
     {
-        if (productoSeleccionado == null || cantidad <= 0)
+        if (procesando || !PuedeComprar(producto))
             return;
 
+        int cantidad = ObtenerCantidad(producto);
+        if (cambio > 0 && cantidad < producto.Stock)
+            cantidades[producto.IdProducto] = cantidad + 1;
+        else if (cambio < 0 && cantidad > 1)
+            cantidades[producto.IdProducto] = cantidad - 1;
+    }
+
+    private async Task AgregarAlCarrito(ProductoCatalogoDTO producto)
+    {
+        if (procesando || !PuedeComprar(producto))
+            return;
+
+        int cantidad = ObtenerCantidad(producto);
         procesando = true;
         mostrarEnlaceLogin = false;
 
         try
         {
+            if (!await SesionService.EsClienteAsync())
+            {
+                tituloModal = "Iniciar sesión";
+                mensajeModal = "Para agregar productos al carrito necesitás iniciar sesión con una cuenta de cliente.";
+                mostrarEnlaceLogin = true;
+                mostrarModal = true;
+                return;
+            }
+
             var dto = new DetalleCarritoClienteCreateDTO
             {
-                IdProducto = productoSeleccionado.IdProducto,
+                IdProducto = producto.IdProducto,
                 Cantidad = cantidad
             };
 
             await CarritoService.AgregarProducto(dto);
 
             tituloModal = "Producto agregado";
-            mensajeModal = $"Se agregaron {cantidad} unidad(es) de {productoSeleccionado.Nombre} al carrito.";
-
-            modoCantidad = false;
+            mensajeModal = $"Se agregaron {cantidad} unidad(es) de {producto.Nombre} al carrito.";
+            cantidades[producto.IdProducto] = 1;
+            mostrarModal = true;
         }
         catch (Exception)
         {
             tituloModal = "No se pudo agregar el producto";
-            mensajeModal = "Verificá que hayas iniciado sesión con una cuenta de cliente y que haya stock suficiente.";
-
-            mostrarEnlaceLogin = true;
-            modoCantidad = false;
+            mensajeModal = "Verificá que haya stock suficiente, incluyendo las unidades que ya tengas en el carrito, e intentá nuevamente.";
+            mostrarModal = true;
         }
         finally
         {
@@ -384,16 +420,239 @@
             return;
 
         mostrarModal = false;
-        productoSeleccionado = null;
-        cantidad = 1;
+        mostrarEnlaceLogin = false;
     }
+
+    // Permite comprar un producto sin utilizar el carrito.
+    private async Task ComprarAhora(ProductoCatalogoDTO producto)
+    {
+        // Validar disponibilidad.
+        if (procesando || procesandoFavorito || !PuedeComprar(producto))
+            return;
+
+        // Obtener la cantidad seleccionada.
+        int cantidad = ObtenerCantidad(producto);
+
+        procesando = true;
+        mostrarEnlaceLogin = false;
+
+        try
+        {
+            // Verificar que el usuario sea un cliente.
+            if (!await SesionService.EsClienteAsync())
+            {
+                tituloModal = "Iniciar sesión";
+                mensajeModal = "Para comprar necesitás iniciar sesión.";
+                mostrarEnlaceLogin = true;
+                mostrarModal = true;
+                return;
+            }
+
+            // Redirigir al checkout de compra directa.
+            Navigation.NavigateTo(
+                $"/checkout?idProducto={producto.IdProducto}&cantidad={cantidad}");
+        }
+        catch (Exception)
+        {
+            tituloModal = "No se pudo iniciar la compra";
+            mensajeModal = "Intentá nuevamente en unos instantes.";
+            mostrarModal = true;
+        }
+        finally
+        {
+            procesando = false;
+        }
+    }
+
 }
 
 <style>
+
+    @* Desplazamiento suave dentro del catálogo *@
+    html:has(.catalogo-tramana) {
+        scroll-behavior: smooth;
+    }
+
+    /* Separación entre el menú superior y los productos */
+    #nuestros-productos {
+        scroll-margin-top: 110px;
+    }
+
+    .catalogo-explorar {
+        cursor: pointer;
+    }
+
+    /* Portada integrada: texto e imagen dentro de una misma sección. */
+    .catalogo-portada {
+        display: grid;
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+        align-items: center;
+        gap: clamp(18px, 3vw, 34px);
+        padding: clamp(18px, 3vw, 36px);
+        margin: 0 0 30px;
+        background: linear-gradient(120deg, #fcfaff, #e8ddf6);
+        border: 1px solid #e6dbf1;
+        border-radius: 22px;
+    }
+
+    .catalogo-presentacion {
+        min-width: 0;
+        padding: 8px;
+    }
+
+    .catalogo-etiqueta {
+        display: inline-block;
+        color: #654b88;
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+    }
+
+    .catalogo-presentacion h1 {
+        color: #49316b;
+        font-size: clamp(1.8rem, 3vw, 2.7rem);
+        font-weight: 800;
+        line-height: 1.15;
+        margin: 16px 0;
+    }
+
+    .catalogo-presentacion p {
+        color: #575567;
+        font-size: 1.05rem;
+        line-height: 1.65;
+        margin-bottom: 12px;
+    }
+
+    .catalogo-banner {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+        .catalogo-banner img {
+            display: block;
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+    .catalogo-explorar {
+        display: inline-block;
+        background-color: #487d32;
+        color: #fff;
+        padding: 12px 22px;
+        border-radius: 9px;
+        font-weight: 600;
+        text-decoration: none;
+        margin-top: 8px;
+    }
+
+        .catalogo-explorar:hover {
+            background-color: #346125;
+            color: #fff;
+            text-decoration: none;
+        }
+
+    .catalogo-encabezado {
+        text-align: center;
+        margin: 30px 0 25px;
+        scroll-margin-top: 100px;
+    }
+
+        .catalogo-encabezado h2 {
+            color: #487d32;
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .catalogo-encabezado p {
+            font-size: 1rem;
+            color: #575567;
+        }
+
+    .catalogo-producto {
+        border: 1px solid #e7dff0;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .catalogo-tramana .btn.producto-agregar-carrito {
+        --bs-btn-color: #624b85;
+        --bs-btn-border-color: #a18abb;
+        --bs-btn-hover-color: #49316b;
+        --bs-btn-hover-bg: #f0e9fa;
+        --bs-btn-hover-border-color: #8772b5;
+        --bs-btn-active-color: #49316b;
+        --bs-btn-active-bg: #e4d9f3;
+        --bs-btn-active-border-color: #8772b5;
+        --bs-btn-disabled-color: #624b85;
+        --bs-btn-disabled-border-color: #a18abb;
+        color: #624b85;
+        border-color: #a18abb;
+        background-color: transparent;
+        font-weight: 600;
+        border-radius: 10px;
+    }
+
+        .catalogo-tramana .btn.producto-agregar-carrito:hover:not(:disabled) {
+            color: #49316b;
+            background-color: #f0e9fa;
+            border-color: #8772b5;
+        }
+
+    /* En pantallas pequeñas, la imagen queda debajo del texto. */
+    @@media (max-width: 767.98px) {
+        .catalogo-portada {
+            grid-template-columns: minmax(0, 1fr);
+            padding: 18px;
+            gap: 18px;
+        }
+
+        .catalogo-presentacion {
+            text-align: center;
+            padding: 0;
+        }
+    }
+
+    /* Comprar ahora: verde natural y accesible. */
+    .btn.producto-comprar-ahora {
+        --bs-btn-color: #fff;
+        --bs-btn-bg: #487d32;
+        --bs-btn-border-color: #487d32;
+        --bs-btn-hover-color: #fff;
+        --bs-btn-hover-bg: #346125;
+        --bs-btn-hover-border-color: #346125;
+        --bs-btn-active-color: #fff;
+        --bs-btn-active-bg: #346125;
+        --bs-btn-active-border-color: #346125;
+        --bs-btn-disabled-color: #fff;
+        --bs-btn-disabled-bg: #487d32;
+        --bs-btn-disabled-border-color: #487d32;
+        color: #fff;
+        background-color: #487d32;
+        border-color: #487d32;
+        font-weight: 600;
+        border-radius: 8px;
+    }
+
+        .btn.producto-comprar-ahora:hover:not(:disabled),
+        .btn.producto-comprar-ahora:active:not(:disabled) {
+            color: #fff;
+            background-color: #346125;
+            border-color: #346125;
+        }
+
+        .btn.producto-comprar-ahora:disabled {
+            opacity: 0.5;
+        }
+
     .producto-imagen-container {
         width: 100%;
         height: 210px;
-        background-color: #f8f6fb;
+        background-color: #faf8fd;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -414,7 +673,7 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
-        color: #8772B5;
+        color: #8772b5;
     }
 
         .producto-imagen-placeholder span {
@@ -426,7 +685,7 @@
         }
 
     /* Fondo del modal */
-    .modal-fondo {
+    .catalogo-modal.modal-fondo {
         position: fixed;
         inset: 0;
         z-index: 2000;
@@ -438,7 +697,7 @@
     }
 
     /* Ventana del modal */
-    .modal-contenido {
+    .catalogo-modal .modal-contenido {
         background-color: #fff;
         width: 100%;
         max-width: 450px;
@@ -448,7 +707,7 @@
         animation: aparecer 0.2s ease-out;
     }
 
-    .modal-encabezado {
+    .catalogo-modal .modal-encabezado {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -456,12 +715,12 @@
         border-bottom: 1px solid #eee;
     }
 
-        .modal-encabezado h5 {
+        .catalogo-modal .modal-encabezado h5 {
             margin: 0;
-            color: #352D3D;
+            color: #49316b;
         }
 
-    .btn-cerrar {
+    .catalogo-modal .btn-cerrar {
         border: none;
         background: transparent;
         font-size: 26px;
@@ -470,11 +729,11 @@
         line-height: 1;
     }
 
-    .modal-cuerpo {
+    .catalogo-modal .modal-cuerpo {
         padding: 24px 22px;
     }
 
-    .modal-pie {
+    .catalogo-modal .modal-pie {
         display: flex;
         justify-content: flex-end;
         gap: 10px;
@@ -482,14 +741,14 @@
         border-top: 1px solid #eee;
     }
 
-    .modal-contenido .btn-primary {
-        background-color: #8772B5;
-        border-color: #8772B5;
+    .catalogo-modal .modal-contenido .btn-primary {
+        background-color: #8772b5;
+        border-color: #8772b5;
     }
 
-        .modal-contenido .btn-primary:hover {
-            background-color: #70589F;
-            border-color: #70589F;
+        .catalogo-modal .modal-contenido .btn-primary:hover {
+            background-color: #49316b;
+            border-color: #49316b;
         }
 
     @@keyframes aparecer {
@@ -501,6 +760,113 @@
         to {
             opacity: 1;
             transform: translateY(0);
+        }
+    }
+    /* Ajustes de la portada y detalles de identidad visual. */
+    .catalogo-tramana {
+        max-width: 1440px;
+        color: #49316b;
+    }
+
+        .catalogo-tramana .catalogo-portada {
+            grid-template-columns: minmax(0, .82fr) minmax(0, 1.35fr);
+            gap: clamp(14px, 2vw, 26px);
+            padding: clamp(16px, 2vw, 30px);
+            background: linear-gradient(118deg, #fcfaff 8%, #f1eaf9 58%, #e8f2e1 100%);
+            border: 5px solid rgba(255, 255, 255, .9);
+            border-radius: 26px;
+            box-shadow: 0 12px 36px rgba(75, 50, 109, .09);
+        }
+
+        .catalogo-tramana .catalogo-presentacion h1 span {
+            color: #487d32;
+        }
+
+        .catalogo-tramana .catalogo-etiqueta::before {
+            content: "";
+            display: inline-block;
+            width: 28px;
+            height: 3px;
+            margin-right: 9px;
+            vertical-align: middle;
+            border-radius: 10px;
+            background: #68a83e;
+        }
+
+        .catalogo-tramana .catalogo-banner {
+            border-radius: 20px;
+        }
+
+        .catalogo-tramana .catalogo-explorar {
+            border-radius: 18px;
+        }
+
+        .catalogo-tramana .catalogo-huella {
+            display: inline-flex;
+            color: #654b88;
+            margin-bottom: 5px;
+        }
+
+        .catalogo-tramana .catalogo-encabezado h2 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            color: #49316b;
+        }
+
+            .catalogo-tramana .catalogo-encabezado h2::before,
+            .catalogo-tramana .catalogo-encabezado h2::after {
+                content: "";
+                width: 40px;
+                height: 3px;
+                background: #68a83e;
+                border-radius: 10px;
+            }
+
+        .catalogo-tramana .catalogo-producto {
+            background: #fff;
+            border: 1px solid #e9e1f2;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(75, 50, 109, .08) !important;
+        }
+
+            .catalogo-tramana .catalogo-producto .card-title {
+                color: #49316b;
+                font-weight: 700;
+            }
+
+            .catalogo-tramana .catalogo-producto .badge {
+                background-color: #ede5f6 !important;
+                color: #624b85 !important;
+                border-radius: 20px;
+                white-space: normal;
+                text-align: left;
+            }
+
+        .catalogo-tramana .text-success {
+            color: #39702b !important;
+        }
+
+        .catalogo-tramana .btn:focus-visible,
+        .catalogo-tramana .catalogo-explorar:focus-visible {
+            outline: 3px solid #9b83c5;
+            outline-offset: 3px;
+        }
+
+    @@media (max-width: 767.98px) {
+        .catalogo-tramana .catalogo-portada {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        html:has(.catalogo-tramana) {
+            scroll-behavior: auto;
+        }
+
+        .catalogo-modal .modal-contenido {
+            animation: none;
         }
     }
 </style>

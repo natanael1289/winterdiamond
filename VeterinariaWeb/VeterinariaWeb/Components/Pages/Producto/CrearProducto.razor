@@ -151,6 +151,29 @@
                             <ValidationMessage For="@(() => nuevoProducto.Stock)" />
                         </div>                        
 
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Stock mínimo</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="nuevoProducto.StockMinimo"
+                                         min="0" />
+                            <small class="text-muted">
+                                Umbral propio del producto para alertar reposición.
+                            </small>
+                            <ValidationMessage For="@(() => nuevoProducto.StockMinimo)" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Días de entrega del proveedor</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="nuevoProducto.DiasEntregaProveedor"
+                                         min="0"
+                                         max="90" />
+                            <small class="text-muted">
+                                Tiempo estimado desde que se pide hasta que llega.
+                            </small>
+                            <ValidationMessage For="@(() => nuevoProducto.DiasEntregaProveedor)" />
+                        </div>
+
                     </div>
 
                     @if (!string.IsNullOrEmpty(errorGuardar))

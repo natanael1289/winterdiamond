@@ -4,13 +4,12 @@
 
 @using Microsoft.AspNetCore.Authorization
 @using VeterinariaWeb.Models.Carrito
-@using VeterinariaWeb.Models.Venta
 @using VeterinariaWeb.Services
 
 @attribute [Authorize(Roles = "Cliente")]
 
 @inject CarritoService CarritoService
-@inject VentaService VentaService
+@inject PagoService PagoService
 @inject NavigationManager Navigation
 
 <PageTitle>Finalizar compra | Tramana</PageTitle>
@@ -29,24 +28,6 @@
     @if (cargando)
     {
         <p>Cargando resumen de compra...</p>
-    }
-    else if (ventaRealizada != null)
-    {
-        <div class="card border-0 shadow-sm p-4 text-center">
-            <h3 class="text-success">¡Compra realizada!</h3>
-            <p>Tu compra se registró correctamente.</p>
-
-            <p><strong>Número de venta:</strong> @ventaRealizada.IdVenta</p>
-            <p>
-                <strong>Total:</strong>
-                @ventaRealizada.Total.ToString("N2")
-            </p>
-
-            <button class="btn btn-primary"
-                    @onclick="VolverCatalogo">
-                Volver al catálogo
-            </button>
-        </div>
     }
     else if (carrito == null || !carrito.Detalles.Any())
     {
@@ -120,16 +101,17 @@
                         }
 
                         <button class="btn btn-primary w-100"
-                                @onclick="ConfirmarCompra"
+                                @onclick="PagarConMercadoPago"
                                 disabled="@procesando">
                             @(procesando
-                                ? "Procesando compra..."
-                                : "Confirmar compra")
+                                ? "Redirigiendo a Mercado Pago..."
+                                : "Pagar con Mercado Pago")
                         </button>
 
                         <p class="text-muted small mt-3 mb-0">
-                            Al confirmar, se registrará tu compra y se
-                            actualizará el stock de los productos.
+                            Serás redirigido a Mercado Pago para completar el
+                            pago de forma segura. Al aprobarse, se registrará
+                            la venta y se actualizará el stock.
                         </p>
                     </div>
                 </div>
@@ -140,7 +122,6 @@
 
 @code {
     private CarritoResponseDTO? carrito;
-    private VentaResponseDTO? ventaRealizada;
 
     private bool cargando = true;
     private bool procesando = false;
@@ -167,7 +148,7 @@
         }
     }
 
-    private async Task ConfirmarCompra()
+    private async Task PagarConMercadoPago()
     {
         if (procesando)
             return;
@@ -177,10 +158,15 @@
 
         try
         {
-            ventaRealizada = await VentaService.Comprar();
+            var pago = await PagoService.CrearPagoCarrito();
 
-            if (ventaRealizada == null)
-                error = "No se pudo obtener la información de la compra.";
+            if (pago == null || string.IsNullOrWhiteSpace(pago.Url))
+            {
+                error = "No se pudo obtener la URL de pago de Mercado Pago.";
+                return;
+            }
+
+            Navigation.NavigateTo(pago.Url, forceLoad: true);
         }
         catch (Exception ex)
         {

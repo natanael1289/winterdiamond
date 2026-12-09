@@ -1,105 +1,215 @@
-
 @inherits LayoutComponentBase
 @using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Routing
 
 <div class="public-site">
 
+    @* ENCABEZADO PRINCIPAL *@
+
     <header class="public-header">
 
+        @* Logo de Tramana *@
+
         <a href="/" class="public-brand">
-            <span class="public-brand-icon">♡</span>
+
+            <span class="public-brand-icon" aria-hidden="true">
+
+                <svg viewBox="0 0 32 32"
+                     width="26"
+                     height="26"
+                     fill="currentColor">
+
+                    <ellipse cx="6" cy="12" rx="3.5" ry="5"
+                             transform="rotate(-25 6 12)" />
+
+                    <ellipse cx="13" cy="6" rx="3.5" ry="5"
+                             transform="rotate(-12 13 6)" />
+
+                    <ellipse cx="22" cy="7" rx="3.5" ry="5"
+                             transform="rotate(15 22 7)" />
+
+                    <ellipse cx="27" cy="15" rx="3.5" ry="5"
+                             transform="rotate(25 27 15)" />
+
+                    <path d="M16 15c-4 0-6 4-9 7-4 4 0 9 4 8 2-.5 3-2 5-2s4 1.5 6 2c4 1 8-4 4-8-3-3-6-7-10-7z" />
+
+                </svg>
+
+            </span>
+
             <span>
                 <strong>Tramana</strong>
                 <small>Clínica Veterinaria</small>
             </span>
+
         </a>
 
-        <nav class="public-nav">
-            <a href="#inicio">Inicio</a>
-            <a href="#servicios">Servicios</a>
-            <a href="#productos">Productos</a>
-            <a href="#nosotros">Nosotros</a>
+        @* MENÚ DE NAVEGACIÓN *@
+
+        <nav class="public-nav"
+             aria-label="Navegación principal">
+
+            <a href="/#inicio">
+                Inicio
+            </a>
+
+            <a href="/#servicios">
+                Servicios
+            </a>
+
+            <NavLink href="/productos"
+                     Match="NavLinkMatch.All">
+                Productos
+            </NavLink>
+
+            @* NUEVO: página institucional independiente *@
+
+            <NavLink href="/nosotros"
+                     Match="NavLinkMatch.All">
+                Nosotros
+            </NavLink>
+
         </nav>
 
-        
-<div class="public-auth-actions">
+        @* ACCIONES SEGÚN EL USUARIO AUTENTICADO *@
 
-    <AuthorizeView Context="auth">
-        <Authorized>
+        <div class="public-auth-actions">
 
-            @* Acceso para empleados y administradores *@
-            @if (auth.User.IsInRole("Administrador")
-                || auth.User.IsInRole("Veterinario")
-                || auth.User.IsInRole("Recepcionista"))
-            {
-                <a href="/admin/clientes" class="public-admin-link">
-                    ⚙ Panel de administración
-                </a>
-            }
+            <AuthorizeView Context="auth">
 
-            @* Acceso al perfil para clientes registrados *@
-            @if (auth.User.IsInRole("Cliente"))
-            {
-                <a href="/cliente/perfil" class="public-register-link">
-                    Mi perfil
-                </a>
+                <Authorized>
 
-                <a href="/cliente/favoritos" class="public-register-link">
-                    Mis favoritos
-                </a>
+                    @* Acceso para empleados y administradores *@
 
-                <a href="/cliente/resenas" class="public-register-link">
-                    Mis reseñas
-                </a>
+                    @if (auth.User.IsInRole("Administrador")
+                        || auth.User.IsInRole("Veterinario")
+                        || auth.User.IsInRole("Recepcionista"))
+                    {
+                        <a href="/admin/clientes"
+                           class="public-admin-link">
 
-                        <a href="/carrito" class="public-register-link">
-                    Mi carrito
-                </a>
-            }
+                            ⚙ Panel de administración
 
-            <span class="public-account-name">
-                @auth.User.Identity?.Name
-            </span>
+                        </a>
+                    }
 
-            <a href="/auth/logout" class="public-logout-link">
-                Cerrar sesión
-            </a>
+                    @* Acceso exclusivo para clientes *@
 
-        </Authorized>
+                    @if (auth.User.IsInRole("Cliente"))
+                    {
+                        <a href="/cliente/perfil"
+                           class="public-register-link">
+                            Mi perfil
+                        </a>
 
-        <NotAuthorized>
-            <a href="/login" class="public-login">
-                Iniciar sesión @* <span>→</span> *@
-            </a>
+                        <a href="/cliente/favoritos"
+                           class="public-register-link">
+                            Mis favoritos
+                        </a>
 
-            <a href="/registro" class="public-register-link">
-                Registrarse
-            </a>
-        </NotAuthorized>
-    </AuthorizeView>
+                        <a href="/cliente/resenas"
+                           class="public-register-link">
+                            Mis reseñas
+                        </a>
 
-</div>
+                        <a href="/carrito"
+                           class="public-register-link">
+                            Mi carrito
+                        </a>
+                    }
 
+                    @* Mostrar nombre del usuario conectado *@
+
+                    <span class="public-account-name">
+                        @auth.User.Identity?.Name
+                    </span>
+
+                    @* Cerrar sesión *@
+
+                    <a href="/auth/logout"
+                       class="public-logout-link">
+                        Cerrar sesión
+                    </a>
+
+                </Authorized>
+
+                @* Usuario sin iniciar sesión *@
+
+                <NotAuthorized>
+
+                    <a href="/login"
+                       class="public-login">
+                        Iniciar sesión
+                    </a>
+
+                    <a href="/registro"
+                       class="public-register-link">
+                        Registrarse
+                    </a>
+
+                </NotAuthorized>
+
+            </AuthorizeView>
+
+        </div>
 
     </header>
 
-    <main>
+    @* CONTENIDO PRINCIPAL DE CADA PÁGINA *@
+
+    <main class="public-main">
+
         @Body
+
     </main>
+
+    @* PIE DE PÁGINA INSTITUCIONAL *@
 
     <footer class="public-footer">
 
-        <a href="/" class="public-brand public-footer-brand">
-            <span class="public-brand-icon">♡</span>
+        <a href="/"
+           class="public-brand public-footer-brand">
+
+            <span class="public-brand-icon" aria-hidden="true">
+
+                <svg viewBox="0 0 32 32"
+                     width="26"
+                     height="26"
+                     fill="currentColor">
+
+                    <ellipse cx="6" cy="12" rx="3.5" ry="5"
+                             transform="rotate(-25 6 12)" />
+
+                    <ellipse cx="13" cy="6" rx="3.5" ry="5"
+                             transform="rotate(-12 13 6)" />
+
+                    <ellipse cx="22" cy="7" rx="3.5" ry="5"
+                             transform="rotate(15 22 7)" />
+
+                    <ellipse cx="27" cy="15" rx="3.5" ry="5"
+                             transform="rotate(25 27 15)" />
+
+                    <path d="M16 15c-4 0-6 4-9 7-4 4 0 9 4 8 2-.5 3-2 5-2s4 1.5 6 2c4 1 8-4 4-8-3-3-6-7-10-7z" />
+
+                </svg>
+
+            </span>
+
             <span>
                 <strong>Tramana</strong>
-                <small>Clínica veterinaria</small>
+                <small>Clínica Veterinaria</small>
             </span>
+
         </a>
 
-        <p>Con amor y gran cuidado, su bienestar asegurado: calidad de vida y paz, para que disfruten más.</p>
+        <p>
+            Con amor y gran cuidado, su bienestar asegurado:
+            calidad de vida y paz, para que disfruten más.
+        </p>
 
-        <span>© 2026 Tramana | Todos los derechos reservados 🐾</span>
+        <span>
+            © 2026 Tramana | Todos los derechos reservados 🐾
+        </span>
 
     </footer>
 

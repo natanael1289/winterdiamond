@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.IO;
 using VeterinariaAPI.DTOs.Producto;
@@ -7,31 +7,36 @@ using VeterinariaAPI.Services;
 namespace VeterinariaAPI.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]    
+    [Route("api/[controller]")]
     public class ProductoController : ControllerBase
     {
         private readonly ProductoService _service;
         private readonly UploadthingService _uploadthingService;
 
         public ProductoController(
-    ProductoService service,
-    UploadthingService uploadthingService)
+            ProductoService service,
+            UploadthingService uploadthingService)
         {
             _service = service;
             _uploadthingService = uploadthingService;
         }
 
-        // Ver todos los productos: Accesible para cualquier usuario autenticado (Clientes, Recepcionistas, Veterinarios, Administradores)
+        // ==================================================
+        // ADMINISTRACIÓN DE PRODUCTOS
+        // ==================================================
+
+        // Obtener todos los productos para el personal autorizado.
         [HttpGet]
         [Authorize(Roles = "Recepcionista, Veterinario, Administrador")]
         public async Task<IActionResult> GetAll()
         {
             var productos = await _service.GetAll();
+
             return Ok(productos);
         }
 
-        // Ver un producto por ID: Accesible para todos los roles
-        [HttpGet("{id}")]
+        // Obtener un producto por su identificador.
+        [HttpGet("{id:int}")]
         [Authorize(Roles = "Recepcionista, Veterinario, Administrador")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -43,8 +48,21 @@ namespace VeterinariaAPI.Controllers
             return Ok(producto);
         }
 
-        // CATÁLOGO PÚBLICO
+        // Análisis inteligente de inventario: demanda, cobertura y reposición.
+        [HttpGet("inventario")]
+        [Authorize(Roles = "Recepcionista, Administrador")]
+        public async Task<IActionResult> GetInventario()
+        {
+            var inventario = await _service.GetInventario();
 
+            return Ok(inventario);
+        }
+
+        // ==================================================
+        // CATÁLOGO PÚBLICO
+        // ==================================================
+
+        // Obtener todos los productos del catálogo público.
         [HttpGet("publico")]
         [AllowAnonymous]
         public async Task<IActionResult> GetAllPublico()
@@ -58,14 +76,22 @@ namespace VeterinariaAPI.Controllers
                 Descripcion = p.Descripcion,
                 PrecioVenta = p.PrecioVenta,
                 NombreCategoria = p.NombreCategoria,
+
+                // NUEVO: enviar la cantidad real disponible.
+                Stock = p.Stock,
+
+                // Determinar si el producto está disponible.
                 Disponible = p.Stock > 0,
+
                 ImageUrl = p.ImageUrl
+
             }).ToList();
 
             return Ok(catalogo);
         }
 
-        [HttpGet("publico/{id}")]
+        // Obtener un producto individual del catálogo público.
+        [HttpGet("publico/{id:int}")]
         [AllowAnonymous]
         public async Task<IActionResult> GetByIdPublico(int id)
         {
@@ -81,18 +107,27 @@ namespace VeterinariaAPI.Controllers
                 Descripcion = producto.Descripcion,
                 PrecioVenta = producto.PrecioVenta,
                 NombreCategoria = producto.NombreCategoria,
+
+                // NUEVO: enviar el stock real del producto.
+                Stock = producto.Stock,
+
+                // Verificar disponibilidad.
                 Disponible = producto.Stock > 0,
+
                 ImageUrl = producto.ImageUrl
             };
 
             return Ok(catalogo);
         }
 
-        // Crear un producto: Tarea de Recepcionistas y Administradores
+        // ==================================================
+        // CREAR PRODUCTO
+        // ==================================================
+
         [HttpPost]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Create(
-            [FromBody] ProductoCreateDTO dto) // <-- Se añade [FromBody] explícitamente
+            [FromBody] ProductoCreateDTO dto)
         {
             var nuevo = await _service.Create(dto);
 
@@ -105,23 +140,32 @@ namespace VeterinariaAPI.Controllers
                 nuevo);
         }
 
-        // Actualizar un producto: Exclusivo para Recepcionistas y Administradores
-        [HttpPut("{id}")]
+        // ==================================================
+        // ACTUALIZAR PRODUCTO
+        // ==================================================
+
+        [HttpPut("{id:int}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Update(
-            int id, [FromBody] ProductoUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
+            int id,
+            [FromBody] ProductoUpdateDTO dto)
         {
             var producto = await _service.Update(id, dto);
 
             if (producto == null)
+            {
                 return BadRequest(
                     "El producto no existe o la categoría indicada no existe.");
+            }
 
             return Ok(producto);
         }
 
-        // Eliminar un producto: Reservado estrictamente para el Administrador
-        [HttpDelete("{id}")]
+        // ==================================================
+        // ELIMINAR PRODUCTO
+        // ==================================================
+
+        [HttpDelete("{id:int}")]
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Delete(int id)
         {
@@ -133,12 +177,16 @@ namespace VeterinariaAPI.Controllers
             return NoContent();
         }
 
+        // ==================================================
+        // SUBIR IMAGEN DEL PRODUCTO
+        // ==================================================
+
         [HttpPost("{id:int}/imagen")]
         [Consumes("multipart/form-data")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> UploadImage(
-    int id,
-    [FromForm] IFormFile file)
+            int id,
+            [FromForm] IFormFile file)
         {
             // Comprobar que exista el producto.
             var producto = await _service.GetById(id);
@@ -146,29 +194,37 @@ namespace VeterinariaAPI.Controllers
             if (producto == null)
                 return NotFound("No se encontró el producto.");
 
+            // Validar que se haya seleccionado una imagen.
             if (file == null || file.Length == 0)
                 return BadRequest("Debe seleccionar una imagen.");
 
+            // Validar tamaño máximo de 5 MB.
             if (file.Length > 5 * 1024 * 1024)
                 return BadRequest("La imagen no puede superar los 5 MB.");
 
+            // Formatos de imagen permitidos.
             string[] tiposPermitidos =
             {
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    };
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            };
 
             if (!tiposPermitidos.Contains(file.ContentType))
-                return BadRequest("Solo se permiten imágenes JPG, PNG y WEBP.");
+            {
+                return BadRequest(
+                    "Solo se permiten imágenes JPG, PNG y WEBP.");
+            }
 
             if (string.IsNullOrWhiteSpace(file.FileName))
                 return BadRequest("El archivo debe tener un nombre válido.");
 
             try
             {
+                // Abrir el archivo seleccionado.
                 using var stream = file.OpenReadStream();
 
+                // Subir la imagen a UploadThing.
                 var resultado = await _uploadthingService.UploadAsync(
                     stream,
                     Path.GetFileName(file.FileName),
@@ -176,6 +232,7 @@ namespace VeterinariaAPI.Controllers
                     file.Length
                 );
 
+                // Guardar la información de la imagen en la BD.
                 var actualizado = await _service.UpdateImage(
                     id,
                     resultado.Url,
@@ -194,11 +251,15 @@ namespace VeterinariaAPI.Controllers
             }
             catch (HttpRequestException)
             {
-                return StatusCode(502, "Error al comunicarse con UploadThing.");
+                return StatusCode(
+                    502,
+                    "Error al comunicarse con UploadThing.");
             }
             catch (Exception)
             {
-                return StatusCode(500, "Error al subir la imagen.");
+                return StatusCode(
+                    500,
+                    "Error al subir la imagen.");
             }
         }
     }

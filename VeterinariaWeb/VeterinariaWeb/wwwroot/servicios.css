@@ -1,0 +1,599 @@
+﻿/* TRAMANA | Servicios veterinarios — versión profesional 10
+   Ubicación: wwwroot/servicios.css */
+.servicio-pagina {
+    --sv-fondo: #f8f3eb;
+    --sv-blanco: #fffdf9;
+    --sv-beige: #ede1d3;
+    --sv-marron: #80512d;
+    --sv-oscuro: #603b20;
+    --sv-texto: #685b50;
+    --sv-borde: #e6d7c6;
+    background: var(--sv-fondo);
+    color: #24201d;
+    overflow: hidden;
+}
+
+    .servicio-pagina *, .servicio-pagina *::before, .servicio-pagina *::after {
+        box-sizing: border-box;
+    }
+
+    /* 1. Portada: fotografía a la derecha, texto legible a la izquierda */
+    .servicio-pagina .servicio-hero {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        align-items: center;
+        min-height: 550px;
+        padding: 65px max(6%, calc((100% - 1180px) / 2));
+        background: var(--sv-fondo);
+    }
+
+    .servicio-pagina .consultas-hero::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 0 37%;
+        z-index: -1;
+        background-image: linear-gradient(90deg, #f8f3eb 0%, rgba(248,243,235,.12) 15%, transparent 28%), url('/images/servicios/consultas.png');
+        background-position: center, center right;
+        background-size: cover;
+        background-repeat: no-repeat;
+    }
+
+    .servicio-pagina .servicio-hero-contenido {
+        width: 45%;
+        max-width: 480px;
+    }
+
+    .servicio-pagina .servicio-etiqueta {
+        display: inline-block;
+        color: var(--sv-marron);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        line-height: 1.6;
+    }
+
+    .servicio-pagina .servicio-hero h1 {
+        font-size: clamp(36px, 4.2vw, 60px);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -1.5px;
+        margin: 20px 0;
+        color: #24201d;
+    }
+
+    .servicio-pagina .servicio-hero p {
+        font-size: 17px;
+        line-height: 1.8;
+        color: var(--sv-texto);
+        margin: 0 0 28px;
+    }
+
+    .servicio-pagina .servicio-btn, .servicio-pagina .servicio-btn-secundario {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 13px 24px;
+        border: 1px solid var(--sv-marron);
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background .2s, color .2s, box-shadow .2s, transform .2s;
+    }
+
+    .servicio-pagina .servicio-btn {
+        background: var(--sv-marron);
+        color: #fff;
+    }
+
+        .servicio-pagina .servicio-btn:hover {
+            background: var(--sv-oscuro);
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px #603b2026;
+        }
+
+    .servicio-pagina .servicio-btn-secundario {
+        background: transparent;
+        color: var(--sv-marron);
+    }
+
+        .servicio-pagina .servicio-btn-secundario:hover {
+            background: var(--sv-marron);
+            color: #fff;
+        }
+
+    .servicio-pagina .servicio-volver {
+        display: block;
+        margin-top: 18px;
+        color: var(--sv-marron);
+        font-size: 14px;
+        text-decoration: none;
+    }
+
+        .servicio-pagina .servicio-volver:hover {
+            text-decoration: underline;
+        }
+
+    .servicio-pagina a:focus-visible, .servicio-pagina summary:focus-visible {
+        outline: 3px solid var(--sv-marron);
+        outline-offset: 3px;
+    }
+
+    /* 2. Encabezados y ritmo visual */
+    .servicio-pagina .servicio-informacion,
+    .servicio-pagina .servicio-alertas,
+    .servicio-pagina .servicio-pasos,
+    .servicio-pagina .servicio-faq {
+        padding: 72px 6%;
+        text-align: center;
+    }
+
+    .servicio-pagina .servicio-informacion, .servicio-pagina .servicio-pasos {
+        background: var(--sv-fondo);
+    }
+
+    .servicio-pagina .servicio-alertas, .servicio-pagina .servicio-faq {
+        background: var(--sv-blanco);
+    }
+
+        .servicio-pagina .servicio-informacion h2,
+        .servicio-pagina .servicio-alertas h2,
+        .servicio-pagina .servicio-prestaciones h2,
+        .servicio-pagina .servicio-pasos h2,
+        .servicio-pagina .servicio-faq h2,
+        .servicio-pagina .servicio-contacto h2 {
+            color: #24201d;
+            font-size: clamp(29px, 3.1vw, 40px);
+            font-weight: 800;
+            letter-spacing: -.7px;
+            line-height: 1.2;
+            margin: 12px 0 16px;
+        }
+
+    .servicio-pagina .servicio-descripcion {
+        max-width: 690px;
+        margin: 0 auto 36px;
+        color: var(--sv-texto);
+        font-size: 16px;
+        line-height: 1.75;
+        text-align: center;
+    }
+
+    /* 3. Tarjetas: tres columnas reales, con alturas uniformes */
+    .servicio-pagina .servicio-tarjetas,
+    .servicio-pagina .servicio-alertas-grid,
+    .servicio-pagina .servicio-pasos-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        max-width: 1180px;
+        margin: 0 auto;
+        align-items: stretch;
+    }
+
+    .servicio-pagina .servicio-tarjeta,
+    .servicio-pagina .servicio-alerta-card,
+    .servicio-pagina .servicio-paso {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 28px;
+        text-align: left;
+        border: 1px solid var(--sv-borde);
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 5px 18px rgba(80,50,25,.045);
+        transition: transform .2s, box-shadow .2s, border-color .2s;
+    }
+
+    .servicio-pagina .servicio-alerta-card {
+        background: #fbf8f3;
+        min-height: 190px;
+    }
+
+        .servicio-pagina .servicio-tarjeta:hover,
+        .servicio-pagina .servicio-alerta-card:hover,
+        .servicio-pagina .servicio-paso:hover {
+            transform: translateY(-4px);
+            border-color: #c9aa8d;
+            box-shadow: 0 12px 28px rgba(80,50,25,.09);
+        }
+
+    .servicio-pagina .servicio-icono {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 50px;
+        height: 50px;
+        flex-shrink: 0;
+        border-radius: 13px;
+        background: var(--sv-beige);
+        color: var(--sv-marron);
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .servicio-pagina .servicio-alerta-card .servicio-icono {
+        font-size: 17px;
+    }
+
+    .servicio-pagina .servicio-tarjeta h3,
+    .servicio-pagina .servicio-alerta-card h3,
+    .servicio-pagina .servicio-paso h3 {
+        font-size: 20px;
+        line-height: 1.35;
+        font-weight: 750;
+        color: #30251d;
+        margin: 18px 0 9px;
+    }
+
+    .servicio-pagina .servicio-tarjeta p,
+    .servicio-pagina .servicio-alerta-card p,
+    .servicio-pagina .servicio-paso p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.7;
+        color: var(--sv-texto);
+    }
+
+    /* 4. Aviso de urgencia: contraste y lectura sencilla */
+    .servicio-pagina .servicio-aviso {
+        max-width: 1180px;
+        margin: 24px auto 0;
+        padding: 22px 26px;
+        border: 1px solid #e9cfc3;
+        border-left: 5px solid #a45f45;
+        border-radius: 12px;
+        background: #f8ece5;
+        color: #754535;
+        text-align: left;
+    }
+
+        .servicio-pagina .servicio-aviso strong {
+            display: block;
+            font-size: 17px;
+            margin-bottom: 7px;
+        }
+
+        .servicio-pagina .servicio-aviso p {
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.65;
+        }
+
+    /* 5. Prestaciones: imagen y listado */
+    .servicio-pagina .servicio-prestaciones {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: stretch;
+        width: 88%;
+        max-width: 1180px;
+        margin: 64px auto;
+        background: var(--sv-blanco);
+        border: 1px solid var(--sv-borde);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 10px 34px rgba(80,50,25,.06);
+    }
+
+    .servicio-pagina .servicio-prestaciones-imagen {
+        min-height: 530px;
+        background: var(--sv-beige) url('/images/servicios/consultas.png') 72% center / cover no-repeat;
+    }
+
+    .servicio-pagina .servicio-prestaciones-contenido {
+        padding: 42px;
+        align-self: center;
+        text-align: left;
+    }
+
+    .servicio-pagina .servicio-prestaciones h2 {
+        font-size: clamp(27px, 2.6vw, 36px);
+    }
+
+    .servicio-pagina .servicio-prestaciones-contenido > p {
+        font-size: 16px;
+        color: var(--sv-texto);
+        line-height: 1.7;
+    }
+
+    .servicio-pagina .servicio-listado {
+        list-style: none;
+        padding: 0;
+        margin: 22px 0 26px;
+    }
+
+        .servicio-pagina .servicio-listado li {
+            position: relative;
+            padding: 11px 0 11px 30px;
+            border-bottom: 1px solid var(--sv-borde);
+            color: #59483b;
+            line-height: 1.5;
+        }
+
+            .servicio-pagina .servicio-listado li::before {
+                content: "✓";
+                position: absolute;
+                left: 0;
+                color: var(--sv-marron);
+                font-weight: 800;
+            }
+
+    /* 6. Pasos: cuatro tarjetas en escritorio */
+    .servicio-pagina .servicio-pasos-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .servicio-pagina .servicio-paso {
+        align-items: center;
+        text-align: center;
+        padding: 26px 20px;
+    }
+
+    .servicio-pagina .servicio-paso-numero {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        background: var(--sv-beige);
+        color: var(--sv-marron);
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    /* 7. Preguntas frecuentes: desplegables nativos */
+    .servicio-pagina .servicio-faq-contenedor {
+        max-width: 850px;
+        margin: 0 auto;
+        text-align: left;
+    }
+
+    .servicio-pagina .servicio-faq-item {
+        display: block;
+        border: 1px solid var(--sv-borde);
+        border-radius: 12px;
+        background: #fff;
+        margin: 0 0 12px;
+        overflow: hidden;
+        text-align: left;
+    }
+
+        .servicio-pagina .servicio-faq-item > summary {
+            position: relative;
+            display: block;
+            cursor: pointer;
+            padding: 21px 56px 21px 24px;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.5;
+            color: #33291f;
+            list-style: none;
+        }
+
+            .servicio-pagina .servicio-faq-item > summary::-webkit-details-marker {
+                display: none;
+            }
+
+            .servicio-pagina .servicio-faq-item > summary::marker {
+                content: "";
+            }
+
+            .servicio-pagina .servicio-faq-item > summary::after {
+                content: "+";
+                position: absolute;
+                right: 21px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--sv-marron);
+                font-size: 24px;
+            }
+
+        .servicio-pagina .servicio-faq-item[open] > summary::after {
+            content: "−";
+        }
+
+        .servicio-pagina .servicio-faq-item[open] > summary, .servicio-pagina .servicio-faq-item > summary:hover {
+            background: var(--sv-fondo);
+        }
+
+        .servicio-pagina .servicio-faq-item > p {
+            padding: 18px 24px;
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.75;
+            color: var(--sv-texto);
+        }
+
+        .servicio-pagina .servicio-faq-item:not([open]) > :not(summary) {
+            display: none;
+        }
+
+    /* 8. Cierre institucional */
+    .servicio-pagina .servicio-contacto {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        text-align: center;
+        padding: 72px 6%;
+        background: var(--sv-beige);
+    }
+
+        .servicio-pagina .servicio-contacto::before {
+            content: "TRAMANA";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: -1;
+            font-size: clamp(65px, 17vw, 230px);
+            font-weight: 900;
+            color: rgba(128,81,45,.065);
+            white-space: nowrap;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .servicio-pagina .servicio-contacto h2 {
+            max-width: 850px;
+            margin: 12px auto 16px;
+        }
+
+        .servicio-pagina .servicio-contacto p {
+            color: var(--sv-texto);
+            font-size: 16px;
+            margin: 0 0 26px;
+        }
+
+    .servicio-pagina .servicio-acciones {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+/* 9. Adaptación a tablets y celulares */
+@media (max-width: 1024px) {
+    .servicio-pagina .servicio-hero {
+        min-height: 490px;
+        padding: 50px 6%;
+    }
+
+    .servicio-pagina .servicio-hero-contenido {
+        width: 48%;
+    }
+
+    .servicio-pagina .servicio-tarjetas, .servicio-pagina .servicio-alertas-grid, .servicio-pagina .servicio-pasos-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .servicio-pagina .servicio-prestaciones-contenido {
+        padding: 28px;
+    }
+}
+
+@media (max-width: 768px) {
+    .servicio-pagina .servicio-hero {
+        display: block;
+        padding: 40px 6% 0;
+        min-height: 0;
+    }
+
+    .servicio-pagina .servicio-hero-contenido {
+        width: 100%;
+        max-width: none;
+    }
+
+    .servicio-pagina .consultas-hero::before {
+        display: none;
+    }
+
+    .servicio-pagina .consultas-hero::after {
+        content: "";
+        display: block;
+        margin: 24px -6.82% 0;
+        aspect-ratio: 16 / 9;
+        background: var(--sv-beige) url('/images/servicios/consultas.png') center / cover no-repeat;
+    }
+
+    .servicio-pagina .servicio-informacion, .servicio-pagina .servicio-alertas, .servicio-pagina .servicio-pasos, .servicio-pagina .servicio-faq, .servicio-pagina .servicio-contacto {
+        padding: 46px 6%;
+    }
+
+    .servicio-pagina .servicio-tarjetas, .servicio-pagina .servicio-alertas-grid, .servicio-pagina .servicio-pasos-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .servicio-pagina .servicio-alerta-card {
+        min-height: 0;
+    }
+
+    .servicio-pagina .servicio-prestaciones {
+        grid-template-columns: 1fr;
+        margin: 40px auto;
+    }
+
+    .servicio-pagina .servicio-prestaciones-imagen {
+        min-height: 0;
+        aspect-ratio: 16 / 10;
+    }
+
+    .servicio-pagina .servicio-prestaciones-contenido {
+        padding: 24px;
+    }
+
+    .servicio-pagina .servicio-acciones {
+        flex-direction: column;
+    }
+
+        .servicio-pagina .servicio-acciones > a {
+            width: min(100%, 300px);
+        }
+
+    .servicio-pagina .servicio-contacto::before {
+        font-size: 18vw;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .servicio-pagina * {
+        transition: none !important;
+    }
+
+    .servicio-pagina a:hover, .servicio-pagina article:hover {
+        transform: none;
+    }
+}
+/* FIN TRAMANA — CSS COMPLETO V10 */
+
+
+/* =========================================
+   SERVICIO DE VACUNACIÓN
+========================================= */
+
+/* Fotografía de la portada */
+
+.servicio-pagina .vacunacion-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 37%;
+    z-index: -1;
+    background-image: linear-gradient( 90deg, #f8f3eb 0%, rgba(248, 243, 235, .12) 15%, transparent 28% ), url('/images/servicios/vacunacion.png');
+    background-position: center, center right;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+/* Fotografía de la sección de cuidados */
+
+.servicio-pagina.vacunacion-pagina .servicio-prestaciones-imagen {
+    background-image: url('/images/servicios/Veterinario-cuidados.png');
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+/* Adaptación para celulares */
+
+@media (max-width: 768px) {
+
+    .servicio-pagina .vacunacion-hero::before {
+        display: none;
+    }
+
+    .servicio-pagina .vacunacion-hero::after {
+        content: "";
+        display: block;
+        margin: 24px -6.82% 0;
+        aspect-ratio: 16 / 9;
+        background: var(--sv-beige) url('/images/servicios/Vacunacion.png') center / cover no-repeat;
+    }
+}
+
+/* FIN ESTILOS DE VACUNACIÓN */

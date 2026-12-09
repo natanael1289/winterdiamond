@@ -154,6 +154,11 @@ builder.Services.AddScoped<UsuarioService>();
 
 builder.Services.AddHttpClient<UploadthingService>();
 
+// Mercado Pago
+builder.Services.AddHttpClient<MercadoPagoService>();
+builder.Services.AddScoped<PagoRepository>();
+builder.Services.AddScoped<PagoService>();
+
 // Portal de salud del cliente
 
 builder.Services.AddScoped<ClienteSaludRepository>();
@@ -170,6 +175,10 @@ builder.Services.AddScoped<CargoService>();
 // Veterinarios
 builder.Services.AddScoped<VeterinarioRepository>();
 builder.Services.AddScoped<VeterinarioService>();
+
+
+
+
 
 // --- CONSTRUCCIÓN DE LA APLICACIÓN ---
 var app = builder.Build();

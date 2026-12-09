@@ -24,7 +24,9 @@ namespace VeterinariaAPI.Repositories
                     Descripcion = p.Descripcion,
                     CostoCompra = p.CostoCompra,
                     PrecioVenta = p.PrecioVenta,
-                    Stock = p.Stock,                    
+                    Stock = p.Stock,
+                    StockMinimo = p.StockMinimo,
+                    DiasEntregaProveedor = p.DiasEntregaProveedor,                    
                     IdCategoria = p.IdCategoria,
                     NombreCategoria = p.IdCategoriaNavigation.Nombre,
                     ImageUrl = p.ImageUrl
@@ -43,7 +45,9 @@ namespace VeterinariaAPI.Repositories
                     Descripcion = p.Descripcion,
                     CostoCompra = p.CostoCompra,
                     PrecioVenta = p.PrecioVenta,
-                    Stock = p.Stock,                    
+                    Stock = p.Stock,
+                    StockMinimo = p.StockMinimo,
+                    DiasEntregaProveedor = p.DiasEntregaProveedor,                    
                     IdCategoria = p.IdCategoria,
                     NombreCategoria = p.IdCategoriaNavigation.Nombre,
                     ImageUrl = p.ImageUrl
@@ -66,7 +70,9 @@ namespace VeterinariaAPI.Repositories
                 Descripcion = dto.Descripcion,
                 CostoCompra = dto.CostoCompra,
                 PrecioVenta = dto.PrecioVenta,
-                Stock = dto.Stock,                
+                Stock = dto.Stock,
+                StockMinimo = dto.StockMinimo,
+                DiasEntregaProveedor = dto.DiasEntregaProveedor,                
                 IdCategoria = dto.IdCategoria
             };
 
@@ -81,7 +87,9 @@ namespace VeterinariaAPI.Repositories
                 Descripcion = producto.Descripcion,
                 CostoCompra = producto.CostoCompra,
                 PrecioVenta = producto.PrecioVenta,
-                Stock = producto.Stock,                
+                Stock = producto.Stock,
+                StockMinimo = producto.StockMinimo,
+                DiasEntregaProveedor = producto.DiasEntregaProveedor,                
                 IdCategoria = producto.IdCategoria,
                 NombreCategoria = categoria.Nombre
             };
@@ -105,7 +113,9 @@ namespace VeterinariaAPI.Repositories
             producto.Descripcion = dto.Descripcion;
             producto.CostoCompra = dto.CostoCompra;
             producto.PrecioVenta = dto.PrecioVenta;
-            producto.Stock = dto.Stock;            
+            producto.Stock = dto.Stock;
+            producto.StockMinimo = dto.StockMinimo;
+            producto.DiasEntregaProveedor = dto.DiasEntregaProveedor;            
             producto.IdCategoria = dto.IdCategoria;
 
             await _context.SaveChangesAsync();
@@ -117,10 +127,159 @@ namespace VeterinariaAPI.Repositories
                 Descripcion = producto.Descripcion,
                 CostoCompra = producto.CostoCompra,
                 PrecioVenta = producto.PrecioVenta,
-                Stock = producto.Stock,                
+                Stock = producto.Stock,
+                StockMinimo = producto.StockMinimo,
+                DiasEntregaProveedor = producto.DiasEntregaProveedor,                
                 IdCategoria = producto.IdCategoria,
                 NombreCategoria = categoria.Nombre
             };
+        }
+
+        public async Task<List<ProductoInventarioDTO>> GetInventario()
+        {
+            var desde = DateTime.Today.AddDays(-30);
+
+            var ventas = await _context.Detalleventa
+                .Where(d => d.IdVentaNavigation.Fecha >= desde)
+                .GroupBy(d => d.IdProducto)
+                .Select(g => new
+                {
+                    IdProducto = g.Key,
+                    Cantidad = g.Sum(d => d.Cantidad)
+                })
+                .ToDictionaryAsync(x => x.IdProducto, x => x.Cantidad);
+
+            var productos = await _context.Producto
+                .Select(p => new
+                {
+                    p.IdProducto,
+                    p.Nombre,
+                    p.Stock,
+                    p.StockMinimo,
+                    p.DiasEntregaProveedor,
+                    p.CostoCompra,
+                    p.PrecioVenta,
+                    NombreCategoria = p.IdCategoriaNavigation.Nombre
+                })
+                .ToListAsync();
+
+            var compras = await _context.Detallecompra
+                .Select(d => new
+                {
+                    d.IdProducto,
+                    d.IdDetalleCompra,
+                    d.IdCompraNavigation.Fecha,
+                    d.IdCompraNavigation.IdProveedor,
+                    NombreProveedor = d.IdCompraNavigation.IdProveedorNavigation.Nombre
+                })
+                .ToListAsync();
+
+            var ultimoProveedor = compras
+                .GroupBy(d => d.IdProducto)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.OrderByDescending(d => d.Fecha)
+                          .ThenByDescending(d => d.IdDetalleCompra)
+                          .First());
+
+            var proveedorPorDefecto = await _context.Proveedor
+                .OrderBy(p => p.IdProveedor)
+                .Select(p => new { p.IdProveedor, p.Nombre })
+                .FirstOrDefaultAsync();
+
+            var resultado = new List<ProductoInventarioDTO>();
+
+            foreach (var p in productos)
+            {
+                var vendidos = ventas.TryGetValue(p.IdProducto, out var cantidad)
+                    ? cantidad
+                    : 0;
+
+                var promedio = vendidos / 30m;
+                var demandaEntrega = promedio * p.DiasEntregaProveedor;
+                var seguridad = (int)Math.Ceiling(demandaEntrega * 0.5m);
+                var punto = (int)Math.Ceiling(demandaEntrega + seguridad);
+                var cobertura = promedio > 0
+                    ? (int?)Math.Ceiling(p.Stock / promedio)
+                    : null;
+
+                var recomendada = promedio > 0
+                    ? Math.Max(
+                        0,
+                        (int)Math.Ceiling(promedio * (p.DiasEntregaProveedor + 30)) - p.Stock)
+                    : Math.Max(0, p.StockMinimo - p.Stock);
+
+                string estado;
+                string etiqueta;
+
+                if (p.Stock <= 0)
+                {
+                    estado = "SinStock";
+                    etiqueta = "Sin stock";
+                }
+                else if (p.Stock <= 2 ||
+                         (cobertura.HasValue && cobertura.Value <= p.DiasEntregaProveedor))
+                {
+                    estado = "Critico";
+                    etiqueta = "Crítico";
+                }
+                else if (p.Stock <= Math.Max(p.StockMinimo, punto) ||
+                         (cobertura.HasValue && cobertura.Value <= p.DiasEntregaProveedor + 7))
+                {
+                    estado = "Reponer";
+                    etiqueta = "Reponer";
+                }
+                else
+                {
+                    estado = "Adecuado";
+                    etiqueta = "Adecuado";
+                }
+
+                int? proveedorId = proveedorPorDefecto?.IdProveedor;
+                string? proveedorNombre = proveedorPorDefecto?.Nombre;
+
+                if (ultimoProveedor.TryGetValue(p.IdProducto, out var ultimo))
+                {
+                    proveedorId = ultimo.IdProveedor;
+                    proveedorNombre = ultimo.NombreProveedor;
+                }
+
+                resultado.Add(new ProductoInventarioDTO
+                {
+                    IdProducto = p.IdProducto,
+                    Nombre = p.Nombre,
+                    NombreCategoria = p.NombreCategoria,
+                    CostoCompra = p.CostoCompra,
+                    PrecioVenta = p.PrecioVenta,
+                    Stock = p.Stock,
+                    StockMinimo = p.StockMinimo,
+                    DiasEntregaProveedor = p.DiasEntregaProveedor,
+                    Vendidos30Dias = vendidos,
+                    PromedioDiario = Math.Round(promedio, 2),
+                    DiasCobertura = cobertura,
+                    StockSeguridad = seguridad,
+                    PuntoPedido = punto,
+                    CantidadRecomendada = recomendada,
+                    Estado = estado,
+                    EstadoEtiqueta = etiqueta,
+                    ProveedorSugeridoId = proveedorId,
+                    ProveedorSugeridoNombre = proveedorNombre
+                });
+            }
+
+            var orden = new Dictionary<string, int>
+            {
+                ["SinStock"] = 0,
+                ["Critico"] = 1,
+                ["Reponer"] = 2,
+                ["Adecuado"] = 3
+            };
+
+            return resultado
+                .OrderBy(x => orden[x.Estado])
+                .ThenBy(x => x.DiasCobertura ?? int.MaxValue)
+                .ThenBy(x => x.Nombre)
+                .ToList();
         }
 
         public async Task<bool> Delete(int id)

@@ -116,11 +116,11 @@
 
         .tram-dashboard .tram-dash-kpis {
             display: grid;
-            grid-template-columns: repeat(6, minmax(0, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-auto-rows: 1fr;
+            gap: 14px;
         }
 
-        .tram-dashboard .tram-dash-kpi,
         .tram-dashboard .tram-dash-card {
             background: #fff;
             border: 1px solid var(--dash-border);
@@ -130,43 +130,195 @@
             color: var(--dash-text);
         }
 
-        .tram-dashboard .tram-dash-kpi {
-            padding: 14px 12px;
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            text-decoration: none;
-        }
-
-        .tram-dashboard a.tram-dash-kpi:hover {
-            border-color: #ac96ca;
-            transform: translateY(-2px);
-        }
-
-        .tram-dashboard .tram-dash-kpi > div {
-            min-width: 0;
-        }
-
-            .tram-dashboard .tram-dash-kpi > div > span {
-                display: block;
-                font-size: 12px;
-                font-weight: 700;
-                line-height: 1.4;
-            }
-
-        .tram-dashboard .tram-dash-kpi strong {
-            display: block;
-            font-size: 28px;
-            line-height: 1.2;
-            margin: 6px 0;
-        }
-
-        .tram-dashboard .tram-dash-kpi small, .tram-dashboard .tram-dash-alert small {
+        .tram-dashboard .tram-dash-alert small {
             display: block;
             color: var(--dash-muted);
             font-size: 11px;
             line-height: 1.5;
             overflow-wrap: anywhere;
+        }
+
+        /* Tarjetas de indicadores. */
+        .tram-dashboard .tram-kpi {
+            --kpi-accent: #70509b;
+            --kpi-tint: #f2e9f9;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+            min-height: 156px;
+            padding: 16px 16px 15px;
+            background: #fffdfa;
+            border: 1px solid var(--dash-border);
+            border-radius: 16px;
+            box-shadow: 0 4px 14px rgba(52, 35, 67, .05);
+            color: var(--dash-text);
+            text-decoration: none;
+            overflow: hidden;
+            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+        }
+
+            .tram-dashboard .tram-kpi::before {
+                content: "";
+                position: absolute;
+                inset: 0 0 auto 0;
+                height: 3px;
+                background: var(--kpi-accent);
+                opacity: .9;
+            }
+
+            .tram-dashboard .tram-kpi:hover {
+                transform: translateY(-3px);
+                border-color: var(--kpi-accent);
+                box-shadow: 0 14px 28px rgba(52, 35, 67, .13);
+            }
+
+            .tram-dashboard .tram-kpi:focus-visible {
+                outline: 3px solid var(--kpi-accent);
+                outline-offset: 2px;
+            }
+
+        .tram-dashboard .tram-kpi-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 7px;
+        }
+
+        .tram-dashboard .tram-kpi-icon {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            color: var(--kpi-accent);
+            background: var(--kpi-tint);
+        }
+
+            .tram-dashboard .tram-kpi-icon svg {
+                width: 20px;
+                height: 20px;
+            }
+
+        .tram-dashboard .tram-kpi-go {
+            font-size: 15px;
+            line-height: 1;
+            color: #b6a8c0;
+            transition: transform .18s ease, color .18s ease;
+        }
+
+        .tram-dashboard .tram-kpi:hover .tram-kpi-go {
+            transform: translateX(3px);
+            color: var(--kpi-accent);
+        }
+
+        .tram-dashboard .tram-kpi-label {
+            font-size: 11px;
+            font-weight: 750;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: var(--dash-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tram-dashboard .tram-kpi-value {
+            font-size: clamp(24px, 2vw, 31px);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -.02em;
+            font-variant-numeric: tabular-nums;
+            overflow-wrap: anywhere;
+        }
+
+            .tram-dashboard .tram-kpi-value--money {
+                font-size: clamp(19px, 1.45vw, 25px);
+                letter-spacing: -.01em;
+            }
+
+        .tram-dashboard .tram-kpi-foot {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+            margin-top: auto;
+            padding-top: 7px;
+        }
+
+        .tram-dashboard .tram-kpi-meta {
+            font-size: 11.5px;
+            line-height: 1.4;
+            color: var(--dash-muted);
+            overflow-wrap: anywhere;
+        }
+
+        .tram-dashboard .tram-kpi-chip {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 750;
+            line-height: 1.2;
+            white-space: nowrap;
+            background: #f1ecf5;
+            color: #5b4a68;
+        }
+
+        .tram-dashboard .tram-kpi-chip-note {
+            font-weight: 500;
+            opacity: .8;
+        }
+
+        .tram-dashboard .tram-kpi-chip--up,
+        .tram-dashboard .tram-kpi-chip--ok {
+            background: #e6f5ec;
+            color: #256b42;
+        }
+
+        .tram-dashboard .tram-kpi-chip--down,
+        .tram-dashboard .tram-kpi-chip--danger {
+            background: #fbe7ee;
+            color: #a52e4d;
+        }
+
+        .tram-dashboard .tram-kpi-chip--warn {
+            background: #fdf0da;
+            color: #8a5a10;
+        }
+
+        .tram-dashboard .tram-kpi--clientes {
+            --kpi-accent: #70509b;
+            --kpi-tint: #f2e9f9;
+        }
+
+        .tram-dashboard .tram-kpi--mascotas {
+            --kpi-accent: #4f7a4a;
+            --kpi-tint: #eaf3e7;
+        }
+
+        .tram-dashboard .tram-kpi--turnos {
+            --kpi-accent: #b57a1e;
+            --kpi-tint: #fdf0da;
+        }
+
+        .tram-dashboard .tram-kpi--vacunas {
+            --kpi-accent: #2f7f7c;
+            --kpi-tint: #e2f3f1;
+        }
+
+        .tram-dashboard .tram-kpi--ventas {
+            --kpi-accent: #2f6f9e;
+            --kpi-tint: #e6f0f8;
+        }
+
+        .tram-dashboard .tram-kpi--stock {
+            --kpi-accent: #b23a5b;
+            --kpi-tint: #fbe7ee;
         }
 
         .tram-dashboard .tram-dash-icon {
@@ -182,20 +334,35 @@
             font-weight: 700;
         }
 
+            .tram-dashboard .tram-dash-icon svg {
+                width: 19px;
+                height: 19px;
+            }
+
         .tram-dashboard .tram-dash-amber {
             background: #fff0d9;
             color: #9a5c0a;
         }
 
-        .tram-dashboard .tram-dash-rose {
-            background: #fce5ed;
-            color: #ab3458;
+        .tram-dashboard .tram-dash-teal {
+            background: #e2f3f1;
+            color: #2f7f7c;
+        }
+
+        .tram-dashboard .tram-dash-green {
+            background: #eaf3e7;
+            color: #4f7a4a;
         }
 
         .tram-dashboard .tram-dash-grid {
             display: grid;
             grid-template-columns: 1.35fr 1fr 1fr;
             gap: 14px;
+        }
+
+        .tram-dashboard .tram-dash-revenue {
+            display: flex;
+            flex-direction: column;
         }
 
         .tram-dashboard .tram-dash-bottom {
@@ -206,7 +373,14 @@
 
         .tram-dashboard .tram-dash-card {
             padding: clamp(15px, 1.6vw, 24px);
+            display: flex;
+            flex-direction: column;
         }
+
+            .tram-dashboard .tram-dash-card > .tram-dash-link {
+                margin-top: auto;
+                align-self: flex-start;
+            }
 
         .tram-dashboard .tram-dash-heading {
             display: flex;
@@ -268,6 +442,11 @@
             color: var(--dash-purple);
             font-size: 26px;
         }
+
+            .tram-dashboard .tram-dash-donut svg {
+                width: 34px;
+                height: 34px;
+            }
 
         .tram-dashboard .tram-dash-donut-wrap p {
             margin: 0;
@@ -373,13 +552,17 @@
                 padding: 5px 10px;
             }
 
-    @@media (max-width: 1350px) {
+    @@media (min-width: 1780px) {
         .tram-dashboard .tram-dash-kpis {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(6, minmax(0, 1fr));
         }
     }
 
     @@media (max-width: 1050px) {
+        .tram-dashboard .tram-dash-kpis {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
         .tram-dashboard .tram-dash-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
@@ -393,7 +576,7 @@
         }
     }
 
-    @@media (max-width: 650px) {
+    @@media (max-width: 760px) {
         .tram-dashboard .tram-dash-kpis {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
@@ -413,17 +596,13 @@
         }
     }
 
-    @@media (max-width: 360px) {
+    @@media (max-width: 460px) {
         .tram-dashboard .tram-dash-kpis {
             grid-template-columns: 1fr;
         }
     }
 
     /* Gráficos y estados con datos reales. */
-    .tram-dashboard .tram-dash-kpi strong {
-        font-size: clamp(19px, 1.7vw, 28px);
-        overflow-wrap: anywhere;
-    }
 
     .tram-dashboard .dash-toolbar {
         display: flex;
@@ -435,24 +614,73 @@
         color: var(--dash-muted);
     }
 
-    .tram-dashboard .dash-refresh {
-        background: white;
-        border: 1px solid var(--dash-border);
-        color: var(--dash-purple);
-        border-radius: 9px;
-        padding: 7px 13px;
-        font-weight: 700;
+    .tram-dashboard .dash-toolbar-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
     }
 
-        .tram-dashboard .dash-refresh:disabled {
-            opacity: .55;
+    .tram-dashboard .dash-live-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #4f9d69;
+        box-shadow: 0 0 0 3px rgba(79, 157, 105, .15);
+    }
+
+        .tram-dashboard .dash-live-dot.is-busy {
+            background: #b57a1e;
+            box-shadow: 0 0 0 3px rgba(181, 122, 30, .18);
+            animation: dash-pulse 1s ease-in-out infinite;
         }
+
+    @@keyframes dash-pulse {
+        50% {
+            opacity: .35;
+        }
+    }
+
+    .tram-dashboard .dash-refresh {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #fffdfa;
+        border: 1px solid var(--dash-border);
+        color: var(--dash-purple);
+        border-radius: 10px;
+        padding: 7px 13px;
+        font-size: 12px;
+        font-weight: 700;
+        transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+
+        .tram-dashboard .dash-refresh:hover:not(:disabled) {
+            background: #f6effa;
+            border-color: #bda6d2;
+            box-shadow: 0 3px 10px rgba(112, 80, 155, .12);
+        }
+
+        .tram-dashboard .dash-refresh:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .tram-dashboard .dash-refresh.is-loading svg {
+            animation: dash-spin .9s linear infinite;
+        }
+
+    @@keyframes dash-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
 
     .tram-dashboard .dash-bars {
         display: grid;
         grid-template-columns: repeat(12,minmax(0,1fr));
-        align-items: end;
+        align-items: stretch;
         gap: 5px;
+        flex: 1;
         min-height: 170px;
         padding: 10px 2px 0;
         background: repeating-linear-gradient(to top, transparent 0 39px,#eee8f4 39px 40px);
@@ -461,13 +689,15 @@
 
     .tram-dashboard .dash-bar-column {
         display: grid;
+        grid-template-rows: 1fr auto;
         gap: 6px;
         min-width: 0;
         text-align: center;
     }
 
     .tram-dashboard .dash-bar-track {
-        height: 140px;
+        height: 100%;
+        min-height: 140px;
         display: flex;
         align-items: flex-end;
         justify-content: center;
@@ -597,26 +827,18 @@
             margin: 0;
         }
 
-    .tram-dashboard .dash-turno-pendiente {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 4px 7px;
-        border-radius: 8px;
-        background: #fff0f2;
-        color: #a52e4d;
-        font-weight: 750;
-        font-size: 10px;
-        line-height: 1.4;
-        margin-top: 6px;
-    }
+    @@media (prefers-reduced-motion: reduce) {
+        .tram-dashboard .tram-kpi,
+        .tram-dashboard .tram-kpi-go,
+        .tram-dashboard .dash-refresh,
+        .tram-dashboard .dash-live-dot {
+            transition: none;
+            animation: none;
+        }
 
-    .tram-dashboard .dash-turno-dot {
-        display: inline-block;
-        flex: 0 0 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #b83756;
+            .tram-dashboard .tram-kpi:hover {
+                transform: none;
+            }
     }
 </style>
 
@@ -635,8 +857,20 @@
     </header>
 
     <div class="dash-toolbar">
-        <span>@(cargando ? "Consultando la API..." : $"Última actualización: {actualizado:HH:mm}")</span>
-        <button type="button" class="dash-refresh" disabled="@(cargando || actualizandoTurnos)" @onclick="CargarDashboard">Actualizar datos ↻</button>
+        <span class="dash-toolbar-status">
+            <span class="dash-live-dot @(cargando ? "is-busy" : "")" aria-hidden="true"></span>
+            @(cargando ? "Consultando la API..." : $"Última actualización: {actualizado:HH:mm}")
+        </span>
+        <button type="button" class="dash-refresh @(cargando ? "is-loading" : "")"
+                disabled="@(cargando || actualizandoTurnos)" @onclick="CargarDashboard"
+                aria-busy="@cargando">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.6-6.4" />
+                <path d="M21 3v6h-6" />
+            </svg>
+            @(cargando ? "Actualizando..." : "Actualizar datos")
+        </button>
     </div>
     @if (errores.Count > 0)
     {
@@ -658,44 +892,158 @@
     }
 
     <section class="tram-dash-kpis" aria-label="Indicadores generales">
-        <a class="tram-dash-kpi" href="/admin/clientes">
-            <span class="tram-dash-icon" aria-hidden="true">♙</span>
-            <div><span>Clientes</span><strong>@Numero(totalClientes)</strong><small>Ver clientes →</small></div>
+        <a class="tram-kpi tram-kpi--clientes" href="/admin/clientes"
+           aria-label="@("Clientes: " + Numero(totalClientes) + ". Ir al listado de clientes.")">
+            <span class="tram-kpi-head">
+                <span class="tram-kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                </span>
+                <span class="tram-kpi-go" aria-hidden="true">→</span>
+            </span>
+            <span class="tram-kpi-label">Clientes</span>
+            <strong class="tram-kpi-value">@Numero(totalClientes)</strong>
+            <span class="tram-kpi-foot">
+                <span class="tram-kpi-meta">Registrados en el sistema</span>
+            </span>
         </a>
-        <a class="tram-dash-kpi" href="/admin/mascotas">
-            <span class="tram-dash-icon" aria-hidden="true">🐾</span>
-            <div><span>Mascotas</span><strong>@Numero(totalMascotas)</strong><small>Ver mascotas →</small></div>
+
+        <a class="tram-kpi tram-kpi--mascotas" href="/admin/mascotas"
+           aria-label="@("Mascotas: " + Numero(totalMascotas) + ". Ir al listado de mascotas.")">
+            <span class="tram-kpi-head">
+                <span class="tram-kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="6" cy="9" r="2.2" />
+                        <circle cx="10" cy="5.5" r="2.2" />
+                        <circle cx="14" cy="5.5" r="2.2" />
+                        <circle cx="18" cy="9" r="2.2" />
+                        <path d="M12 12c-3 0-6 3.2-6 6 0 2 1.6 3 3.4 2.2 1.7-.8 3.5-.8 5.2 0C16.4 21 18 20 18 18c0-2.8-3-6-6-6Z" />
+                    </svg>
+                </span>
+                <span class="tram-kpi-go" aria-hidden="true">→</span>
+            </span>
+            <span class="tram-kpi-label">Mascotas</span>
+            <strong class="tram-kpi-value">@Numero(totalMascotas)</strong>
+            <span class="tram-kpi-foot">
+                <span class="tram-kpi-meta">Pacientes registrados</span>
+            </span>
         </a>
-        <a class="tram-dash-kpi" href="/admin/turnos">
-            <span class="tram-dash-icon tram-dash-amber" aria-hidden="true">▦</span>
-            <div>
-                <span>Turnos hoy</span>
-                <strong>@Numero(turnosHoy?.Count)</strong>
-                <small>@(pendientesHoy.HasValue ? $"{pendientesHoy} pendientes hoy" : "Ver agenda →")</small>
-                <div aria-live="polite">
-                    @if (pendientesTotales > 0)
-                    {
-                        <span class="dash-turno-pendiente"><span class="dash-turno-dot" aria-hidden="true"></span>@pendientesTotales por confirmar</span>
-                        <small>Todas las fechas</small>
-                    }
-                    else if (pendientesTotales == 0)
-                    {
-                        <small>Sin solicitudes pendientes</small>
-                    }
-                </div>
-            </div>
+
+        <a class="tram-kpi tram-kpi--turnos" href="/admin/turnos"
+           aria-label="@("Turnos de hoy: " + Numero(turnosHoy?.Count) + ". Ir a la agenda.")">
+            <span class="tram-kpi-head">
+                <span class="tram-kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                        <path d="M16 3v4M8 3v4M3 11h18" />
+                        <path d="m9 16 2 2 4-4" />
+                    </svg>
+                </span>
+                <span class="tram-kpi-go" aria-hidden="true">→</span>
+            </span>
+            <span class="tram-kpi-label">Turnos hoy</span>
+            <strong class="tram-kpi-value">@Numero(turnosHoy?.Count)</strong>
+            <span class="tram-kpi-foot">
+                <span class="tram-kpi-meta">@(pendientesHoy is > 0 ? $"{pendientesHoy} pendientes hoy" : "En la agenda de hoy")</span>
+                @if (pendientesTotales is > 0)
+                {
+                    <span class="tram-kpi-chip tram-kpi-chip--warn" aria-live="polite">@pendientesTotales por confirmar</span>
+                }
+            </span>
         </a>
-        <a class="tram-dash-kpi" href="/admin/vacunaciones">
-            <span class="tram-dash-icon" aria-hidden="true">✚</span>
-            <div><span>Próximas vacunas</span><strong>@Numero(proximasVacunas?.Count)</strong><small>Próximos 7 días, desde hoy</small></div>
+
+        <a class="tram-kpi tram-kpi--vacunas" href="/admin/vacunaciones"
+           aria-label="@("Próximas vacunas: " + Numero(proximasVacunas?.Count) + ". Ir a vacunaciones.")">
+            <span class="tram-kpi-head">
+                <span class="tram-kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z" />
+                        <path d="M12 8v6M9 11h6" />
+                    </svg>
+                </span>
+                <span class="tram-kpi-go" aria-hidden="true">→</span>
+            </span>
+            <span class="tram-kpi-label">Próximas vacunas</span>
+            <strong class="tram-kpi-value">@Numero(proximasVacunas?.Count)</strong>
+            <span class="tram-kpi-foot">
+                <span class="tram-kpi-meta">Próximos 7 días</span>
+                @if (proximasVacunas is { Count: > 0 })
+                {
+                    <span class="tram-kpi-chip">Próxima: @proximasVacunas[0].ProximaFecha?.ToString("dd/MM")</span>
+                }
+                else if (proximasVacunas is not null)
+                {
+                    <span class="tram-kpi-chip tram-kpi-chip--ok">Sin vencimientos</span>
+                }
+            </span>
         </a>
-        <a class="tram-dash-kpi" href="/admin/ventas">
-            <span class="tram-dash-icon" aria-hidden="true">$</span>
-            <div><span>Ventas del mes</span><strong>@Moneda(ventasMes)</strong><small>@(ventasMes is null ? MensajeDatos() : $"{Numero(ventasMesCantidad)} ventas registradas")</small></div>
+
+        <a class="tram-kpi tram-kpi--ventas" href="/admin/ventas"
+           title="@(ventasMesAnterior.HasValue ? $"Mes anterior: {Moneda(ventasMesAnterior)}" : null)"
+           aria-label="@("Ventas del mes: " + Moneda(ventasMes) + ". Ir a ventas.")">
+            <span class="tram-kpi-head">
+                <span class="tram-kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 17l6-6 4 4 7-7" />
+                        <path d="M14 8h6v6" />
+                    </svg>
+                </span>
+                <span class="tram-kpi-go" aria-hidden="true">→</span>
+            </span>
+            <span class="tram-kpi-label">Ventas del mes</span>
+            <strong class="tram-kpi-value tram-kpi-value--money">@Moneda(ventasMes)</strong>
+            <span class="tram-kpi-foot">
+                <span class="tram-kpi-meta">@(ventasMes is null ? MensajeDatos() : $"{Numero(ventasMesCantidad)} ventas registradas")</span>
+                @if (variacionVentas.HasValue)
+                {
+                    <span class="tram-kpi-chip @(variacionVentas.Value >= 0 ? "tram-kpi-chip--up" : "tram-kpi-chip--down")">
+                        @(variacionVentas.Value >= 0 ? "▲" : "▼")
+                        @Math.Abs(variacionVentas.Value).ToString("0.#", cultura)%
+                        <span class="tram-kpi-chip-note">vs mes anterior</span>
+                    </span>
+                }
+            </span>
         </a>
-        <a class="tram-dash-kpi" href="/admin/productos">
-            <span class="tram-dash-icon tram-dash-rose" aria-hidden="true">!</span>
-            <div><span>Stock bajo</span><strong>@Numero(stockBajo?.Count)</strong><small>5 unidades o menos</small></div>
+
+        <a class="tram-kpi tram-kpi--stock" href="/admin/inventario"
+           aria-label="@("Reposición: " + Numero(StockReponer) + " productos requieren acción. Ir a reposición de mercadería.")">
+            <span class="tram-kpi-head">
+                <span class="tram-kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+                        <path d="M12 9v4" />
+                        <path d="M12 17h.01" />
+                    </svg>
+                </span>
+                <span class="tram-kpi-go" aria-hidden="true">→</span>
+            </span>
+            <span class="tram-kpi-label">Reposición</span>
+            <strong class="tram-kpi-value">@Numero(StockReponer)</strong>
+            <span class="tram-kpi-foot">
+                <span class="tram-kpi-meta">
+                    @(inventario is null
+                        ? "Analizando inventario"
+                        : $"{StockSinStock} sin stock · {StockCritico} críticos")
+                </span>
+                @if (StockReponer is > 0)
+                {
+                    <span class="tram-kpi-chip tram-kpi-chip--danger">Requiere reposición</span>
+                }
+                else if (inventario is not null)
+                {
+                    <span class="tram-kpi-chip tram-kpi-chip--ok">Inventario al día</span>
+                }
+            </span>
         </a>
     </section>
 
@@ -734,7 +1082,16 @@
         @if (distribucion is null || distribucion.Count == 0)
         {
             <div class="tram-dash-donut-wrap">
-                <div class="tram-dash-donut" aria-hidden="true">🐾</div>
+                <div class="tram-dash-donut" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="6" cy="9" r="2.2" />
+                        <circle cx="10" cy="5.5" r="2.2" />
+                        <circle cx="14" cy="5.5" r="2.2" />
+                        <circle cx="18" cy="9" r="2.2" />
+                        <path d="M12 12c-3 0-6 3.2-6 6 0 2 1.6 3 3.4 2.2 1.7-.8 3.5-.8 5.2 0C16.4 21 18 20 18 18c0-2.8-3-6-6-6Z" />
+                    </svg>
+                </div>
                 <p>@(distribucion is null ? MensajeDatos() : "Sin servicios registrados este mes")</p>
             </div>
         }
@@ -799,17 +1156,37 @@
     <article class="tram-dash-card">
         <div class="tram-dash-heading"><h2>Alertas importantes</h2></div>
         <div class="tram-dash-alert">
-            <span class="tram-dash-icon tram-dash-amber" aria-hidden="true">!</span>
-            <div><strong>Inventario · @Numero(stockBajo?.Count)</strong><small>@(stockBajo is null ? MensajeDatos() : stockBajo.Count == 0 ? "Sin productos con stock bajo." : string.Join(" · ", stockBajo.Take(3).Select(p => $"{p.Nombre} ({p.Stock})")))</small></div>
-            <a class="tram-dash-link dash-alert-link" href="/admin/productos">Ver stock →</a>
+            <span class="tram-dash-icon tram-dash-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+                    <path d="M12 9v4" />
+                    <path d="M12 17h.01" />
+                </svg>
+            </span>
+            <div><strong>Inventario · @Numero(StockReponer)</strong><small>@(inventario is null ? MensajeDatos() : inventario.Count == 0 ? "Sin productos registrados." : string.Join(" · ", inventario.Take(3).Select(p => p.CantidadRecomendada > 0 ? $"{p.Nombre} (+{p.CantidadRecomendada})" : $"{p.Nombre} ({p.Stock})")))</small></div>
+            <a class="tram-dash-link dash-alert-link" href="/admin/inventario">Ver reposición →</a>
         </div>
         <div class="tram-dash-alert">
-            <span class="tram-dash-icon" aria-hidden="true">✚</span>
+            <span class="tram-dash-icon tram-dash-teal" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z" />
+                    <path d="M12 8v6M9 11h6" />
+                </svg>
+            </span>
             <div><strong>Vacunaciones · @Numero(proximasVacunas?.Count)</strong><small>@(proximasVacunas is null ? MensajeDatos() : proximasVacunas.Count == 0 ? "Sin próximas fechas en 7 días." : string.Join(" · ", proximasVacunas.Take(3).Select(v => $"{v.NombreMascota}: {v.NombreVacuna} ({v.ProximaFecha:dd/MM})")))</small></div>
             <a class="tram-dash-link dash-alert-link" href="/admin/vacunaciones">Ver vacunas →</a>
         </div>
         <div class="tram-dash-alert">
-            <span class="tram-dash-icon" aria-hidden="true">▦</span>
+            <span class="tram-dash-icon tram-dash-green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <path d="M16 3v4M8 3v4M3 11h18" />
+                    <path d="m9 16 2 2 4-4" />
+                </svg>
+            </span>
             <div><strong>Agenda · @Numero(pendientesTotales)</strong><small>@(pendientesTotales is null ? MensajeDatos() : pendientesTotales == 0 ? "Sin turnos pendientes de confirmación." : "Turnos pendientes de confirmación de todas las fechas.")</small></div>
             <a class="tram-dash-link dash-alert-link" href="/admin/turnos">Ver turnos →</a>
         </div>
@@ -823,7 +1200,6 @@
         LoggerFactory.CreateLogger("Tramana.Dashboard");
 
     private static readonly CultureInfo cultura = CultureInfo.GetCultureInfo("es-UY");
-    private const int LimiteStock = 5;
     private const int DiasVacunas = 7;
     private static readonly string[] colores = { "#70439e", "#9665c1", "#ba8cdb", "#d7b4ef", "#a89bc9", "#e9d9f5" };
     private DateTime hoy = DateTime.Today;
@@ -836,14 +1212,22 @@
     private bool eliminado;
     private decimal? consultasMesImporte, serviciosMesImporte, comprasMes;
     private decimal? ventasMes, gastosMes, egresosMes, balanceMes;
+    private decimal? ventasMesAnterior, variacionVentas;
     private int? ventasMesCantidad, productosVendidosMes;
     private List<TurnoResponseDTO>? turnosHoy;
     private List<VacunacionResponseDTO>? proximasVacunas;
-    private List<ProductoResponseDTO>? stockBajo;
+    private List<ProductoInventarioDTO>? inventario;
     private List<MesImporte>? meses;
     private List<GrupoServicio>? distribucion;
     private sealed record MesImporte(DateTime Inicio, decimal Total);
     private sealed record GrupoServicio(string Nombre, int Cantidad, decimal Porcentaje, string Color);
+
+    private int? StockReponer => inventario?.Count(p =>
+        p.Estado is "SinStock" or "Critico" or "Reponer");
+
+    private int StockSinStock => inventario?.Count(p => p.Estado == "SinStock") ?? 0;
+
+    private int StockCritico => inventario?.Count(p => p.Estado == "Critico") ?? 0;
 
     protected override async Task OnInitializedAsync() => await CargarDashboard();
 
@@ -916,6 +1300,8 @@
         productosVendidosMes = null;
         egresosMes = null;
         balanceMes = null;
+        ventasMesAnterior = null;
+        variacionVentas = null;
         hoy = DateTime.Today;
         var inicioMes = new DateTime(hoy.Year, hoy.Month, 1);
         var finPeriodo = hoy.AddDays(1);
@@ -939,8 +1325,8 @@
                 .Where(v => v.ProximaFecha.HasValue && v.ProximaFecha.Value.Date >= hoy && v.ProximaFecha.Value.Date < hoy.AddDays(DiasVacunas))
                 .OrderBy(v => v.ProximaFecha).ToList();
 
-            var productos = await Consultar("productos", ProductoService.GetAll);
-            stockBajo = productos?.Where(p => p.Stock <= LimiteStock).OrderBy(p => p.Stock).ThenBy(p => p.Nombre).ToList();
+            var inventarioData = await Consultar("inventario", ProductoService.GetInventario);
+            inventario = inventarioData;
 
             var consultas = await Consultar("consultas", ConsultaService.GetAll);
             var consultasPeriodo = consultas?.Where(c => c.Fecha >= inicioMes && c.Fecha < finPeriodo).ToList();
@@ -956,6 +1342,18 @@
                 .ToList();
             ventasMes = ventasPeriodo?.Sum(v => v.Total);
             ventasMesCantidad = ventasPeriodo?.Count;
+
+            var inicioMesAnterior = inicioMes.AddMonths(-1);
+            var ventasMesAnteriorPeriodo = ventas?
+                .Where(v => v.Fecha >= inicioMesAnterior && v.Fecha < inicioMes)
+                .ToList();
+            ventasMesAnterior = ventasMesAnteriorPeriodo?.Sum(v => v.Total);
+
+            if (ventasMes.HasValue && ventasMesAnterior is > 0)
+            {
+                variacionVentas = (ventasMes.Value - ventasMesAnterior.Value)
+                    / ventasMesAnterior.Value * 100m;
+            }
 
             var detallesVenta = await Consultar("detalles de venta", DetalleVentaService.GetAll);
             if (ventasPeriodo is not null && detallesVenta is not null)

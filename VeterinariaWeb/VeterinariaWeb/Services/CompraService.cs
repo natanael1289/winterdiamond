@@ -39,6 +39,20 @@ public class CompraService
         return await response.Content.ReadFromJsonAsync<CompraResponseDTO>();
     }
 
+    public async Task<CompraResponseDTO?> Reponer(CompraReposicionCreateDTO dto)
+    {
+        var response = await _api.PostAsJsonAsync(
+            "api/Compra/reposicion", dto);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var error = await response.Content.ReadAsStringAsync();
+            throw new Exception(error);
+        }
+
+        return await response.Content.ReadFromJsonAsync<CompraResponseDTO>();
+    }
+
     public async Task<CompraResponseDTO?> Update(
         int id, CompraUpdateDTO dto)
     {

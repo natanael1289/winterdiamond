@@ -64,6 +64,75 @@ namespace VeterinariaAPI.Repositories
 
             return await GetById(compra.IdCompra);
         }
+
+        // Crea la compra, sus detalles y suma el stock en una sola transacción.
+        public async Task<CompraResponseDTO?> CreateReposicion(
+            CompraReposicionCreateDTO dto)
+        {
+            if (dto.Items == null || dto.Items.Count == 0)
+                return null;
+
+            var proveedor = await _context.Proveedor
+                .FindAsync(dto.IdProveedor);
+
+            if (proveedor == null)
+                return null;
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            var compra = new Compra
+            {
+                Fecha = dto.Fecha,
+                Total = 0,
+                IdProveedor = dto.IdProveedor
+            };
+
+            _context.Compra.Add(compra);
+            await _context.SaveChangesAsync();
+
+            decimal total = 0;
+
+            foreach (var item in dto.Items)
+            {
+                if (item.Cantidad <= 0 || item.PrecioCompra <= 0)
+                {
+                    await transaction.RollbackAsync();
+                    return null;
+                }
+
+                var producto = await _context.Producto
+                    .FindAsync(item.IdProducto);
+
+                if (producto == null)
+                {
+                    await transaction.RollbackAsync();
+                    return null;
+                }
+
+                var detalle = new Detallecompra
+                {
+                    IdCompra = compra.IdCompra,
+                    IdProducto = item.IdProducto,
+                    Cantidad = item.Cantidad,
+                    PrecioCompra = item.PrecioCompra,
+                    Subtotal = item.Cantidad * item.PrecioCompra
+                };
+
+                producto.Stock += item.Cantidad;
+
+                _context.Detallecompra.Add(detalle);
+
+                total += detalle.Subtotal;
+            }
+
+            compra.Total = total;
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return await GetById(compra.IdCompra);
+        }
         
         public async Task<CompraResponseDTO?> Update(int id, CompraUpdateDTO dto)
         {

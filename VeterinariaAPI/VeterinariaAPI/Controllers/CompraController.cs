@@ -57,6 +57,24 @@ namespace VeterinariaAPI.Controllers
                 compra);
         }
 
+        // Reposición asistida: crea la compra, los detalles y suma el stock.
+        [HttpPost("reposicion")]
+        [Authorize(Roles = "Recepcionista, Administrador")]
+        public async Task<ActionResult<CompraResponseDTO>> Reposicion(
+            [FromBody] CompraReposicionCreateDTO dto)
+        {
+            var compra = await _service.CreateReposicion(dto);
+
+            if (compra == null)
+                return BadRequest(
+                    "El proveedor, el producto o la cantidad indicada no son válidos.");
+
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = compra.IdCompra },
+                compra);
+        }
+
 
         // Actualizar una compra: Exclusivo para Recepcionistas y Administradores
         [HttpPut("{id}")]

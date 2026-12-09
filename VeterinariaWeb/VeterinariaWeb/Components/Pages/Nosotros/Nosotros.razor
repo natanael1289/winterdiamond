@@ -1,0 +1,557 @@
+﻿@page "/nosotros"
+@layout PublicLayout
+@using VeterinariaWeb.Components.Layout
+
+<PageTitle>Nosotros | Tramana</PageTitle>
+
+<div class="nosotros-page">
+    <div class="ns-contenedor">
+        <nav class="ns-ruta" aria-label="Ubicación">
+            <a href="/">Inicio</a><span aria-hidden="true">/</span>
+            <span aria-current="page">Nosotros</span>
+        </nav>
+
+        @* Presentación institucional *@
+        <section class="ns-portada" aria-labelledby="ns-titulo">
+            <div class="ns-presentacion">
+                <span class="ns-etiqueta">SOMOS TRAMANA · NUESTRA HISTORIA</span>
+                <h1 id="ns-titulo">El amor por los animales <span>nos une.</span></h1>
+                <p>Creemos que cada mascota merece un cuidado cercano, responsable y lleno de cariño. Así nace Tramana: un espacio pensado para acompañar a los animales y a las familias que los aman.</p>
+                <div class="ns-acciones">
+                    <a href="/nosotros#fundadores" class="ns-btn ns-btn-principal">Conocé a nuestros fundadores ↓</a>
+                    <a href="/#servicios" class="ns-btn ns-btn-secundario">Conocé nuestros servicios</a>
+                </div>
+            </div>
+            <div class="ns-sello">
+                <div class="ns-sello-icono" aria-hidden="true">
+                    <svg viewBox="0 0 100 100" fill="currentColor" width="68" height="68" focusable="false" aria-hidden="true">
+                        <ellipse cx="22" cy="34" rx="10" ry="15" transform="rotate(-26 22 34)" />
+                        <ellipse cx="42" cy="20" rx="10" ry="15" transform="rotate(-8 42 20)" />
+                        <ellipse cx="62" cy="20" rx="10" ry="15" transform="rotate(8 62 20)" />
+                        <ellipse cx="82" cy="34" rx="10" ry="15" transform="rotate(26 82 34)" />
+                        <path d="M50 42C39 42 34 54 25 65C15 78 26 92 39 86L50 82L61 86C74 92 85 78 75 65C66 54 61 42 50 42Z" />
+                    </svg>
+                </div>
+                <strong>Tramana</strong>
+                <span>CLÍNICA VETERINARIA</span>
+                <div class="ns-sello-fecha">
+                    <small>FUNDADA EL</small>
+                    <time datetime="2026-10-20">20 de octubre de 2026</time>
+                </div>
+                <p>Tres fundadores. Un mismo propósito.</p>
+            </div>
+        </section>
+
+        @* Historia *@
+        <section class="ns-seccion" aria-labelledby="ns-historia">
+            <header class="ns-encabezado">
+                <span class="ns-etiqueta">NUESTRO COMIENZO</span>
+                <h2 id="ns-historia">Una historia que nace del compromiso.</h2>
+                <p>El 20 de octubre de 2026 nació Tramana Clínica Veterinaria, una iniciativa de tres socios fundadores unidos por el propósito de promover la salud y el bienestar animal.</p>
+            </header>
+            <div class="ns-historia-card">
+                <div class="ns-fecha"><strong>20</strong><span>OCT · 2026</span></div>
+                <div>
+                    <h3>El inicio de Tramana</h3>
+                    <p>Con una visión compartida, buscamos construir un espacio que reúna atención veterinaria, prevención, higiene, alimentación y herramientas digitales que faciliten el cuidado cotidiano de las mascotas.</p>
+                    <p>Nuestra intención es que cada familia encuentre orientación, confianza y acompañamiento en las distintas etapas de la vida de sus compañeros.</p>
+                </div>
+            </div>
+        </section>
+
+        @* Equipo fundador de Tramana. *@
+        <section id="fundadores" class="ns-seccion" aria-labelledby="ns-equipo">
+            <header class="ns-encabezado">
+                <span class="ns-etiqueta">QUIÉNES ESTÁN DETRÁS DE TRAMANA</span>
+                <h2 id="ns-equipo">Nuestro equipo fundador.</h2>
+                <p>Tres personas, una visión compartida y el compromiso de construir un espacio de bienestar animal.</p>
+            </header>
+            <div class="ns-grid">
+                <article class="ns-persona">
+                    <div class="ns-avatar ns-avatar-foto">
+                        <img src="/images/Nosotros/Agustina-Fundadora.jpeg"
+                             alt="Agustina Travers junto a un caballo" />
+                    </div>
+                    <h3>Agustina Travers</h3>
+                    <span class="ns-cargo">Cofundadora y socia</span>
+                </article>
+                <article class="ns-persona">
+                    <div class="ns-avatar ns-avatar-foto ns-avatar-retrato">
+                        <img src="/images/Nosotros/Natanael-Fundador.png"
+                             alt="Natanael Cabrera" />
+                    </div>
+                    <h3>Natanael Cabrera</h3>
+                    <span class="ns-cargo">Cofundador y socio</span>
+                </article>
+                <article class="ns-persona">
+                    <div class="ns-avatar ns-avatar-foto ns-avatar-retrato">
+                        <img src="/images/Nosotros/Marcos-Fundador.png"
+                             alt="Marcos Fontes" />
+                    </div>
+                    <h3>Marcos Fontes</h3>
+                    <span class="ns-cargo">Cofundador y socio</span>
+                </article>
+            </div>
+        </section>
+
+        @* Misión, visión y valores *@
+        <section class="ns-seccion" aria-labelledby="ns-proposito">
+            <header class="ns-encabezado">
+                <span class="ns-etiqueta">LO QUE NOS IDENTIFICA</span>
+                <h2 id="ns-proposito">Nuestro propósito.</h2>
+            </header>
+            <div class="ns-grid">
+                <article class="ns-card">
+                    <span class="ns-icono" aria-hidden="true">♡</span>
+                    <h3>Nuestra misión</h3>
+                    <p>Promover el bienestar de las mascotas mediante una atención responsable, humana y cercana, acompañando a sus familias con información y servicios de cuidado.</p>
+                </article>
+                <article class="ns-card">
+                    <span class="ns-icono" aria-hidden="true">✧</span>
+                    <h3>Nuestra visión</h3>
+                    <p>Consolidar Tramana como un espacio de confianza que combine el cuidado animal, la innovación y una experiencia accesible para cada familia.</p>
+                </article>
+                <article class="ns-card">
+                    <span class="ns-icono" aria-hidden="true">✓</span>
+                    <h3>Nuestros valores</h3>
+                    <p>Empatía, respeto por los animales, responsabilidad, transparencia, compromiso y mejora continua.</p>
+                </article>
+            </div>
+        </section>
+
+        @* Cierre institucional *@
+        <section class="ns-cierre">
+            <div>
+                <span class="ns-etiqueta">ESTAMOS PARA ACOMPAÑARTE</span>
+                <h2>Porque ellos también son familia.</h2>
+                <p>En Tramana creemos que los pequeños cuidados de hoy pueden hacer una gran diferencia mañana.</p>
+            </div>
+            <div class="ns-acciones">
+                <a href="/login" class="ns-btn ns-btn-claro">Ingresar a mi cuenta →</a>
+                <a href="/" class="ns-btn ns-btn-transparente">Volver al inicio</a>
+            </div>
+        </section>
+    </div>
+</div>
+
+<style>
+    /* Estilos exclusivos de la página Nosotros. */
+    .nosotros-page {
+        --ns-marron: #794517;
+        --ns-oscuro: #422b1e;
+        --ns-texto: #655244;
+        --ns-borde: #e9d9c6;
+        background: radial-gradient(ellipse at 0 8%, #eedfce 0%, transparent 42%), #faf6ef;
+        color: var(--ns-texto);
+        padding: 26px 20px 60px;
+        min-height: 75vh;
+    }
+
+    .ns-contenedor {
+        max-width: 1180px;
+        margin: 0 auto;
+    }
+
+    .ns-ruta {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        font-size: .85rem;
+        margin-bottom: 22px;
+    }
+
+        .ns-ruta a {
+            color: var(--ns-marron);
+            font-weight: 700;
+        }
+
+    .ns-portada {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+        align-items: center;
+        gap: clamp(24px, 4vw, 60px);
+        padding: clamp(24px, 5vw, 60px);
+        border: 1px solid var(--ns-borde);
+        border-radius: 26px;
+        background: linear-gradient(120deg, #fffdf9, #eedbc4);
+        box-shadow: 0 12px 34px rgba(83, 48, 22, .07);
+    }
+
+    .ns-etiqueta {
+        display: block;
+        color: var(--ns-marron);
+        font-size: .74rem;
+        font-weight: 800;
+        letter-spacing: 1.6px;
+    }
+
+    .nosotros-page h1, .nosotros-page h2, .nosotros-page h3 {
+        color: var(--ns-oscuro);
+        font-weight: 800;
+    }
+
+    .ns-presentacion h1 {
+        font-size: clamp(2.25rem, 4.5vw, 3.7rem);
+        line-height: 1.08;
+        letter-spacing: -1.5px;
+        margin: 18px 0;
+    }
+
+        .ns-presentacion h1 span {
+            color: #985d2b;
+        }
+
+    .nosotros-page p {
+        line-height: 1.75;
+    }
+
+    .ns-presentacion p {
+        font-size: 1.03rem;
+        max-width: 560px;
+    }
+
+    .ns-acciones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        margin-top: 24px;
+    }
+
+    .nosotros-page .ns-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 13px 18px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        font-size: .88rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background .2s, transform .2s;
+    }
+
+        .nosotros-page .ns-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .nosotros-page .ns-btn:focus-visible {
+            outline: 3px solid #a67c52;
+            outline-offset: 3px;
+        }
+
+    .nosotros-page .ns-btn-principal {
+        color: #fff !important;
+        background: #794517;
+    }
+
+        .nosotros-page .ns-btn-principal:hover {
+            background: #593718;
+        }
+
+    .nosotros-page .ns-btn-secundario {
+        color: #593718 !important;
+        background: #fffaf4;
+        border-color: #c9aa88;
+    }
+
+        .nosotros-page .ns-btn-secundario:hover {
+            background: #f3e6d6;
+        }
+
+    .ns-sello {
+        background: rgba(255, 253, 249, .76);
+        border: 1px solid rgba(255,255,255,.9);
+        border-radius: 22px;
+        padding: 30px 20px;
+        text-align: center;
+    }
+
+    .ns-sello-icono {
+        display: grid;
+        place-items: center;
+        width: 105px;
+        height: 105px;
+        margin: 0 auto 10px;
+        background: #f3e4d1;
+        color: #794517;
+        border-radius: 32px;
+    }
+
+    .ns-sello > strong {
+        display: block;
+        color: var(--ns-oscuro);
+        font-size: 2.4rem;
+        letter-spacing: -1px;
+    }
+
+    .ns-sello > span {
+        font-size: .72rem;
+        letter-spacing: 2px;
+        font-weight: 700;
+    }
+
+    .ns-sello-fecha {
+        border-top: 1px solid var(--ns-borde);
+        margin-top: 22px;
+        padding-top: 18px;
+    }
+
+        .ns-sello-fecha small, .ns-sello-fecha time {
+            display: block;
+        }
+
+        .ns-sello-fecha small {
+            font-size: .7rem;
+            letter-spacing: 1.4px;
+        }
+
+        .ns-sello-fecha time {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--ns-marron);
+            margin-top: 6px;
+        }
+
+    .ns-sello p {
+        margin: 12px 0 0;
+        font-size: .87rem;
+    }
+
+    .ns-seccion {
+        padding-top: 65px;
+    }
+
+    #fundadores {
+        scroll-margin-top: 110px;
+    }
+
+    .ns-encabezado {
+        text-align: center;
+        max-width: 740px;
+        margin: 0 auto 30px;
+    }
+
+        .ns-encabezado h2, .ns-cierre h2 {
+            font-size: clamp(1.65rem, 3vw, 2.4rem);
+            line-height: 1.2;
+            margin: 12px 0;
+        }
+
+        .ns-encabezado p {
+            margin: 0;
+        }
+
+    .ns-historia-card {
+        display: grid;
+        grid-template-columns: 155px 1fr;
+        align-items: center;
+        gap: 30px;
+        background: #fffdf9;
+        border: 1px solid var(--ns-borde);
+        border-radius: 20px;
+        padding: clamp(20px, 4vw, 34px);
+    }
+
+    .ns-fecha {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 130px;
+        background: #f4e7d7;
+        border-radius: 16px;
+        color: var(--ns-marron);
+    }
+
+        .ns-fecha strong {
+            font-size: 3.4rem;
+            line-height: 1.1;
+        }
+
+        .ns-fecha span {
+            font-weight: 800;
+            font-size: .8rem;
+            letter-spacing: 1px;
+        }
+
+    .ns-historia-card h3, .ns-card h3, .ns-persona h3 {
+        font-size: 1.2rem;
+        margin: 0 0 10px;
+    }
+
+    .ns-historia-card p:last-child, .ns-card p:last-child {
+        margin-bottom: 0;
+    }
+
+    .ns-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .ns-card, .ns-persona {
+        background: #fffdfb;
+        border: 1px solid var(--ns-borde);
+        border-radius: 19px;
+        padding: 27px;
+        box-shadow: 0 5px 20px rgba(83, 48, 22, .04);
+    }
+
+    .ns-persona {
+        text-align: center;
+    }
+
+    /* Los tres fundadores conservan avatares del mismo tamaño. */
+    .ns-avatar {
+        display: grid;
+        place-items: center;
+        margin: 0 auto 20px;
+        width: 150px;
+        height: 150px;
+        box-sizing: border-box;
+        border-radius: 50%;
+        border: 5px solid #f8f0e6;
+        background: linear-gradient(140deg, #e4c8a9, #a87850);
+        color: #fff;
+        font-size: 2rem;
+        font-weight: 800;
+        box-shadow: 0 4px 14px rgba(83, 48, 22, .13);
+    }
+
+        /* Foto circular: acercamiento a Agustina y la cabeza del caballo. */
+        .ns-avatar.ns-avatar-foto {
+            display: block;
+            overflow: hidden;
+        }
+
+    .ns-avatar-foto img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        object-fit: cover;
+        object-position: left top;
+        transform: scale(2.1);
+        transform-origin: 30% 27%;
+    }
+
+    /* Retratos de Natanael y Marcos: mismo círculo, sin el zoom de Agustina. */
+    .ns-avatar-retrato img {
+        object-position: center 35%;
+        transform: none;
+        transform-origin: center;
+    }
+
+    .ns-cargo {
+        display: inline-block;
+        padding: 7px 12px;
+        background: #f5e9db;
+        border-radius: 30px;
+        font-size: .79rem;
+        font-weight: 700;
+        color: var(--ns-marron);
+    }
+
+    .ns-icono {
+        display: grid;
+        place-items: center;
+        width: 50px;
+        height: 50px;
+        margin-bottom: 18px;
+        border-radius: 14px;
+        background: #f3e4d1;
+        color: #794517;
+        font-size: 1.7rem;
+    }
+
+    .ns-card p {
+        font-size: .94rem;
+    }
+
+    .ns-cierre {
+        margin-top: 65px;
+        border-radius: 23px;
+        padding: clamp(26px, 5vw, 44px);
+        background: linear-gradient(115deg, #56341e, #9b6b43);
+        color: #fff;
+    }
+
+        .ns-cierre h2 {
+            color: #fff;
+        }
+
+        .ns-cierre .ns-etiqueta {
+            color: #f7e6ce;
+        }
+
+        .ns-cierre p {
+            color: #fff8ef;
+        }
+
+    .nosotros-page .ns-btn-claro {
+        background: #fffdf9;
+        color: #593718 !important;
+    }
+
+    .nosotros-page .ns-btn-transparente {
+        color: #fff !important;
+        border-color: #f4dfc8;
+        background: transparent;
+    }
+
+        .nosotros-page .ns-btn-transparente:hover {
+            background: rgba(255,255,255,.12);
+        }
+
+    @@media (max-width: 850px) {
+        .ns-portada {
+            grid-template-columns: 1fr;
+        }
+
+        .ns-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 580px) {
+        .nosotros-page {
+            padding: 18px 14px 40px;
+        }
+
+        .ns-grid, .ns-historia-card {
+            grid-template-columns: 1fr;
+        }
+
+        .ns-seccion {
+            padding-top: 42px;
+        }
+
+        .ns-portada {
+            padding: 22px;
+        }
+
+        .ns-acciones {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .ns-cierre {
+            margin-top: 42px;
+        }
+
+        #fundadores {
+            scroll-margin-top: 160px;
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .nosotros-page .ns-btn {
+            transition: none;
+        }
+
+            .nosotros-page .ns-btn:hover {
+                transform: none;
+            }
+    }
+</style>

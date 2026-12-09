@@ -538,6 +538,89 @@ namespace VeterinariaAPI.Migrations
                     b.ToTable("mascota");
                 });
 
+            modelBuilder.Entity("VeterinariaAPI.Models.Pago", b =>
+                {
+                    b.Property<int>("IdPago")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasDefaultValueSql("'PENDIENTE'");
+
+                    b.Property<string>("EstadoDetalle")
+                        .HasMaxLength(250)
+                        .HasColumnType("varchar(250)");
+
+                    b.Property<string>("EstadoMercadoPago")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime?>("FechaActualizacion")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<int>("IdCliente")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IdVenta")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("ItemsJson")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("MercadoPagoOrderId")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Moneda")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(3)
+                        .HasColumnType("varchar(3)")
+                        .HasDefaultValueSql("'UYU'");
+
+                    b.Property<decimal>("Monto")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("Origen")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasDefaultValueSql("'CARRITO'");
+
+                    b.Property<string>("Referencia")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.HasKey("IdPago")
+                        .HasName("PRIMARY");
+
+                    b.HasIndex(new[] { "IdCliente" }, "FK_Pago_Cliente");
+
+                    b.HasIndex(new[] { "IdVenta" }, "FK_Pago_Venta");
+
+                    b.HasIndex(new[] { "MercadoPagoOrderId" }, "UQ_Pago_MercadoPagoOrderId")
+                        .IsUnique();
+
+                    b.ToTable("pago");
+                });
+
             modelBuilder.Entity("VeterinariaAPI.Models.Producto", b =>
                 {
                     b.Property<int>("IdProducto")

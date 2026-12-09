@@ -6,7 +6,7 @@
 @using VeterinariaWeb.Models.Resena
 @inject IHttpClientFactory HttpClientFactory
 
-<PageTitle>Tramana | Cuidamos lo que más querés</PageTitle>
+<PageTitle>Tramana | ¡Cuidamos lo que más querés!</PageTitle>
 
 @* Nueva portada institucional y franja de beneficios. *@
 <PortadaTramana />
@@ -34,7 +34,7 @@
 @* Servicios existentes. *@
 <section class="public-section" id="servicios">
     <div class="public-section-heading">
-        <span class="public-eyebrow">CÓMO PODEMOS AYUDARTE</span>
+        <span class="public-eyebrow">¿CÓMO PODEMOS AYUDARTE?</span>
         <h2>Todo lo que necesitan,<br />en un mismo lugar.</h2>
         <p>
             Desde controles de salud hasta cuidados especiales,
@@ -51,7 +51,10 @@
                 Controles, orientación y seguimiento para cuidar
                 su salud en todas las etapas.
             </p>
-            <a href="#consultas">Conocé más <span>→</span></a>
+
+            @* Redirección a la página de consultas veterinarias *@
+            <a href="/servicios/consultas">Conocé más... <span>→</span></a>
+
         </article>
 
         <article id="vacunacion" class="public-service-card">
@@ -62,7 +65,10 @@
                 Ayudamos a mantener al día sus vacunas
                 y a prevenir enfermedades.
             </p>
-            <a href="#vacunacion">Conocé más <span>→</span></a>
+            <a href="/servicios/vacunacion">
+                Conocé más... <span>→</span>
+            </a>
+
         </article>
 
         <article id="bano-esquila" class="public-service-card">
@@ -73,7 +79,9 @@
                 Cuidados de higiene para que se sientan
                 cómodos, limpios y felices.
             </p>
-            <a href="#bano-esquila">Conocé más <span>→</span></a>
+            <a href="/servicios/bano-esquila">
+                Conocé más... →
+            </a>
         </article>
     </div>
 </section>
@@ -88,9 +96,9 @@
         {
             <p class="public-reviews-average">
                 <span class="public-reviews-stars">
-                    @Estrellas(promedioCalificacion.Value)
+                    @Estrellas(PromedioEstrellas)
                 </span>
-                <strong>@promedioCalificacion.Value.ToString("0.0")</strong>
+                <strong>@PromedioEstrellas</strong>
                 <span class="text-muted">/ 5</span>
                 <small class="text-muted">
                     (@resenas.Count opiniones recientes)
@@ -209,9 +217,15 @@
         }
     }
 
+    private int PromedioEstrellas => promedioCalificacion.HasValue
+        ? Math.Clamp(
+            (int)Math.Round(promedioCalificacion.Value, MidpointRounding.AwayFromZero),
+            0, 5)
+        : 0;
+
     private static string Estrellas(double calificacion)
     {
-        int llenas = (int)Math.Round(calificacion);
+        int llenas = (int)Math.Round(calificacion, MidpointRounding.AwayFromZero);
         llenas = Math.Clamp(llenas, 0, 5);
 
         return new string('★', llenas)

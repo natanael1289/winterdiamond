@@ -28,6 +28,12 @@ namespace VeterinariaAPI.Services
             return await _repository.Create(dto);
         }
 
+        public async Task<CompraResponseDTO?> CreateReposicion(
+            CompraReposicionCreateDTO dto)
+        {
+            return await _repository.CreateReposicion(dto);
+        }
+
         public async Task<CompraResponseDTO?> Update(
             int id, CompraUpdateDTO dto)
         {

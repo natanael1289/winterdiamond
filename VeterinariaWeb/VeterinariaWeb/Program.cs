@@ -35,11 +35,7 @@ builder.Services.AddScoped<ClienteService>();
 builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddScoped<SesionService>();
 builder.Services.AddScoped<EmpleadoService>();
-builder.Services.AddScoped<EmpleadoService>();
 builder.Services.AddScoped<CargoService>(); // NUEVO
-builder.Services.AddScoped<CuentaEmpleadoService>();
-builder.Services.AddScoped<VeterinarioService>();
-
 builder.Services.AddScoped<CuentaEmpleadoService>();
 builder.Services.AddScoped<VeterinarioService>();
 builder.Services.AddScoped<UsuarioAdminService>();
@@ -65,6 +61,7 @@ builder.Services.AddScoped<VentaService>();
 builder.Services.AddScoped<DetalleVentaService>();
 builder.Services.AddScoped<FavoritoService>();
 builder.Services.AddScoped<ResenaService>();
+builder.Services.AddScoped<PagoService>();
 builder.Services.AddScoped<AuthenticatedApiClient>();
 
 // CONEXION CON LA API

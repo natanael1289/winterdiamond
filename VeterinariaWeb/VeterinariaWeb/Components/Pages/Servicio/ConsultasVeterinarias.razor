@@ -1,0 +1,597 @@
+﻿@page "/servicios/consultas"
+@layout PublicLayout
+
+@using VeterinariaWeb.Components.Layout
+
+<PageTitle>Consultas veterinarias | Tramana</PageTitle>
+
+<div class="servicio-pagina servicio-publico-calido">
+
+    @* =========================================
+       PORTADA PRINCIPAL
+       ========================================= *@
+
+    <section class="servicio-hero consultas-hero">
+
+        <div class="servicio-hero-contenido">
+
+            <span class="servicio-etiqueta">
+                TRAMANA · SALUD ANIMAL
+            </span>
+
+            <h1>Cuidamos lo que más querés.</h1>
+
+            <p>
+                Atención veterinaria personalizada para acompañar
+                a tu mascota en cada etapa de su vida.
+            </p>
+
+            <div class="servicio-acciones">
+
+                <a href="/login" class="public-btn-primary">
+                    Ingresar a mi cuenta →
+                </a>
+
+                <a href="/#servicios" class="btn-volver-servicios">
+                    Volver a servicios
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    @* =========================================
+       SERVICIOS VETERINARIOS
+       ========================================= *@
+
+    <section class="servicio-informacion">
+
+        <span class="servicio-etiqueta">
+            ATENCIÓN INTEGRAL
+        </span>
+
+        <h2>Su bienestar, nuestra prioridad.</h2>
+
+        <p class="servicio-descripcion">
+            Trabajamos para prevenir enfermedades,
+            detectar problemas de salud y brindar el cuidado
+            que cada mascota necesita.
+        </p>
+
+        <div class="servicio-tarjetas">
+
+            <article class="servicio-tarjeta">
+
+                <span class="servicio-icono">✚</span>
+
+                <h3>Controles preventivos</h3>
+
+                <p>
+                    Evaluaciones generales para conocer
+                    el estado de salud de tu mascota.
+                </p>
+
+            </article>
+
+            <article class="servicio-tarjeta">
+
+                <span class="servicio-icono">♡</span>
+
+                <h3>Consultas clínicas</h3>
+
+                <p>
+                    Atención personalizada ante síntomas,
+                    molestias o cambios de comportamiento.
+                </p>
+
+            </article>
+
+            <article class="servicio-tarjeta">
+
+                <span class="servicio-icono">✧</span>
+
+                <h3>Seguimiento veterinario</h3>
+
+                <p>
+                    Acompañamiento durante tratamientos
+                    y controles posteriores.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    @* =========================================
+       CUÁNDO CONSULTAR AL VETERINARIO
+       ========================================= *@
+
+    <section class="servicio-alertas">
+
+        <span class="servicio-etiqueta">
+            PREVENIR TAMBIÉN ES CUIDAR
+        </span>
+
+        <h2>¿Cuándo deberías consultar?</h2>
+
+        <p class="servicio-descripcion">
+            Conocer las señales que nos dan nuestras mascotas
+            es fundamental para proteger su salud.
+        </p>
+
+        <div class="servicio-alertas-grid">
+
+            <article class="servicio-alerta-card">
+
+                <span class="servicio-icono">01</span>
+
+                <h3>Cambios en el apetito</h3>
+
+                <p>
+                    Pérdida de apetito o cambios importantes
+                    en sus hábitos de alimentación.
+                </p>
+
+            </article>
+
+            <article class="servicio-alerta-card">
+
+                <span class="servicio-icono">02</span>
+
+                <h3>Falta de energía</h3>
+
+                <p>
+                    Cansancio excesivo, aislamiento o cambios
+                    en su comportamiento habitual.
+                </p>
+
+            </article>
+
+            <article class="servicio-alerta-card">
+
+                <span class="servicio-icono">03</span>
+
+                <h3>Problemas digestivos</h3>
+
+                <p>
+                    Vómitos, diarrea o molestias digestivas
+                    que requieren evaluación.
+                </p>
+
+            </article>
+
+            <article class="servicio-alerta-card">
+
+                <span class="servicio-icono">04</span>
+
+                <h3>Problemas en la piel</h3>
+
+                <p>
+                    Picazón, irritaciones, lesiones
+                    o pérdida excesiva de pelo.
+                </p>
+
+            </article>
+
+            <article class="servicio-alerta-card">
+
+                <span class="servicio-icono">05</span>
+
+                <h3>Dificultad para moverse</h3>
+
+                <p>
+                    Dolor, molestias al caminar
+                    o dificultades para realizar movimientos.
+                </p>
+
+            </article>
+
+            <article class="servicio-alerta-card">
+
+                <span class="servicio-icono">06</span>
+
+                <h3>Controles de rutina</h3>
+
+                <p>
+                    Aunque tu mascota se encuentre bien,
+                    los controles periódicos ayudan a prevenir.
+                </p>
+
+            </article>
+
+        </div>
+
+        <div class="servicio-aviso">
+
+            <strong>✚ Importante</strong>
+
+            <p>
+                Ante dificultades respiratorias, convulsiones,
+                pérdida de conocimiento o sangrado abundante,
+                buscá atención veterinaria de urgencia.
+                No esperes a un turno programado.
+            </p>
+
+        </div>
+
+    </section>
+
+    @* =========================================
+       QUÉ INCLUYE UNA CONSULTA
+       ========================================= *@
+
+    <section class="servicio-prestaciones">
+
+        <div class="servicio-prestaciones-imagen"
+             role="img"
+             aria-label="Atención veterinaria de mascotas">
+        </div>
+
+        <div class="servicio-prestaciones-contenido">
+
+            <span class="servicio-etiqueta">
+                CUIDADO PERSONALIZADO
+            </span>
+
+            <h2>¿Qué puede incluir una consulta veterinaria?</h2>
+
+            <p>
+                Cada mascota es diferente. La atención se adapta
+                a su edad, características y necesidades de salud.
+            </p>
+
+            <ul class="servicio-listado">
+
+                <li>Evaluación física general.</li>
+
+                <li>Control de peso y crecimiento.</li>
+
+                <li>Revisión del estado de vacunación.</li>
+
+                <li>Orientación nutricional.</li>
+
+                <li>Evaluación de síntomas y antecedentes.</li>
+
+                <li>Indicaciones de tratamiento y seguimiento.</li>
+
+            </ul>
+
+            <a href="/login" class="servicio-btn">
+                Acceder a mi cuenta →
+            </a>
+
+        </div>
+
+    </section>
+
+    @* =========================================
+       PASOS PARA SOLICITAR UN TURNO
+       ========================================= *@
+
+    <section class="servicio-pasos">
+
+        <span class="servicio-etiqueta">
+            TU ESPACIO EN TRAMANA
+        </span>
+
+        <h2>Cuidarlos puede ser más sencillo.</h2>
+
+        <p class="servicio-descripcion">
+            Estos son los pasos para gestionar
+            la atención de tu mascota desde nuestro portal.
+        </p>
+
+        <div class="servicio-pasos-grid">
+
+            <article class="servicio-paso">
+
+                <span class="servicio-paso-numero">01</span>
+
+                <h3>Iniciá sesión</h3>
+
+                <p>
+                    Accedé a tu cuenta personal
+                    dentro de Tramana.
+                </p>
+
+            </article>
+
+            <article class="servicio-paso">
+
+                <span class="servicio-paso-numero">02</span>
+
+                <h3>Elegí tu mascota</h3>
+
+                <p>
+                    Registrá o seleccioná
+                    a tu compañero.
+                </p>
+
+            </article>
+
+            <article class="servicio-paso">
+
+                <span class="servicio-paso-numero">03</span>
+
+                <h3>Gestioná tu turno</h3>
+
+                <p>
+                    Consultá las opciones de atención
+                    disponibles en tu portal.
+                </p>
+
+            </article>
+
+            <article class="servicio-paso">
+
+                <span class="servicio-paso-numero">04</span>
+
+                <h3>Recibí atención</h3>
+
+                <p>
+                    Asistí a la consulta
+                    en la fecha acordada.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    @* =========================================
+       PREGUNTAS FRECUENTES DESPLEGABLES
+       ========================================= *@
+
+    <section class="servicio-faq">
+
+        <span class="servicio-etiqueta">
+            QUEREMOS AYUDARTE
+        </span>
+
+        <h2>Preguntas frecuentes.</h2>
+
+        <p class="servicio-descripcion">
+            Encontrá respuestas a las consultas más habituales.
+        </p>
+
+        <div class="servicio-faq-contenedor">
+
+            <details class="servicio-faq-item">
+
+                <summary>
+                    ¿Necesito una cuenta para acceder al portal?
+                </summary>
+
+                <p>
+                    Sí. Podés registrarte gratuitamente
+                    para acceder a tu espacio personal en Tramana.
+                </p>
+
+            </details>
+
+            <details class="servicio-faq-item">
+
+                <summary>
+                    ¿Puedo registrar más de una mascota?
+                </summary>
+
+                <p>
+                    Sí. Desde tu cuenta podés registrar
+                    a tus mascotas y gestionar sus datos.
+                </p>
+
+            </details>
+
+            <details class="servicio-faq-item">
+
+                <summary>
+                    ¿Qué debo llevar a la primera consulta?
+                </summary>
+
+                <p>
+                    Si disponés de ellos, llevá el carnet
+                    de vacunación, estudios anteriores e información
+                    sobre medicamentos o tratamientos.
+                </p>
+
+            </details>
+
+            <details class="servicio-faq-item">
+
+                <summary>
+                    ¿Es importante consultar si mi mascota está sana?
+                </summary>
+
+                <p>
+                    Sí. Los controles preventivos permiten
+                    evaluar su bienestar y detectar posibles
+                    problemas de salud de forma temprana.
+                </p>
+
+            </details>
+
+            <details class="servicio-faq-item">
+
+                <summary>
+                    ¿Qué hago si mi mascota tiene una urgencia?
+                </summary>
+
+                <p>
+                    Buscá atención veterinaria inmediata.
+                    No esperes a solicitar una consulta programada.
+                </p>
+
+            </details>
+
+        </div>
+
+    </section>
+
+    @* =========================================
+       SECCIÓN FINAL CON MARCA DE AGUA
+       ========================================= *@
+
+    <section class="servicio-contacto">
+
+        <span class="servicio-etiqueta">
+            ESTAMOS PARA ACOMPAÑARTE
+        </span>
+
+        <h2>
+            Una vida saludable comienza con pequeños cuidados.
+        </h2>
+
+        <p>
+            Porque ellos también son parte de nuestra familia.
+        </p>
+
+        <div class="servicio-acciones">
+
+            <a href="/login" class="servicio-btn">
+                Ingresar a mi cuenta →
+            </a>
+
+            <a href="/registro" class="servicio-btn-secundario">
+                Crear una cuenta
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+<style>
+    /* Botones de la portada: mismo diseño que Baño y esquila. */
+    .servicio-publico-calido .servicio-hero .servicio-acciones {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+        .servicio-publico-calido .servicio-hero .servicio-acciones > a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            width: auto;
+            max-width: 100%;
+            margin: 0;
+            padding: 13px 19px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            font-size: .9rem;
+            font-weight: 700;
+            line-height: 1.4;
+            text-decoration: none;
+            transition: background-color .2s, transform .2s;
+        }
+
+        .servicio-publico-calido .servicio-hero .servicio-acciones > .public-btn-primary {
+            background: #794517;
+            border-color: #794517;
+            color: #fff !important;
+        }
+
+            .servicio-publico-calido .servicio-hero .servicio-acciones > .public-btn-primary:hover {
+                background: #593718;
+                border-color: #593718;
+                color: #fff !important;
+            }
+
+        .servicio-publico-calido .servicio-hero .servicio-acciones > .btn-volver-servicios {
+            background: #ffffffb8;
+            border-color: #c9aa88;
+            color: #593718 !important;
+        }
+
+            .servicio-publico-calido .servicio-hero .servicio-acciones > .btn-volver-servicios:hover {
+                background: #f3e6d6;
+                color: #593718 !important;
+                transform: translateY(-2px);
+            }
+
+        .servicio-publico-calido .servicio-hero .servicio-acciones > a:focus-visible {
+            outline: 3px solid #a67c52;
+            outline-offset: 4px;
+        }
+
+    /* Se conserva el diseño y las imágenes de cada servicio. */
+    .servicio-publico-calido {
+        background-color: #f7f2e9;
+    }
+
+    /* Menú y pie en tonos cálidos únicamente en estas páginas públicas. */
+    .public-site:has(.servicio-publico-calido) > .public-header,
+    .public-site:has(.servicio-publico-calido) > .public-footer {
+        background: #fcf8f1;
+        border-color: #eadbcb;
+    }
+
+    .public-site:has(.servicio-publico-calido) .public-brand,
+    .public-site:has(.servicio-publico-calido) .public-nav a {
+        color: #593718 !important;
+    }
+
+    .public-site:has(.servicio-publico-calido) .public-brand-icon {
+        background: #f0e0cd;
+        color: #794517;
+    }
+
+    .public-site:has(.servicio-publico-calido) .public-nav a:hover,
+    .public-site:has(.servicio-publico-calido) .public-nav a.active {
+        background: #f3e6d6;
+        color: #593718 !important;
+    }
+
+    .public-site:has(.servicio-publico-calido) .public-auth-actions .public-register-link {
+        background: #fffaf4;
+        border-color: #c9aa88;
+        color: #794517 !important;
+    }
+
+        .public-site:has(.servicio-publico-calido) .public-auth-actions .public-register-link:hover {
+            background: #f3e6d6;
+            color: #593718 !important;
+        }
+
+    .public-site:has(.servicio-publico-calido) .public-auth-actions .public-login,
+    .public-site:has(.servicio-publico-calido) .public-auth-actions .public-logout-link {
+        background: #794517;
+        color: #fff !important;
+    }
+
+        .public-site:has(.servicio-publico-calido) .public-auth-actions .public-login:hover,
+        .public-site:has(.servicio-publico-calido) .public-auth-actions .public-logout-link:hover {
+            background: #593718;
+        }
+
+    .public-site:has(.servicio-publico-calido) .public-auth-actions .public-account-name {
+        background: #f3e6d6;
+        color: #593718;
+    }
+
+    @@media (max-width: 480px) {
+        .servicio-publico-calido .servicio-hero .servicio-acciones > a {
+            flex: 1 1 auto;
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .servicio-publico-calido .servicio-hero .servicio-acciones > a {
+            transition: none;
+        }
+
+            .servicio-publico-calido .servicio-hero .servicio-acciones > a:hover {
+                transform: none;
+            }
+    }
+</style>

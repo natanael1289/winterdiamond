@@ -1,0 +1,815 @@
+@page "/admin/inventario"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador,Recepcionista")]
+
+@using System.ComponentModel.DataAnnotations
+@using System.Globalization
+@using VeterinariaWeb.Models.Compra
+@using VeterinariaWeb.Models.Producto
+@using VeterinariaWeb.Models.Proveedor
+@using VeterinariaWeb.Services
+
+@inject ProductoService ProductoService
+@inject ProveedorService ProveedorService
+@inject CompraService CompraService
+
+<PageTitle>Reposición de mercadería</PageTitle>
+
+<div class="container-fluid tram-inv">
+
+    <div class="tram-inv-header">
+        <div>
+            <span class="tram-inv-eyebrow">Inventario inteligente</span>
+            <h2>Reposición de mercadería</h2>
+            <p>
+                Prioriza la compra según la demanda real de los últimos 30 días,
+                el stock disponible y el tiempo de entrega de cada proveedor.
+            </p>
+        </div>
+
+        <button class="btn btn-outline-secondary"
+                @onclick="Cargar"
+                disabled="@cargando">
+            <i class="ti ti-refresh me-1"></i>
+            Actualizar
+        </button>
+    </div>
+
+    @if (cargando && inventario.Count == 0)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="text-muted mt-2">Analizando stock y ventas...</p>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-danger d-flex justify-content-between align-items-center gap-3">
+            <span>@error</span>
+            <button class="btn btn-sm btn-outline-danger" @onclick="Cargar">Reintentar</button>
+        </div>
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(mensajeExito))
+        {
+            <div class="alert alert-success d-flex justify-content-between align-items-center gap-3">
+                <span>@mensajeExito</span>
+                <button type="button" class="btn-close" @onclick="() => mensajeExito = null"></button>
+            </div>
+        }
+
+        <section class="tram-inv-summary" aria-label="Resumen del inventario">
+            <button type="button"
+                    class="tram-inv-summary-card tram-inv-summary-card--sinstock @(filtroEstado == "SinStock" ? "is-active" : "")"
+                    @onclick='() => AlternarFiltro("SinStock")'>
+                <span class="tram-inv-summary-dot"></span>
+                <span class="tram-inv-summary-label">Sin stock</span>
+                <strong>@CantidadEstado("SinStock")</strong>
+                <small>No se puede vender</small>
+            </button>
+
+            <button type="button"
+                    class="tram-inv-summary-card tram-inv-summary-card--critico @(filtroEstado == "Critico" ? "is-active" : "")"
+                    @onclick='() => AlternarFiltro("Critico")'>
+                <span class="tram-inv-summary-dot"></span>
+                <span class="tram-inv-summary-label">Críticos</span>
+                <strong>@CantidadEstado("Critico")</strong>
+                <small>No cubren la entrega</small>
+            </button>
+
+            <button type="button"
+                    class="tram-inv-summary-card tram-inv-summary-card--reponer @(filtroEstado == "Reponer" ? "is-active" : "")"
+                    @onclick='() => AlternarFiltro("Reponer")'>
+                <span class="tram-inv-summary-dot"></span>
+                <span class="tram-inv-summary-label">A reponer</span>
+                <strong>@CantidadEstado("Reponer")</strong>
+                <small>Bajo el punto de pedido</small>
+            </button>
+
+            <button type="button"
+                    class="tram-inv-summary-card tram-inv-summary-card--adecuado @(filtroEstado == "Adecuado" ? "is-active" : "")"
+                    @onclick='() => AlternarFiltro("Adecuado")'>
+                <span class="tram-inv-summary-dot"></span>
+                <span class="tram-inv-summary-label">Adecuados</span>
+                <strong>@CantidadEstado("Adecuado")</strong>
+                <small>Cobertura suficiente</small>
+            </button>
+        </section>
+
+        <div class="tram-inv-toolbar">
+            <div class="tram-inv-search">
+                <i class="ti ti-search" aria-hidden="true"></i>
+                <input class="form-control"
+                       placeholder="Buscar por producto o categoría..."
+                       aria-label="Buscar producto"
+                       @bind="busqueda"
+                       @bind:event="oninput" />
+            </div>
+
+            <select class="form-select" aria-label="Filtrar por categoría" @bind="filtroCategoria">
+                <option value="">Todas las categorías</option>
+                @foreach (var categoria in Categorias)
+                {
+                    <option value="@categoria">@categoria</option>
+                }
+            </select>
+
+            <select class="form-select" aria-label="Filtrar por estado" @bind="filtroEstado">
+                <option value="">Todos los estados</option>
+                <option value="SinStock">Sin stock</option>
+                <option value="Critico">Crítico</option>
+                <option value="Reponer">Reponer</option>
+                <option value="Adecuado">Adecuado</option>
+            </select>
+
+            @if (HayFiltros)
+            {
+                <button class="btn btn-outline-secondary" @onclick="LimpiarFiltros">
+                    Limpiar
+                </button>
+            }
+        </div>
+
+        <div class="tram-inv-table-card">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th class="text-end">Stock</th>
+                            <th class="text-end">Ventas 30d</th>
+                            <th class="text-end">Cobertura</th>
+                            <th class="text-end">Punto pedido</th>
+                            <th class="text-end">Reponer</th>
+                            <th class="text-end">Acción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Filtrados.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    No hay productos que coincidan con los filtros.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var producto in Filtrados)
+                            {
+                                <tr class="tram-inv-row tram-inv-row--@producto.Estado.ToLowerInvariant()">
+                                    <td class="tram-inv-product">
+                                        <div class="tram-inv-name">@producto.Nombre</div>
+                                        <div class="tram-inv-sub">
+                                            <span class="tram-inv-badge tram-inv-badge--@producto.Estado.ToLowerInvariant()">
+                                                @producto.EstadoEtiqueta
+                                            </span>
+                                            <span class="text-muted">@producto.NombreCategoria</span>
+                                        </div>
+                                    </td>
+
+                                    <td class="text-end">
+                                        <span class="tram-inv-stock">@producto.Stock</span>
+                                        <span class="tram-inv-subtext">mín. @producto.StockMinimo</span>
+                                    </td>
+
+                                    <td class="text-end">
+                                        <span class="tram-inv-strong">@producto.Vendidos30Dias</span>
+                                        <span class="tram-inv-subtext">
+                                            @producto.PromedioDiario.ToString("0.##", cultura) /día
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end">
+                                        <span class="tram-inv-strong">
+                                            @(producto.DiasCobertura.HasValue
+                                                ? $"{producto.DiasCobertura} d"
+                                                : "—")
+                                        </span>
+                                        <span class="tram-inv-subtext">
+                                            entrega @producto.DiasEntregaProveedor d
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end">
+                                        <span class="tram-inv-strong">@producto.PuntoPedido</span>
+                                        <span class="tram-inv-subtext">seg. @producto.StockSeguridad</span>
+                                    </td>
+
+                                    <td class="text-end">
+                                        @if (producto.CantidadRecomendada > 0)
+                                        {
+                                            <strong class="tram-inv-strong">@producto.CantidadRecomendada</strong>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-primary"
+                                                @onclick="() => AbrirReponer(producto)">
+                                            Reponer
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="tram-inv-foot">
+                <span>
+                    @Filtrados.Count producto@(Filtrados.Count == 1 ? "" : "s") mostrado@(Filtrados.Count == 1 ? "" : "s")
+                </span>
+                <span>
+                    Demanda calculada con ventas de los últimos 30 días.
+                </span>
+            </div>
+        </div>
+    }
+</div>
+
+@if (mostrarModal && productoSeleccionado != null)
+{
+    <div class="vet-modal-backdrop">
+        <div class="vet-modal tram-inv-modal">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title mb-1">Reponer mercadería</h5>
+                    <small class="text-muted">@productoSeleccionado.Nombre</small>
+                </div>
+
+                <button type="button" class="btn-close" @onclick="CerrarModal"></button>
+            </div>
+
+            <EditForm Model="formulario" OnValidSubmit="GuardarReposicion">
+                <DataAnnotationsValidator />
+
+                <div class="modal-body">
+
+                    <div class="tram-inv-modal-resumen">
+                        <div>
+                            <span>Stock actual</span>
+                            <strong>@productoSeleccionado.Stock</strong>
+                        </div>
+                        <div>
+                            <span>Cobertura</span>
+                            <strong>@(productoSeleccionado.DiasCobertura.HasValue ? $"{productoSeleccionado.DiasCobertura} días" : "Sin historial")</strong>
+                        </div>
+                        <div>
+                            <span>Recomendado</span>
+                            <strong>@productoSeleccionado.CantidadRecomendada</strong>
+                        </div>
+                    </div>
+
+                    <ValidationSummary class="text-danger mb-3" />
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Proveedor</label>
+                            <InputSelect class="form-select" @bind-Value="formulario.IdProveedor">
+                                <option value="0">Seleccionar proveedor...</option>
+                                @foreach (var proveedor in proveedores)
+                                {
+                                    <option value="@proveedor.IdProveedor">@proveedor.Nombre</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="@(() => formulario.IdProveedor)" class="text-danger" />
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label">Cantidad</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="formulario.Cantidad"
+                                         min="1" />
+                            <ValidationMessage For="@(() => formulario.Cantidad)" class="text-danger" />
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label">Costo unitario</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="formulario.PrecioCompra"
+                                         min="0.01"
+                                         step="0.01" />
+                            <ValidationMessage For="@(() => formulario.PrecioCompra)" class="text-danger" />
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label">Fecha</label>
+                            <InputDate class="form-control" @bind-Value="formulario.Fecha" />
+                            <ValidationMessage For="@(() => formulario.Fecha)" class="text-danger" />
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label">Total</label>
+                            <input class="form-control" disabled
+                                   value="@TotalReposicion.ToString("N2", cultura)" />
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(errorModal))
+                    {
+                        <div class="alert alert-danger mt-3 mb-0">@errorModal</div>
+                    }
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            @onclick="CerrarModal"
+                            disabled="@guardando">
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            disabled="@guardando">
+                        @(guardando ? "Registrando..." : "Registrar compra")
+                    </button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<style>
+    .tram-inv {
+        padding-bottom: 2rem;
+    }
+
+    .tram-inv-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+        .tram-inv-header h2 {
+            margin: 0 0 .35rem;
+            color: var(--admin-ink);
+            font-weight: 700;
+        }
+
+        .tram-inv-header p {
+            margin: 0;
+            max-width: 62ch;
+            color: var(--admin-muted);
+        }
+
+    .tram-inv-eyebrow {
+        display: inline-block;
+        margin-bottom: .35rem;
+        color: var(--admin-purple);
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+    .tram-inv-summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: .85rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .tram-inv-summary-card {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas:
+            "dot label value"
+            "dot hint hint";
+        align-items: center;
+        gap: .15rem .6rem;
+        padding: .9rem 1rem;
+        border: 1px solid var(--admin-border);
+        border-radius: 14px;
+        background: #fff;
+        text-align: left;
+        transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    }
+
+        .tram-inv-summary-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(52, 35, 67, .08);
+        }
+
+        .tram-inv-summary-card.is-active {
+            border-color: var(--admin-purple);
+            box-shadow: 0 0 0 3px rgba(112, 80, 155, .14);
+        }
+
+    .tram-inv-summary-dot {
+        grid-area: dot;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--admin-purple);
+    }
+
+    .tram-inv-summary-label {
+        grid-area: label;
+        color: var(--admin-muted);
+        font-size: .8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
+
+    .tram-inv-summary-card strong {
+        grid-area: value;
+        color: var(--admin-ink);
+        font-size: 1.55rem;
+        line-height: 1;
+    }
+
+    .tram-inv-summary-card small {
+        grid-area: hint;
+        color: var(--admin-muted);
+        font-size: .78rem;
+    }
+
+    .tram-inv-summary-card--sinstock .tram-inv-summary-dot { background: #b3261e; }
+    .tram-inv-summary-card--critico .tram-inv-summary-dot { background: #c2610a; }
+    .tram-inv-summary-card--reponer .tram-inv-summary-dot { background: #b08a12; }
+    .tram-inv-summary-card--adecuado .tram-inv-summary-dot { background: #1f7a4d; }
+
+    .tram-inv-toolbar {
+        display: grid;
+        grid-template-columns: minmax(220px, 1.4fr) minmax(160px, 1fr) minmax(150px, .8fr) auto;
+        gap: .6rem;
+        margin-bottom: 1rem;
+    }
+
+    .tram-inv-search {
+        position: relative;
+    }
+
+        .tram-inv-search i {
+            position: absolute;
+            top: 50%;
+            left: .8rem;
+            transform: translateY(-50%);
+            color: var(--admin-muted);
+            pointer-events: none;
+        }
+
+        .tram-inv-search .form-control {
+            padding-left: 2.2rem;
+        }
+
+    .tram-inv-table-card {
+        border: 1px solid var(--admin-border);
+        border-radius: 14px;
+        background: #fff;
+        overflow: hidden;
+    }
+
+        .tram-inv-table-card thead th {
+            background: #faf7fb;
+            color: var(--admin-muted);
+            font-size: .74rem;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .tram-inv-table-card tbody td {
+            vertical-align: middle;
+        }
+
+    .tram-inv-row--sinstock {
+        box-shadow: inset 3px 0 0 #b3261e;
+    }
+
+    .tram-inv-row--critico {
+        box-shadow: inset 3px 0 0 #c2610a;
+    }
+
+    .tram-inv-row--reponer {
+        box-shadow: inset 3px 0 0 #b08a12;
+    }
+
+    .tram-inv-product {
+        min-width: 210px;
+    }
+
+    .tram-inv-name {
+        font-weight: 600;
+        color: var(--admin-ink);
+    }
+
+    .tram-inv-sub {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .4rem;
+        margin-top: .25rem;
+        font-size: .78rem;
+    }
+
+    .tram-inv-stock {
+        font-weight: 700;
+        color: var(--admin-ink);
+    }
+
+    .tram-inv-strong {
+        font-weight: 600;
+        color: var(--admin-ink);
+    }
+
+    .tram-inv-subtext {
+        display: block;
+        margin-top: .1rem;
+        color: var(--admin-muted);
+        font-size: .74rem;
+        white-space: nowrap;
+    }
+
+    .tram-inv-badge {
+        display: inline-block;
+        padding: .22rem .55rem;
+        border-radius: 999px;
+        font-size: .75rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .tram-inv-badge--sinstock {
+        background: #fdecea;
+        color: #9a1c15;
+    }
+
+    .tram-inv-badge--critico {
+        background: #fff1e2;
+        color: #a34d05;
+    }
+
+    .tram-inv-badge--reponer {
+        background: #fdf6dc;
+        color: #7d6208;
+    }
+
+    .tram-inv-badge--adecuado {
+        background: #e8f5ee;
+        color: #16623c;
+    }
+
+    .tram-inv-foot {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: .75rem 1rem;
+        border-top: 1px solid var(--admin-border);
+        background: #faf7fb;
+        color: var(--admin-muted);
+        font-size: .8rem;
+    }
+
+    .tram-inv-modal-resumen {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .6rem;
+        margin-bottom: 1rem;
+        padding: .75rem;
+        border: 1px solid var(--admin-border);
+        border-radius: 12px;
+        background: #faf7fb;
+    }
+
+        .tram-inv-modal-resumen div {
+            display: flex;
+            flex-direction: column;
+            gap: .1rem;
+        }
+
+        .tram-inv-modal-resumen span {
+            color: var(--admin-muted);
+            font-size: .75rem;
+        }
+
+        .tram-inv-modal-resumen strong {
+            color: var(--admin-ink);
+            font-size: 1rem;
+        }
+
+    @@media (max-width: 1050px) {
+        .tram-inv-summary {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .tram-inv-toolbar {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @@media (max-width: 640px) {
+        .tram-inv-header {
+            flex-direction: column;
+        }
+
+        .tram-inv-summary,
+        .tram-inv-toolbar {
+            grid-template-columns: 1fr;
+        }
+
+        .tram-inv-foot {
+            flex-direction: column;
+            gap: .25rem;
+        }
+    }
+</style>
+
+@code {
+    private static readonly CultureInfo cultura = CultureInfo.GetCultureInfo("es-UY");
+
+    private List<ProductoInventarioDTO> inventario = new();
+    private List<ProveedorResponseDTO> proveedores = new();
+
+    private bool cargando = true;
+    private bool guardando;
+
+    private string? error;
+    private string? mensajeExito;
+    private string? errorModal;
+
+    private string busqueda = "";
+    private string filtroCategoria = "";
+    private string filtroEstado = "";
+
+    private bool mostrarModal;
+    private ProductoInventarioDTO? productoSeleccionado;
+    private ReposicionForm formulario = new();
+
+    private List<string> Categorias =>
+        inventario
+            .Select(p => p.NombreCategoria)
+            .Distinct()
+            .OrderBy(c => c)
+            .ToList();
+
+    private List<ProductoInventarioDTO> Filtrados =>
+        inventario.Where(p =>
+                (string.IsNullOrWhiteSpace(busqueda)
+                    || p.Nombre.Contains(busqueda, StringComparison.OrdinalIgnoreCase)
+                    || p.NombreCategoria.Contains(busqueda, StringComparison.OrdinalIgnoreCase))
+                && (string.IsNullOrEmpty(filtroCategoria)
+                    || p.NombreCategoria == filtroCategoria)
+                && (string.IsNullOrEmpty(filtroEstado)
+                    || p.Estado == filtroEstado))
+            .ToList();
+
+    private bool HayFiltros =>
+        !string.IsNullOrWhiteSpace(busqueda)
+        || !string.IsNullOrEmpty(filtroCategoria)
+        || !string.IsNullOrEmpty(filtroEstado);
+
+    private decimal TotalReposicion =>
+        formulario.Cantidad * formulario.PrecioCompra;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Cargar();
+    }
+
+    private async Task Cargar()
+    {
+        try
+        {
+            cargando = true;
+            error = null;
+
+            var inventarioTask = ProductoService.GetInventario();
+            var proveedoresTask = ProveedorService.GetAll();
+
+            await Task.WhenAll(inventarioTask, proveedoresTask);
+
+            inventario = inventarioTask.Result;
+            proveedores = proveedoresTask.Result;
+        }
+        catch (Exception ex)
+        {
+            error = "No se pudo cargar el inventario: " + ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private int CantidadEstado(string estado) =>
+        inventario.Count(p => p.Estado == estado);
+
+    private void AlternarFiltro(string estado)
+    {
+        filtroEstado = filtroEstado == estado ? "" : estado;
+    }
+
+    private void LimpiarFiltros()
+    {
+        busqueda = "";
+        filtroCategoria = "";
+        filtroEstado = "";
+    }
+
+    private void AbrirReponer(ProductoInventarioDTO producto)
+    {
+        productoSeleccionado = producto;
+        errorModal = null;
+
+        formulario = new ReposicionForm
+        {
+            IdProveedor = producto.ProveedorSugeridoId
+                ?? proveedores.FirstOrDefault()?.IdProveedor
+                ?? 0,
+            Cantidad = Math.Max(1, producto.CantidadRecomendada),
+            PrecioCompra = producto.CostoCompra,
+            Fecha = DateTime.Today
+        };
+
+        mostrarModal = true;
+    }
+
+    private void CerrarModal()
+    {
+        mostrarModal = false;
+        productoSeleccionado = null;
+        errorModal = null;
+    }
+
+    private async Task GuardarReposicion()
+    {
+        if (productoSeleccionado == null)
+            return;
+
+        try
+        {
+            guardando = true;
+            errorModal = null;
+
+            var dto = new CompraReposicionCreateDTO
+            {
+                Fecha = formulario.Fecha,
+                IdProveedor = formulario.IdProveedor,
+                Items = new List<CompraReposicionItemDTO>
+                {
+                    new()
+                    {
+                        IdProducto = productoSeleccionado.IdProducto,
+                        Cantidad = formulario.Cantidad,
+                        PrecioCompra = formulario.PrecioCompra
+                    }
+                }
+            };
+
+            var compra = await CompraService.Reponer(dto);
+
+            if (compra == null)
+            {
+                errorModal = "No se pudo registrar la compra.";
+                return;
+            }
+
+            mensajeExito =
+                $"Compra #{compra.IdCompra} registrada por " +
+                $"$ {compra.Total.ToString("N2", cultura)}. " +
+                $"Se sumaron {formulario.Cantidad} unidades de {productoSeleccionado.Nombre}.";
+
+            CerrarModal();
+            await Cargar();
+        }
+        catch (Exception ex)
+        {
+            errorModal = "No se pudo registrar la reposición: " + ex.Message;
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private class ReposicionForm
+    {
+        [Range(1, int.MaxValue,
+            ErrorMessage = "Debés seleccionar un proveedor")]
+        public int IdProveedor { get; set; }
+
+        [Range(1, int.MaxValue,
+            ErrorMessage = "La cantidad debe ser mayor a 0")]
+        public int Cantidad { get; set; } = 1;
+
+        [Range(0.01, 9999999999.99,
+            ErrorMessage = "El costo debe ser mayor a 0")]
+        public decimal PrecioCompra { get; set; }
+
+        public DateTime Fecha { get; set; } = DateTime.Today;
+    }
+}

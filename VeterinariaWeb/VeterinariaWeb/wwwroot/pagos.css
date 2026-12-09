@@ -1,0 +1,320 @@
+﻿/* TRAMANA | Resultado del pago. Ubicación: wwwroot/pagos.css */
+.tr-pago-fondo {
+    --tp-marron: #80512d;
+    --tp-oscuro: #3e291b;
+    --tp-texto: #6c5c50;
+    --tp-borde: #e7d5c2;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    min-height: max(690px, calc(100svh - 150px));
+    padding: 44px 24px 52px;
+    display: grid;
+    place-items: center;
+    background: #f6e6d6 url('/images/pagos/pago-fondo.png') center bottom / cover no-repeat;
+}
+
+    .tr-pago-fondo *, .tr-pago-fondo *::before, .tr-pago-fondo *::after {
+        box-sizing: border-box;
+    }
+
+    .tr-pago-fondo .tr-pago-card {
+        width: min(100%, 650px);
+        margin: 0 auto;
+        padding: 32px 36px 26px;
+        background: #fffdfaf7;
+        border: 1px solid #fff9;
+        border-radius: 28px;
+        box-shadow: 0 24px 72px #52321a25;
+        text-align: center;
+        color: var(--tp-oscuro);
+    }
+
+    .tr-pago-fondo .tr-pago-icono {
+        display: grid;
+        place-items: center;
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        margin: 0 auto 20px;
+        font-size: 48px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .tr-pago-fondo .tr-pago-icono-exito {
+        background: #e1f2e2;
+        color: #28743c;
+    }
+
+    .tr-pago-fondo .tr-pago-icono-espera {
+        background: #fff0d5;
+        color: #966017;
+    }
+
+    .tr-pago-fondo .tr-pago-icono-error {
+        background: #fbe7e5;
+        color: #a3413c;
+    }
+
+    .tr-pago-fondo .tr-pago-icono .spinner-border {
+        width: 34px;
+        height: 34px;
+    }
+
+    .tr-pago-fondo .tr-pago-titulo {
+        margin: 0 0 12px;
+        color: var(--tp-oscuro);
+        font-size: clamp(27px, 3vw, 40px);
+        line-height: 1.16;
+        font-weight: 800;
+        letter-spacing: -.65px;
+    }
+
+    .tr-pago-fondo .tr-pago-texto {
+        max-width: 480px;
+        margin: 0 auto 20px;
+        font-size: 16px;
+        line-height: 1.65;
+        color: var(--tp-texto);
+    }
+
+    .tr-pago-fondo .tr-pago-estado {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 99px;
+        padding: 7px 17px;
+        margin: 0 0 18px;
+        font-size: 13px;
+        line-height: 1.45;
+        font-weight: 800;
+        letter-spacing: .65px;
+        text-transform: uppercase;
+    }
+
+    .tr-pago-fondo .tr-pago-estado-exito {
+        color: #276b36;
+        background: #e1f2dc;
+    }
+
+    .tr-pago-fondo .tr-pago-estado-espera {
+        color: #805010;
+        background: #fff0d5;
+    }
+
+    .tr-pago-fondo .tr-pago-estado-error {
+        color: #963c36;
+        background: #fbe7e5;
+    }
+
+    .tr-pago-fondo .tr-pago-resumen {
+        background: #f8efe4;
+        border: 1px solid var(--tp-borde);
+        border-radius: 16px;
+        margin: 0 0 20px;
+        padding: 4px 20px;
+        text-align: left;
+    }
+
+    .tr-pago-fondo .tr-pago-fila {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        padding: 16px 0;
+        color: var(--tp-oscuro);
+    }
+
+        .tr-pago-fondo .tr-pago-fila + .tr-pago-fila {
+            border-top: 1px solid var(--tp-borde);
+        }
+
+        .tr-pago-fondo .tr-pago-fila dt {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .tr-pago-fondo .tr-pago-fila dd {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+    .tr-pago-fondo svg {
+        width: 23px;
+        height: 23px;
+        flex: 0 0 auto;
+    }
+
+    .tr-pago-fondo .tr-pago-fila svg {
+        color: var(--tp-marron);
+    }
+
+    .tr-pago-fondo .tr-pago-referencia {
+        margin: 6px 0 24px;
+        color: var(--tp-texto);
+        font-size: 15px;
+    }
+
+    .tr-pago-fondo .tr-pago-boton {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 52px;
+        padding: 13px 20px;
+        border: 1px solid var(--tp-marron);
+        border-radius: 12px;
+        background: linear-gradient(110deg, #80512d, #663b1e);
+        color: white;
+        font: inherit;
+        font-weight: 700;
+        font-size: 16px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: box-shadow .2s ease, transform .2s ease;
+    }
+
+        .tr-pago-fondo .tr-pago-boton + .tr-pago-boton {
+            margin-top: 12px;
+        }
+
+        .tr-pago-fondo .tr-pago-boton:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px #80512d32;
+        }
+
+        .tr-pago-fondo .tr-pago-boton:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+    .tr-pago-fondo .tr-pago-boton-secundario {
+        background: transparent;
+        color: var(--tp-marron);
+    }
+
+    .tr-pago-fondo .tr-pago-boton:focus-visible, .tr-pago-fondo summary:focus-visible {
+        outline: 3px solid #a8754c;
+        outline-offset: 3px;
+    }
+
+    .tr-pago-fondo .tr-pago-seguridad {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        color: #6b655e;
+        font-size: 13px;
+        margin-top: 18px;
+    }
+
+        .tr-pago-fondo .tr-pago-seguridad svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        .tr-pago-fondo .tr-pago-seguridad strong {
+            color: #18599d;
+        }
+
+    .tr-pago-fondo .tr-pago-separador {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        color: var(--tp-marron);
+        margin: 19px 0 11px;
+    }
+
+        .tr-pago-fondo .tr-pago-separador::before, .tr-pago-fondo .tr-pago-separador::after {
+            content: '';
+            height: 1px;
+            flex: 1;
+            background: var(--tp-borde);
+        }
+
+        .tr-pago-fondo .tr-pago-separador svg {
+            width: 28px;
+            height: 28px;
+        }
+
+    .tr-pago-fondo .tr-pago-gracias p {
+        margin: 0 auto;
+        max-width: 470px;
+        font-size: 14px;
+        line-height: 1.6;
+        font-style: italic;
+        color: var(--tp-texto);
+    }
+
+    .tr-pago-fondo .tr-pago-detalle {
+        margin-top: 16px;
+        font-size: 12px;
+        color: var(--tp-texto);
+    }
+
+        .tr-pago-fondo .tr-pago-detalle summary {
+            cursor: pointer;
+        }
+
+        .tr-pago-fondo .tr-pago-detalle p {
+            margin: 7px 0 0;
+            overflow-wrap: anywhere;
+        }
+
+/* En pantallas pequeñas se reserva una franja para las mascotas. */
+@media (max-width: 768px) {
+    .tr-pago-fondo {
+        min-height: 0;
+        padding: 28px 16px clamp(125px, 28vw, 210px);
+        background-color: #faebdc;
+        background-size: 100% auto;
+    }
+
+        .tr-pago-fondo .tr-pago-card {
+            padding: 25px 20px;
+            border-radius: 20px;
+        }
+
+        .tr-pago-fondo .tr-pago-icono {
+            width: 70px;
+            height: 70px;
+            font-size: 40px;
+        }
+
+        .tr-pago-fondo .tr-pago-texto {
+            font-size: 15px;
+        }
+
+        .tr-pago-fondo .tr-pago-resumen {
+            padding: 3px 14px;
+        }
+
+        .tr-pago-fondo .tr-pago-fila dt {
+            font-size: 14px;
+            gap: 8px;
+        }
+
+        .tr-pago-fondo .tr-pago-fila dd {
+            font-size: 16px;
+        }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tr-pago-fondo .tr-pago-boton {
+        transition: none;
+    }
+
+        .tr-pago-fondo .tr-pago-boton:hover:not(:disabled) {
+            transform: none;
+        }
+}
+/* FIN TRAMANA | RESULTADO DEL PAGO */

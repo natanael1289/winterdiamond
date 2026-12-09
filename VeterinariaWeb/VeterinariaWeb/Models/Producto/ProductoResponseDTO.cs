@@ -15,6 +15,10 @@ public class ProductoResponseDTO
 
     public int Stock { get; set; }    
 
+    public int StockMinimo { get; set; }
+
+    public int DiasEntregaProveedor { get; set; }
+
     public int IdCategoria { get; set; }
 
     public string NombreCategoria { get; set; } = string.Empty;

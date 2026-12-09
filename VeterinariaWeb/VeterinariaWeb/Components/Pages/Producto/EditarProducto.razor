@@ -144,6 +144,29 @@
                             <ValidationMessage For="@(() => productoEdicion.Stock)" />
                         </div>                        
 
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Stock mínimo</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="productoEdicion.StockMinimo"
+                                         min="0" />
+                            <small class="text-muted">
+                                Umbral propio del producto para alertar reposición.
+                            </small>
+                            <ValidationMessage For="@(() => productoEdicion.StockMinimo)" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Días de entrega del proveedor</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="productoEdicion.DiasEntregaProveedor"
+                                         min="0"
+                                         max="90" />
+                            <small class="text-muted">
+                                Tiempo estimado desde que se pide hasta que llega.
+                            </small>
+                            <ValidationMessage For="@(() => productoEdicion.DiasEntregaProveedor)" />
+                        </div>
+
                     </div>
 
                     @if (!string.IsNullOrEmpty(errorGuardar))
@@ -214,6 +237,8 @@
                 CostoCompra = producto.CostoCompra,
                 PrecioVenta = producto.PrecioVenta,
                 Stock = producto.Stock,                
+                StockMinimo = producto.StockMinimo,
+                DiasEntregaProveedor = producto.DiasEntregaProveedor,
                 IdCategoria = producto.IdCategoria
             };
         }

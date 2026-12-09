@@ -1,0 +1,429 @@
+@page "/pago/resultado"
+@rendermode @(new Microsoft.AspNetCore.Components.Web.InteractiveServerRenderMode(prerender: false))
+@layout PublicLayout
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components
+@using System.Globalization
+@using VeterinariaWeb.Models.Pago
+@using VeterinariaWeb.Services
+
+@attribute [Authorize(Roles = "Cliente")]
+@inject PagoService PagoService
+@inject NavigationManager Navigation
+
+<PageTitle>Resultado del pago | Tramana</PageTitle>
+
+<section class="tramana-resultado">
+    <span class="tramana-huella huella-izquierda" aria-hidden="true">🐾</span>
+    <span class="tramana-huella huella-derecha" aria-hidden="true">🐾</span>
+
+    <div class="tramana-comprobante" aria-busy="@(cargando || procesando)">
+        @if (cargando)
+        {
+            <div class="spinner-border text-secondary" role="status" aria-label="Consultando pago"></div>
+            <p class="mt-3">Consultando el estado del pago...</p>
+        }
+        else if (!string.IsNullOrWhiteSpace(error))
+        {
+            <div class="tramana-icono icono-error" aria-hidden="true">!</div>
+            <h2>No pudimos verificar el pago</h2>
+            <p class="tramana-texto">@error</p>
+            @if (PagoId.HasValue && PagoId.Value > 0)
+            {
+                <button type="button" class="tramana-accion" @onclick="Sincronizar" disabled="@procesando">
+                    @(procesando ? "Consultando..." : "Reintentar consulta")
+                </button>
+            }
+        }
+        else if (pago != null)
+        {
+            @if (pago.Estado == "PAGADO" && pago.IdVenta.HasValue)
+            {
+                <div class="tramana-icono icono-exito" aria-hidden="true">✓</div>
+                <h2>¡Gracias por tu compra!</h2>
+                <p class="tramana-texto">Tu pago se aprobó correctamente y tu compra ya fue registrada en Tramana.</p>
+                <span class="tramana-etiqueta etiqueta-exito">PAGO APROBADO</span>
+
+                <div class="tramana-detalle">
+                    <div class="tramana-fila">
+                        <span>Número de venta:</span>
+                        <strong>@($"#{pago.IdVenta.Value:D3}")</strong>
+                    </div>
+                    <div class="tramana-fila">
+                        <span>Total abonado:</span>
+                        <strong>@($"$ {pago.Monto.ToString("N2", CulturaUy)} {pago.Moneda}")</strong>
+                    </div>
+                </div>
+            }
+            else if (pago.Estado == "PAGADO")
+            {
+                <div class="tramana-icono icono-pendiente" aria-hidden="true">!</div>
+                <h2>Pago aprobado</h2>
+                <span class="tramana-etiqueta etiqueta-pendiente">VENTA POR CONFIRMAR</span>
+                <p class="tramana-texto mt-3">Mercado Pago aprobó el pago, pero la venta no pudo registrarse automáticamente. Guardá el número de pago y contactanos. No vuelvas a pagar.</p>
+                <div class="tramana-detalle">
+                    <div class="tramana-fila"><span>Número de pago:</span><strong>@pago.IdPago</strong></div>
+                </div>
+                <button type="button" class="tramana-accion" @onclick="Sincronizar" disabled="@procesando">
+                    @(procesando ? "Consultando..." : "Actualizar estado")
+                </button>
+            }
+            else if (pago.Estado == "PENDIENTE")
+            {
+                <div class="tramana-icono icono-pendiente" aria-hidden="true">…</div>
+                <h2>Pago pendiente</h2>
+                <span class="tramana-etiqueta etiqueta-pendiente">EN PROCESO</span>
+                <p class="tramana-texto mt-3">Estamos esperando la confirmación de Mercado Pago. Si ya pagaste, consultá nuevamente el estado.</p>
+                <div class="tramana-detalle">
+                    <div class="tramana-fila"><span>Número de pago:</span><strong>@pago.IdPago</strong></div>
+                </div>
+                <button type="button" class="tramana-accion" @onclick="Sincronizar" disabled="@procesando">
+                    @(procesando ? "Actualizando..." : "Actualizar estado")
+                </button>
+            }
+            else if (pago.Estado == "RECHAZADO" || pago.Estado == "CANCELADO" || pago.Estado == "REEMBOLSADO")
+            {
+                <div class="tramana-icono icono-error" aria-hidden="true">×</div>
+                <h2>@(pago.Estado == "RECHAZADO" ? "Pago rechazado" : pago.Estado == "CANCELADO" ? "Pago cancelado" : "Pago reembolsado")</h2>
+                <p class="tramana-texto">@(pago.Estado == "REEMBOLSADO" ? "Mercado Pago informa que el pago fue reembolsado." : "El pago no se completó. Podés volver al catálogo y seleccionar tu compra nuevamente.")</p>
+                <div class="tramana-detalle">
+                    <div class="tramana-fila"><span>Número de pago:</span><strong>@pago.IdPago</strong></div>
+                </div>
+                <a class="tramana-enlace" href="/carrito">Ir a mi carrito</a>
+            }
+            else
+            {
+                <div class="tramana-icono icono-pendiente" aria-hidden="true">!</div>
+                <h2>Estado del pago: @pago.Estado</h2>
+                <p class="tramana-texto">Todavía no tenemos una confirmación definitiva. Podés consultar nuevamente el estado.</p>
+                <button type="button" class="tramana-accion" @onclick="Sincronizar" disabled="@procesando">
+                    @(procesando ? "Actualizando..." : "Actualizar estado")
+                </button>
+            }
+        }
+        else
+        {
+            <div class="tramana-icono icono-pendiente" aria-hidden="true">!</div>
+            <h2>No encontramos el pago</h2>
+            <p class="tramana-texto">El enlace no contiene un pago válido.</p>
+        }
+
+        @if (!cargando)
+        {
+            <button type="button" class="tramana-accion" @onclick="VolverCatalogo" disabled="@procesando">
+                Volver al catálogo →
+            </button>
+        }
+
+        <div class="tramana-seguridad">🔒 Pago gestionado por <strong>Mercado Pago</strong></div>
+        @if (pago != null && (!string.IsNullOrWhiteSpace(pago.EstadoMercadoPago) || !string.IsNullOrWhiteSpace(pago.EstadoDetalle)))
+        {
+            <details class="tramana-estado-tecnico">
+                <summary>Detalles del pago</summary>
+                <span>@pago.EstadoMercadoPago @(string.IsNullOrWhiteSpace(pago.EstadoDetalle) ? string.Empty : $" · {pago.EstadoDetalle}")</span>
+            </details>
+        }
+        <div class="tramana-agradecimiento">
+            <span aria-hidden="true">🐾</span>
+            <p>Gracias por confiar en nosotros para cuidar la salud y el bienestar de tu mascota.</p>
+        </div>
+    </div>
+</section>
+
+@code {
+    [SupplyParameterFromQuery(Name = "pagoId")]
+    public int? PagoId { get; set; }
+
+    private static readonly CultureInfo CulturaUy = CultureInfo.GetCultureInfo("es-UY");
+    private PagoResponseDTO? pago;
+    private bool cargando = true;
+    private bool procesando;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Sincronizar();
+    }
+
+    // Consultar el estado real desde la API, no desde la URL de retorno.
+    private async Task Sincronizar()
+    {
+        if (procesando)
+            return;
+
+        if (!PagoId.HasValue || PagoId.Value <= 0)
+        {
+            cargando = false;
+            return;
+        }
+
+        procesando = true;
+        error = null;
+
+        try
+        {
+            pago = await PagoService.Sincronizar(PagoId.Value);
+            if (pago == null)
+                error = "No se pudo obtener el estado del pago.";
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            procesando = false;
+            cargando = false;
+        }
+    }
+
+    private void VolverCatalogo()
+    {
+        Navigation.NavigateTo("/productos");
+    }
+}
+
+<style>
+
+    .tramana-resultado {
+        background-image: url('/images/pago/pago-fondo.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+    }
+
+
+    .tramana-resultado {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 72vh;
+        padding: 48px 20px;
+        overflow: hidden;
+        background: radial-gradient(ellipse at 15% 20%, #f9eee2 0%, transparent 50%), radial-gradient(ellipse at 90% 85%, #d8b99e 0%, transparent 55%), linear-gradient(135deg, #f8eee5, #ecd4c0);
+        background-size: cover;
+        background-position: center;
+    }
+
+        .tramana-resultado::before {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            inset: auto -15% -90px;
+            height: 180px;
+            background: #a67c56;
+            opacity: .36;
+            border-radius: 50% 50% 0 0;
+            transform: rotate(-4deg);
+        }
+
+    .tramana-huella {
+        position: absolute;
+        z-index: -1;
+        font-size: clamp(80px, 14vw, 200px);
+        line-height: 1;
+        filter: grayscale(1) sepia(1);
+        opacity: .13;
+        pointer-events: none;
+    }
+
+    .huella-izquierda {
+        left: 8%;
+        top: 13%;
+        transform: rotate(-23deg);
+    }
+
+    .huella-derecha {
+        right: 8%;
+        bottom: 19%;
+        transform: rotate(20deg);
+    }
+
+    .tramana-comprobante {
+        width: 100%;
+        max-width: 510px;
+        background: #fffdfa;
+        border: 1px solid #fff;
+        border-radius: 24px;
+        box-shadow: 0 14px 45px rgba(92, 53, 25, .15);
+        padding: 32px 36px 24px;
+        text-align: center;
+        color: #392719;
+    }
+
+        .tramana-comprobante h2 {
+            font-size: clamp(1.4rem, 3vw, 1.9rem);
+            font-weight: 800;
+            margin: 0 0 10px;
+        }
+
+    .tramana-texto {
+        color: #665b52;
+        font-size: .96rem;
+        line-height: 1.55;
+        margin-bottom: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .tramana-icono {
+        width: 76px;
+        height: 76px;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        font-size: 46px;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .icono-exito {
+        background: #e1f3da;
+        color: #2f873d;
+    }
+
+    .icono-pendiente {
+        background: #fff0c9;
+        color: #925b0a;
+    }
+
+    .icono-error {
+        background: #f9e1e0;
+        color: #a63c3c;
+    }
+
+    .tramana-etiqueta {
+        display: inline-block;
+        border-radius: 30px;
+        padding: 6px 15px;
+        font-size: .78rem;
+        font-weight: 800;
+    }
+
+    .etiqueta-exito {
+        background: #e3f3dc;
+        color: #286a32;
+    }
+
+    .etiqueta-pendiente {
+        background: #fff0c9;
+        color: #80500c;
+    }
+
+    .tramana-detalle {
+        text-align: left;
+        background: #faf0e5;
+        border: 1px solid #efdfcf;
+        border-radius: 14px;
+        padding: 5px 17px;
+        margin: 20px 0 12px;
+    }
+
+    .tramana-fila {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 0;
+        font-size: .95rem;
+    }
+
+        .tramana-fila + .tramana-fila {
+            border-top: 1px solid #e8d9cc;
+        }
+
+        .tramana-fila strong {
+            text-align: right;
+        }
+
+    .tramana-accion {
+        display: block;
+        width: 100%;
+        margin-top: 12px;
+        padding: 13px 16px;
+        color: #fff;
+        background: #794517;
+        border: 1px solid #794517;
+        border-radius: 11px;
+        font-weight: 700;
+        transition: background .2s ease;
+    }
+
+        .tramana-accion:hover:not(:disabled) {
+            background: #5d3210;
+        }
+
+        .tramana-accion:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .tramana-accion:focus-visible {
+            outline: 3px solid #bb8755;
+            outline-offset: 3px;
+        }
+
+    .tramana-enlace {
+        display: inline-block;
+        margin-top: 8px;
+        color: #794517;
+    }
+
+    .tramana-seguridad {
+        color: #665b52;
+        font-size: .82rem;
+        margin: 18px 0 10px;
+    }
+
+    .tramana-estado-tecnico {
+        font-size: .75rem;
+        color: #665b52;
+        overflow-wrap: anywhere;
+    }
+
+        .tramana-estado-tecnico summary {
+            cursor: pointer;
+        }
+
+    .tramana-agradecimiento {
+        border-top: 1px solid #eadfd6;
+        margin-top: 20px;
+        padding-top: 14px;
+        color: #665b52;
+    }
+
+        .tramana-agradecimiento span {
+            font-size: 1.3rem;
+        }
+
+        .tramana-agradecimiento p {
+            font-size: .84rem;
+            line-height: 1.5;
+            margin: 6px 0 0;
+        }
+
+    @@media (max-width: 576px) {
+        .tramana-resultado {
+            padding: 28px 14px;
+            min-height: 65vh;
+        }
+
+        .tramana-comprobante {
+            padding: 25px 19px 20px;
+            border-radius: 18px;
+        }
+
+        .tramana-fila {
+            font-size: .85rem;
+        }
+    }
+</style>

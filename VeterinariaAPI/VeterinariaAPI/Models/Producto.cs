@@ -25,6 +25,10 @@ public partial class Producto
 
     public int Stock { get; set; }    
 
+    public int StockMinimo { get; set; } = 5;
+
+    public int DiasEntregaProveedor { get; set; } = 3;
+
     public int IdCategoria { get; set; }
 
     [StringLength(500)]

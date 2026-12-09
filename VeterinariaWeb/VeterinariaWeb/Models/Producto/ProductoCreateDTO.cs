@@ -24,6 +24,14 @@ public class ProductoCreateDTO
         ErrorMessage = "El stock no puede ser negativo")]
     public int Stock { get; set; }    
 
+    [Range(0, 9999,
+        ErrorMessage = "El stock mínimo no puede ser negativo")]
+    public int StockMinimo { get; set; } = 5;
+
+    [Range(0, 90,
+        ErrorMessage = "Los días de entrega deben estar entre 0 y 90")]
+    public int DiasEntregaProveedor { get; set; } = 3;
+
     [Required(ErrorMessage = "La categoría es obligatoria")]
     public int IdCategoria { get; set; }
 }

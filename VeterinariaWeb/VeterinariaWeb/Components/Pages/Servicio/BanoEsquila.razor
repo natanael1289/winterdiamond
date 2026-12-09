@@ -1,0 +1,561 @@
+﻿@page "/servicios/bano-esquila"
+@layout Layout.PublicLayout
+@using Microsoft.AspNetCore.Components.Authorization
+
+<PageTitle>Baño y esquila | Tramana</PageTitle>
+
+<div class="be-page">
+    <div class="be-container">
+        <nav class="be-ruta" aria-label="Ruta de navegación">
+            <a href="/">Inicio</a><span aria-hidden="true">/</span>
+            <a href="/#servicios">Servicios</a><span aria-hidden="true">/</span>
+            <span aria-current="page">Baño y esquila</span>
+        </nav>
+
+        @* Presentación del servicio con imagen de portada. *@
+        <section class="be-portada" aria-labelledby="be-titulo">
+            <div class="be-portada-texto">
+                <span class="be-etiqueta">03 / BIENESTAR · TRAMANA</span>
+                <h1 id="be-titulo">Baño y esquila<br /><span>con amor y cuidado.</span></h1>
+                <p>Una mascota limpia, cómoda y feliz. Cuidamos su higiene y su pelaje, respetando sus necesidades y su ritmo en cada visita.</p>
+                <div class="be-acciones">
+                    <a class="be-boton be-boton-principal" href="/servicios/bano-esquila#be-servicios">Conocé los cuidados <span aria-hidden="true">↓</span></a>
+                    <a class="be-boton be-boton-borde" href="/#servicios">Volver a servicios</a>
+                </div>
+            </div>
+            <div class="be-portada-visual">
+                <img class="be-foto" src="/images/servicios/bano-esquila.png"
+                     alt="Mascotas acompañadas de accesorios de higiene, toallas y productos de cuidado" />
+                <div class="be-visual-nota"><span aria-hidden="true">♡</span> Higiene · Confort · Bienestar</div>
+            </div>
+        </section>
+
+        <div class="be-beneficios" aria-label="Nuestros objetivos de cuidado">
+            <div><span class="be-icono">♡</span><div><strong>Atención con paciencia</strong><small>Respetar el ritmo de cada mascota.</small></div></div>
+            <div><span class="be-icono">✧</span><div><strong>Higiene y comodidad</strong><small>Cuidado de piel y pelaje.</small></div></div>
+            <div><span class="be-icono">✓</span><div><strong>Cuidado individual</strong><small>Según sus necesidades y tipo de pelo.</small></div></div>
+        </div>
+
+        <section id="be-servicios" class="be-seccion" aria-labelledby="be-servicios-titulo">
+            <div class="be-encabezado">
+                <span class="be-etiqueta">CUIDADOS DE HIGIENE</span>
+                <h2 id="be-servicios-titulo">¿Qué incluye el servicio?</h2>
+                <p>Distintas opciones de cuidado, según las características de tu mascota y la disponibilidad de la clínica.</p>
+            </div>
+            <div class="be-grid">
+                <article class="be-card"><span class="be-icono">♧</span><h3>Baño y secado</h3><p>Limpieza con productos adecuados para mascotas y secado adaptado al tipo de pelaje y a su tolerancia.</p></article>
+                <article class="be-card"><span class="be-icono">✂</span><h3>Peluquería y esquila</h3><p>Corte o arreglo del pelo cuando corresponda, teniendo en cuenta la raza, el tipo de manto y el bienestar del animal.</p></article>
+                <article class="be-card"><span class="be-icono">✧</span><h3>Cepillado y desenredado</h3><p>Cuidado del pelaje para retirar pelo suelto y ayudar a prevenir nudos, sin tirar de zonas sensibles.</p></article>
+                <article class="be-card"><span class="be-icono">✓</span><h3>Corte de uñas</h3><p>Recorte cuidadoso cuando sea necesario, para favorecer la comodidad al caminar.</p></article>
+                <article class="be-card"><span class="be-icono">♡</span><h3>Higiene de oídos</h3><p>Limpieza externa cuando corresponda. Si hay dolor, mal olor persistente o secreciones, se recomienda una consulta veterinaria.</p></article>
+                <article class="be-card"><span class="be-icono">+</span><h3>Baño dermatológico</h3><p>Cuidados específicos con productos indicados por el profesional veterinario, cuando exista una necesidad clínica.</p></article>
+            </div>
+        </section>
+
+        <section class="be-seccion be-proceso" aria-labelledby="be-proceso-titulo">
+            <div class="be-encabezado">
+                <span class="be-etiqueta">PASO A PASO</span>
+                <h2 id="be-proceso-titulo">Una experiencia pensada para su bienestar</h2>
+            </div>
+            <div class="be-pasos">
+                <article><span>01</span><h3>Conocer a tu mascota</h3><p>Compartir información sobre su edad, temperamento y cuidados especiales.</p></article>
+                <article><span>02</span><h3>Definir el cuidado</h3><p>Elegir el servicio de higiene y pelaje adecuado para ella.</p></article>
+                <article><span>03</span><h3>Realizar el servicio</h3><p>Trabajar con paciencia, procurando que esté cómoda durante el proceso.</p></article>
+                <article><span>04</span><h3>Continuar en casa</h3><p>Recibir recomendaciones de higiene y mantenimiento del pelaje.</p></article>
+            </div>
+        </section>
+
+        <section class="be-seccion be-informacion" aria-label="Recomendaciones y preguntas frecuentes">
+            <div class="be-consejos">
+                <span class="be-etiqueta">ANTES DE LA VISITA</span>
+                <h2>Prepará a tu mascota</h2>
+                <ul>
+                    <li>Informanos si tiene alergias, lesiones, sensibilidad en la piel o algún tratamiento.</li>
+                    <li>Comentá si se pone nerviosa con el agua, el secador o la manipulación.</li>
+                    <li>Traela con correa o transportadora, según corresponda.</li>
+                    <li>Si tiene signos de enfermedad o heridas, consultá antes de realizar el servicio.</li>
+                </ul>
+            </div>
+            <div class="be-preguntas">
+                <span class="be-etiqueta">PREGUNTAS FRECUENTES</span>
+                <h2>Lo que necesitás saber</h2>
+                <details><summary>¿Cada cuánto debo bañarla?</summary><p>Depende del tipo de pelo, la piel, la actividad y las indicaciones veterinarias. No todas las mascotas necesitan la misma frecuencia.</p></details>
+                <details><summary>¿Todas las mascotas necesitan esquila?</summary><p>No. El corte depende del tipo de manto y de sus necesidades. No se recomienda rapar indiscriminadamente, especialmente en mantos dobles.</p></details>
+                <details><summary>¿Cuánto dura y cuánto cuesta?</summary><p>La duración y el precio dependen del servicio, tamaño, pelaje y condición de la mascota. Confirmá estos datos y la disponibilidad antes de la visita.</p></details>
+                <details><summary>¿Qué pasa si mi mascota está nerviosa?</summary><p>Informalo antes de la visita para evaluar cómo realizar el cuidado de forma adecuada o si conviene posponerlo.</p></details>
+            </div>
+        </section>
+
+        <section class="be-cierre">
+            <div>
+                <span class="be-etiqueta">TRAMANA · CUIDADO INTEGRAL</span>
+                <h2>Su bienestar empieza con pequeños cuidados.</h2>
+                <p>Conocé las opciones de atención de Tramana y seguí cuidando a tu compañero de vida.</p>
+            </div>
+            <div class="be-acciones">
+                @* El portal de turnos existe; no se presupone que permita reservar peluquería. *@
+                <AuthorizeView Roles="Cliente" Context="sesionCliente">
+                    <Authorized>
+                        <a class="be-boton be-boton-principal" href="/cliente/salud?seccion=turnos">Ver opciones de turnos</a>
+                    </Authorized>
+                    <NotAuthorized>
+                        <a class="be-boton be-boton-principal" href="/login">Ingresar a mi cuenta</a>
+                    </NotAuthorized>
+                </AuthorizeView>
+                <a class="be-boton be-boton-borde" href="/productos">Explorar productos</a>
+            </div>
+        </section>
+    </div>
+</div>
+
+<style>
+    /* Estilos exclusivos de Baño y esquila; no modifican el resto de la web. */
+    .be-page {
+        --be-marron: #593718;
+        --be-acento: #976033;
+        --be-accion: #794517;
+        --be-texto: #605044;
+        --be-borde: #eadbcb;
+        color: var(--be-texto);
+        background: radial-gradient(ellipse at 0% 18%, #f3e5d4 0, transparent 35%), radial-gradient(ellipse at 100% 75%, #f0e0cb 0, transparent 35%), #faf6ef;
+        padding: 24px 0 58px;
+    }
+
+        .be-page *, .be-page *::before, .be-page *::after {
+            box-sizing: border-box;
+        }
+
+        .be-page .be-container {
+            width: min(1190px, 92%);
+            margin: 0 auto;
+        }
+
+        .be-page .be-ruta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: .84rem;
+            margin-bottom: 20px;
+            color: #796653;
+        }
+
+            .be-page .be-ruta a {
+                color: var(--be-acento);
+                font-weight: 650;
+            }
+
+                .be-page .be-ruta a:hover {
+                    text-decoration: underline;
+                }
+
+        .be-page .be-portada {
+            display: grid;
+            grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+            gap: clamp(24px, 4vw, 56px);
+            align-items: center;
+            background: linear-gradient(120deg, #fffdf9 12%, #f7eddf 58%, #eddbc4);
+            border: 1px solid var(--be-borde);
+            border-radius: 28px;
+            padding: clamp(25px, 4vw, 56px);
+            box-shadow: 0 14px 35px rgba(89,55,24,.08);
+        }
+
+        .be-page .be-etiqueta {
+            display: inline-block;
+            font-size: .73rem;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+            color: var(--be-acento);
+        }
+
+        .be-page h1, .be-page h2, .be-page h3 {
+            color: var(--be-marron);
+            font-weight: 750;
+        }
+
+        .be-page .be-portada h1 {
+            font-size: clamp(2rem, 4vw, 3.45rem);
+            line-height: 1.12;
+            letter-spacing: -1.5px;
+            margin: 16px 0;
+        }
+
+            .be-page .be-portada h1 span {
+                color: var(--be-accion);
+            }
+
+        .be-page .be-portada p {
+            max-width: 550px;
+            font-size: 1.04rem;
+            line-height: 1.8;
+            margin: 0 0 22px;
+        }
+
+        .be-page .be-acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .be-page .be-boton {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            padding: 13px 19px;
+            text-decoration: none;
+            font-size: .9rem;
+            font-weight: 700;
+            transition: background .2s, transform .2s;
+        }
+
+        .be-page .be-boton-principal {
+            background: var(--be-accion);
+            color: #fff;
+        }
+
+            .be-page .be-boton-principal:hover {
+                background: #593718;
+                color: #fff;
+            }
+
+        .be-page .be-boton-borde {
+            border-color: #c9aa88;
+            background: #ffffffb8;
+            color: var(--be-marron);
+        }
+
+            .be-page .be-boton-borde:hover {
+                background: #f3e6d6;
+                color: var(--be-marron);
+            }
+
+        .be-page a:focus-visible, .be-page summary:focus-visible {
+            outline: 3px solid #a67c52;
+            outline-offset: 4px;
+        }
+
+        .be-page .be-portada-visual {
+            min-width: 0;
+            display: grid;
+            justify-items: center;
+        }
+
+        .be-page .be-foto {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 10px 28px #59371816;
+        }
+
+        .be-page .be-visual-nota {
+            z-index: 1;
+            margin-top: -17px;
+            padding: 11px 18px;
+            background: #fff;
+            color: var(--be-marron);
+            font-size: .85rem;
+            font-weight: 700;
+            border: 1px solid var(--be-borde);
+            border-radius: 25px;
+            box-shadow: 0 7px 18px #59371812;
+        }
+
+            .be-page .be-visual-nota span {
+                color: var(--be-accion);
+                margin-right: 4px;
+            }
+
+        .be-page .be-beneficios {
+            display: grid;
+            grid-template-columns: repeat(3,minmax(0,1fr));
+            gap: 16px;
+            background: #fff;
+            border: 1px solid var(--be-borde);
+            border-radius: 18px;
+            padding: 20px;
+            margin-top: 22px;
+        }
+
+            .be-page .be-beneficios > div {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+            }
+
+            .be-page .be-beneficios strong, .be-page .be-beneficios small {
+                display: block;
+            }
+
+            .be-page .be-beneficios strong {
+                color: var(--be-marron);
+                font-size: .94rem;
+            }
+
+            .be-page .be-beneficios small {
+                color: #796653;
+                margin-top: 3px;
+                font-size: .8rem;
+            }
+
+        .be-page .be-icono {
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            width: 43px;
+            height: 43px;
+            border-radius: 14px;
+            background: #f3e6d6;
+            color: var(--be-acento);
+            font-size: 1.45rem;
+            font-weight: 700;
+        }
+
+        .be-page .be-seccion {
+            margin-top: 52px;
+            scroll-margin-top: 125px;
+        }
+
+        .be-page .be-encabezado {
+            max-width: 700px;
+            margin: 0 auto 25px;
+            text-align: center;
+        }
+
+        .be-page h2 {
+            font-size: clamp(1.55rem, 2.6vw, 2.2rem);
+            line-height: 1.2;
+            margin: 10px 0 12px;
+        }
+
+        .be-page .be-encabezado p {
+            margin: 0;
+            line-height: 1.65;
+        }
+
+        .be-page .be-grid {
+            display: grid;
+            grid-template-columns: repeat(3,minmax(0,1fr));
+            gap: 18px;
+        }
+
+        .be-page .be-card {
+            border: 1px solid var(--be-borde);
+            border-radius: 18px;
+            padding: 24px;
+            background: #fff;
+            box-shadow: 0 7px 22px #59371809;
+        }
+
+            .be-page .be-card:nth-child(even) .be-icono {
+                color: var(--be-accion);
+                background: #f5e8d7;
+            }
+
+        .be-page h3 {
+            font-size: 1.08rem;
+            margin: 15px 0 9px;
+        }
+
+        .be-page .be-card p, .be-page .be-pasos p {
+            margin: 0;
+            line-height: 1.7;
+            font-size: .93rem;
+        }
+
+        .be-page .be-proceso {
+            padding: clamp(22px, 4vw, 40px);
+            border-radius: 24px;
+            border: 1px solid #eadbcb;
+            background: linear-gradient(110deg,#fcf7ef,#f3e5d4);
+        }
+
+        .be-page .be-pasos {
+            display: grid;
+            grid-template-columns: repeat(4,minmax(0,1fr));
+            gap: 20px;
+        }
+
+            .be-page .be-pasos article {
+                padding: 6px 0;
+            }
+
+                .be-page .be-pasos article > span {
+                    display: grid;
+                    place-items: center;
+                    width: 38px;
+                    height: 38px;
+                    border-radius: 50%;
+                    background: var(--be-accion);
+                    color: white;
+                    font-weight: 750;
+                }
+
+        .be-page .be-informacion {
+            display: grid;
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 20px;
+        }
+
+        .be-page .be-consejos, .be-page .be-preguntas {
+            background: #fff;
+            border: 1px solid var(--be-borde);
+            padding: clamp(20px, 3vw, 30px);
+            border-radius: 20px;
+        }
+
+            .be-page .be-consejos ul {
+                padding-left: 20px;
+                margin: 18px 0 0;
+            }
+
+            .be-page .be-consejos li {
+                line-height: 1.65;
+                margin-bottom: 12px;
+            }
+
+                .be-page .be-consejos li::marker {
+                    color: var(--be-accion);
+                }
+
+            .be-page .be-preguntas details {
+                padding: 14px 0;
+                border-bottom: 1px solid var(--be-borde);
+            }
+
+                .be-page .be-preguntas details:last-child {
+                    border-bottom: 0;
+                }
+
+            .be-page .be-preguntas summary {
+                cursor: pointer;
+                color: var(--be-marron);
+                font-weight: 650;
+                line-height: 1.45;
+            }
+
+            .be-page .be-preguntas details p {
+                margin: 10px 0 0;
+                line-height: 1.65;
+                font-size: .93rem;
+            }
+
+        .be-page .be-cierre {
+            margin-top: 42px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            background: linear-gradient(110deg,#f8efe3,#efdfca);
+            border: 1px solid var(--be-borde);
+            padding: clamp(24px,4vw,42px);
+            border-radius: 24px;
+        }
+
+            .be-page .be-cierre > div:first-child {
+                max-width: 630px;
+            }
+
+            .be-page .be-cierre p {
+                margin: 0;
+                line-height: 1.65;
+            }
+    /* Menú y pie en tonos cálidos únicamente en esta página pública. */
+    .public-site:has(.be-page) > .public-header,
+    .public-site:has(.be-page) > .public-footer {
+        background: #fcf8f1;
+        border-color: #eadbcb;
+    }
+
+    .public-site:has(.be-page) .public-brand,
+    .public-site:has(.be-page) .public-nav a {
+        color: #593718 !important;
+    }
+
+    .public-site:has(.be-page) .public-brand-icon {
+        background: #f0e0cd;
+        color: #794517;
+    }
+
+    .public-site:has(.be-page) .public-nav a:hover,
+    .public-site:has(.be-page) .public-nav a.active {
+        background: #f3e6d6;
+        color: #593718 !important;
+    }
+
+    .public-site:has(.be-page) .public-auth-actions .public-register-link {
+        background: #fffaf4;
+        border-color: #c9aa88;
+        color: #794517 !important;
+    }
+
+        .public-site:has(.be-page) .public-auth-actions .public-register-link:hover {
+            background: #f3e6d6;
+            color: #593718 !important;
+        }
+
+    .public-site:has(.be-page) .public-auth-actions .public-login,
+    .public-site:has(.be-page) .public-auth-actions .public-logout-link {
+        background: #794517;
+        color: #fff !important;
+    }
+
+        .public-site:has(.be-page) .public-auth-actions .public-login:hover,
+        .public-site:has(.be-page) .public-auth-actions .public-logout-link:hover {
+            background: #593718;
+        }
+
+    .public-site:has(.be-page) .public-auth-actions .public-account-name {
+        background: #f3e6d6;
+        color: #593718;
+    }
+
+    @@media (max-width: 850px) {
+        .be-page .be-grid, .be-page .be-pasos {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+
+        .be-page .be-beneficios > div {
+            justify-content: flex-start;
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        .be-page .be-portada, .be-page .be-beneficios, .be-page .be-grid, .be-page .be-informacion {
+            grid-template-columns: 1fr;
+        }
+
+        .be-page .be-portada-visual {
+            margin-top: 5px;
+        }
+
+        .be-page .be-foto {
+            width: 100%;
+        }
+
+        .be-page .be-seccion {
+            margin-top: 34px;
+        }
+
+        .be-page .be-pasos {
+            grid-template-columns: 1fr;
+        }
+
+        .be-page .be-cierre .be-acciones, .be-page .be-cierre .be-boton {
+            width: 100%;
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .be-page .be-boton {
+            transition: none;
+        }
+    }
+</style>

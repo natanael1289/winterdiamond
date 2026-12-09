@@ -1,6 +1,4 @@
 ﻿
-using VeterinariaAPI.DTOs.DetalleCarrito;
-
 namespace VeterinariaWeb.Models.Carrito
 {
     public class CarritoResponseDTO
