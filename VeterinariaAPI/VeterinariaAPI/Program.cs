@@ -1,5 +1,6 @@
 using DotNetEnv;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
@@ -152,6 +153,25 @@ builder.Services.AddHttpClient<MercadoPagoService>();
 builder.Services.AddScoped<PagoRepository>();
 builder.Services.AddScoped<PagoService>();
 
+// Chatbot con IA (Gemini - Google AI Studio)
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<ChatRepository>();
+builder.Services.AddHttpClient<ChatService>();
+// Límites propios: 8 mensajes/minuto por conversación y tope diario (CHATBOT_LIMITE_DIARIO, por defecto 500)
+builder.Services.AddSingleton<ChatLimiteService>();
+
+// Límite global de mensajes al chatbot para no superar la cuota gratuita de Gemini
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddFixedWindowLimiter("chat", limite =>
+    {
+        limite.PermitLimit = 30;
+        limite.Window = TimeSpan.FromMinutes(1);
+        limite.QueueLimit = 0;
+    });
+});
+
 
 builder.Services.AddScoped<ClienteSaludRepository>();
 builder.Services.AddScoped<ClienteSaludService>();
@@ -180,6 +200,8 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseRateLimiter();
 
 app.MapControllers();
 

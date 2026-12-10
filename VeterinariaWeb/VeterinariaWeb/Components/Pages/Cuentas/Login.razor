@@ -8,6 +8,7 @@
 @using Microsoft.JSInterop
 @inject IJSRuntime JS
 @inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthState
 
 <PageTitle>Iniciar sesión | Tramana</PageTitle>
 
@@ -88,6 +89,17 @@
 
 @code {
     private LoginDTO formulario = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Si ya hay una sesión iniciada, no tiene sentido volver a entrar:
+        // lo mandamos directo a su cuenta.
+        var estado = await AuthState.GetAuthenticationStateAsync();
+        if (estado.User.Identity?.IsAuthenticated == true)
+        {
+            Navigation.NavigateTo(AdminLanding.MiCuenta(estado.User), forceLoad: true);
+        }
+    }
     private bool cargando;
     private bool mostrarPassword;
     private string mensaje = string.Empty;

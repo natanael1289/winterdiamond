@@ -62,6 +62,7 @@ builder.Services.AddScoped<PagoService>();
 builder.Services.AddScoped<AuthenticatedApiClient>();
 builder.Services.AddDataProtection();
 builder.Services.AddSingleton<CheckoutTokenService>();
+builder.Services.AddScoped<ChatbotService>(); // Chatbot con IA
 
 var baseUrl = builder.Configuration["ApiSettings:BaseUrl"];
 

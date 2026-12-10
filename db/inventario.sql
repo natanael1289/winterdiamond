@@ -5,6 +5,11 @@
 -- proveedores ni ventas demo si ya fueron aplicados.
 -- ============================================================
 
+-- 0. MySQL Workbench trae "Safe Updates" activado: bloquea los UPDATE
+--    que filtran por columnas que no son clave (error 1175) y corta el script.
+SET @old_safe_updates := @@SQL_SAFE_UPDATES;
+SET SQL_SAFE_UPDATES = 0;
+
 -- 1. Columnas nuevas en producto
 SET @col := (
     SELECT COUNT(*) FROM information_schema.COLUMNS
@@ -76,26 +81,26 @@ INSERT INTO producto
 SELECT t.Nombre, t.Descripcion, t.CostoCompra, t.PrecioVenta, t.Stock,
        c.IdCategoria, t.StockMinimo, t.DiasEntregaProveedor
 FROM (
-    -- Alimentos Premium
+    -- Alimentos (categorias existentes: Alimento perros / Alimento gatos)
     SELECT 'Alimento Canino Adulto 15 kg' AS Nombre,
            'Alimento balanceado premium para perros adultos.' AS Descripcion,
            1450.00 AS CostoCompra, 2190.00 AS PrecioVenta, 15 AS Stock,
-           'Alimentos Premium' AS Categoria, 8 AS StockMinimo, 4 AS DiasEntregaProveedor
+           'Alimento perros' AS Categoria, 8 AS StockMinimo, 4 AS DiasEntregaProveedor
     UNION ALL SELECT 'Alimento Canino Cachorro 10 kg',
            'Formula para cachorros con proteinas de alta calidad.',
-           1180.00, 1790.00, 22, 'Alimentos Premium', 6, 4
+           1180.00, 1790.00, 22, 'Alimento perros', 6, 4
     UNION ALL SELECT 'Alimento Gato Adulto 10 kg',
            'Alimento completo para gatos adultos.',
-           1290.00, 1950.00, 6, 'Alimentos Premium', 5, 5
+           1290.00, 1950.00, 6, 'Alimento gatos', 5, 5
     UNION ALL SELECT 'Alimento Gato Esterilizado 7 kg',
            'Control de peso para gatos esterilizados.',
-           1120.00, 1690.00, 3, 'Alimentos Premium', 4, 5
+           1120.00, 1690.00, 3, 'Alimento gatos', 4, 5
     UNION ALL SELECT 'Alimento Humedo Lata 400 g',
            'Alimento humedo sabor pollo y arroz.',
-           95.00, 160.00, 48, 'Alimentos Premium', 12, 3
+           95.00, 160.00, 48, 'Alimento perros', 12, 3
     UNION ALL SELECT 'Alimento Medicado Renal 2 kg',
            'Dieta veterinaria para gatos con problemas renales.',
-           980.00, 1490.00, 6, 'Alimentos Premium', 3, 7
+           980.00, 1490.00, 6, 'Alimento gatos', 3, 7
 
     -- Juguetes
     UNION ALL SELECT 'Pelota de Goma con Sonido',
@@ -111,16 +116,16 @@ FROM (
            'Juguete rellenable de caucho natural.',
            420.00, 790.00, 4, 'Juguetes', 3, 5
 
-    -- Bocadillos
+    -- Bocadillos (categoria existente: Snacks)
     UNION ALL SELECT 'Hueso de Cuero Natural',
            'Masticable natural de cuero vacuno.',
-           40.00, 110.00, 30, 'Bocadillos para Perros Adultos', 8, 3
+           40.00, 110.00, 30, 'Snacks', 8, 3
     UNION ALL SELECT 'Snack Dental para Perro',
            'Snack masticable para higiene dental.',
-           70.00, 160.00, 3, 'Bocadillos para Perros Adultos', 6, 3
+           70.00, 160.00, 3, 'Snacks', 6, 3
     UNION ALL SELECT 'Premio de Pollo Deshidratado',
            'Premio natural de pechuga de pollo.',
-           90.00, 210.00, 2, 'Bocadillos para Perros Adultos', 5, 4
+           90.00, 210.00, 2, 'Snacks', 5, 4
 
     -- Higiene y cuidado
     UNION ALL SELECT 'Shampoo Hipoalergenico 500 ml',
@@ -175,20 +180,16 @@ WHERE NOT EXISTS (
     SELECT 1 FROM producto p WHERE p.Nombre = t.Nombre
 );
 
--- 6. Minimos y tiempos de entrega de los productos que ya existian
-UPDATE producto SET StockMinimo = 10, DiasEntregaProveedor = 4
-WHERE Nombre = 'Lager';
-UPDATE producto SET StockMinimo = 5, DiasEntregaProveedor = 3
-WHERE Nombre = 'Juguetes';
-UPDATE producto SET StockMinimo = 5, DiasEntregaProveedor = 3
-WHERE Nombre = 'Orejas de Vaca';
+-- 6. (Quitado) Ajustaba 'Lager', 'Juguetes' y 'Orejas de Vaca', productos que
+--    no existen en la base: los productos viejos quedan con los valores por
+--    defecto de StockMinimo (5) y DiasEntregaProveedor (3).
 
 -- 7. Ventas demo de los ultimos 60 dias
 --    Solo se siembran si todavia no hay historial anterior al mes actual.
-SET @seed := (
-    SELECT COUNT(*) FROM venta
-    WHERE Fecha < DATE_SUB(CURDATE(), INTERVAL 30 DAY)
-);
+--    Antes se miraba si habia ventas de hace mas de 30 dias, pero la base ya
+--    trae ventas de prueba de noviembre y entonces nunca se sembraba nada.
+--    Ahora se siembra si los productos del plan casi no tienen ventas
+--    (el demo genera cientos de lineas; los datos de prueba, unas pocas).
 
 -- Plan de demanda por producto para las 8 semanas del periodo demo.
 DROP TEMPORARY TABLE IF EXISTS tmp_plan;
@@ -204,7 +205,7 @@ INSERT INTO tmp_plan (IdProducto, UnidadesPorVenta, VecesPorSemana, Precio)
 SELECT p.IdProducto, t.Unidades, t.Veces, p.PrecioVenta
 FROM (
     SELECT 'Alimento Canino Adulto 15 kg' AS Nombre, 3 AS Unidades, 7 AS Veces
-    UNION ALL SELECT 'Orejas de Vaca', 1, 7
+    -- (sin 'Orejas de Vaca': no existe) UNION ALL SELECT 'Orejas de Vaca', 1, 7
     UNION ALL SELECT 'Alimento Gato Adulto 10 kg', 1, 5
     UNION ALL SELECT 'Alimento Canino Cachorro 10 kg', 2, 3
     UNION ALL SELECT 'Alimento Humedo Lata 400 g', 2, 4
@@ -230,10 +231,15 @@ FROM (
     UNION ALL SELECT 'Pipeta Antipulgas 20-40 kg', 1, 2
     UNION ALL SELECT 'Vitaminas Articulares 60 u', 1, 1
     UNION ALL SELECT 'Suplemento Calcio 250 ml', 1, 2
-    UNION ALL SELECT 'Lager', 1, 7
-    UNION ALL SELECT 'Juguetes', 1, 1
+    -- (sin 'Lager': no existe) UNION ALL SELECT 'Lager', 1, 7
+    -- (sin 'Juguetes': no existe) UNION ALL SELECT 'Juguetes', 1, 1
 ) t
 JOIN producto p ON p.Nombre = t.Nombre;
+
+SET @seed := IF((
+    SELECT COUNT(*) FROM detalleventa d
+    JOIN tmp_plan tp ON tp.IdProducto = d.IdProducto
+) < 50, 0, 1);
 
 DROP PROCEDURE IF EXISTS sp_seed_ventas_demo;
 
@@ -251,12 +257,17 @@ BEGIN
     DECLARE vFecha DATETIME;
     DECLARE vVenta INT;
     DECLARE vCliente INT;
+    DECLARE vNumClientes INT;
+    DECLARE vOffset INT;
 
     DECLARE cur CURSOR FOR
         SELECT IdProducto, UnidadesPorVenta, VecesPorSemana, Precio
         FROM tmp_plan;
 
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    -- Los clientes de prueba arrancan en 101: no se asume que existan 1..4.
+    SELECT COUNT(*) INTO vNumClientes FROM cliente;
 
     OPEN cur;
 
@@ -275,7 +286,13 @@ BEGIN
                 DATE_SUB(CURDATE(), INTERVAL dias DAY),
                 SEC_TO_TIME(36000 + (i % 10) * 2700)
             );
-            SET vCliente = 1 + (i % 4);
+            SET vCliente = NULL;
+            IF vNumClientes > 0 THEN
+                SET vOffset = i % vNumClientes;
+                SELECT IdCliente INTO vCliente FROM cliente
+                ORDER BY IdCliente LIMIT vOffset, 1;
+            END IF;
+            SET done = 0;
 
             INSERT INTO venta (Fecha, Total, IdCliente)
             VALUES (vFecha, 0, vCliente);
@@ -308,6 +325,8 @@ EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
 
 DROP PROCEDURE IF EXISTS sp_seed_ventas_demo;
+
+SET SQL_SAFE_UPDATES = @old_safe_updates;
 
 -- 8. Resumen final
 SELECT

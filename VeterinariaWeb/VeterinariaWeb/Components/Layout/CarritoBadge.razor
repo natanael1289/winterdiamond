@@ -1,0 +1,87 @@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using VeterinariaWeb.Services
+@implements IDisposable
+@inject CarritoService CarritoService
+@inject NavigationManager Navigation
+
+@* Enlace al carrito con la cantidad de unidades que tiene el cliente logueado *@
+<a href="/carrito"
+   class="carrito-badge-link @Clase"
+   aria-label="@EtiquetaAccesible">
+
+    <span class="carrito-badge-icono" aria-hidden="true">
+
+        <svg viewBox="0 0 24 24" width="18" height="18"
+             fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1" />
+            <circle cx="20" cy="21" r="1" />
+            <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
+        </svg>
+
+        @if (cantidad > 0)
+        {
+            <span class="carrito-badge-numero">
+                @(cantidad > 99 ? "99+" : cantidad.ToString())
+            </span>
+        }
+
+    </span>
+
+    @if (!string.IsNullOrWhiteSpace(Texto))
+    {
+        <span>@Texto</span>
+    }
+
+</a>
+
+@code {
+    [Parameter] public string? Clase { get; set; }
+    [Parameter] public string? Texto { get; set; } = "Mi carrito";
+
+    private int cantidad;
+
+    private string EtiquetaAccesible =>
+        cantidad == 1
+            ? "Mi carrito, 1 producto"
+            : $"Mi carrito, {cantidad} productos";
+
+    protected override async Task OnInitializedAsync()
+    {
+        CarritoService.CarritoCambio += AlCambiarCarrito;
+        Navigation.LocationChanged += AlNavegar;
+
+        await Refrescar();
+    }
+
+    private async Task Refrescar()
+    {
+        try
+        {
+            var carrito = await CarritoService.GetMiCarrito();
+            cantidad = carrito?.Detalles.Sum(d => d.Cantidad) ?? 0;
+        }
+        catch
+        {
+            // Si la API falla, no rompemos el header: simplemente no se muestra el número.
+            cantidad = 0;
+        }
+    }
+
+    private void AlCambiarCarrito() =>
+        _ = InvokeAsync(async () =>
+        {
+            await Refrescar();
+            StateHasChanged();
+        });
+
+    // Por si el carrito cambió en otro lado (ej. después de pagar)
+    private void AlNavegar(object? sender, LocationChangedEventArgs e) =>
+        AlCambiarCarrito();
+
+    public void Dispose()
+    {
+        CarritoService.CarritoCambio -= AlCambiarCarrito;
+        Navigation.LocationChanged -= AlNavegar;
+    }
+}

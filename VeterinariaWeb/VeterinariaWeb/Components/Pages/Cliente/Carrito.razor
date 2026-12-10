@@ -93,7 +93,8 @@
                                     </div>
                                     <div class="col-7 col-md-2">
                                         <label class="form-label" for="@($"cantidad-{detalle.IdProducto}")">Cantidad</label>
-                                        <input id="@($"cantidad-{detalle.IdProducto}")" type="number" class="form-control"
+                                        <input @key="@($"{detalle.IdProducto}-{versionCantidades}")"
+                                               id="@($"cantidad-{detalle.IdProducto}")" type="number" class="form-control"
                                                min="1" value="@detalle.Cantidad" disabled="@procesando"
                                                @onchange="(e) => CambiarCantidad(detalle.IdProducto, e.Value?.ToString())" />
                                     </div>
@@ -139,6 +140,8 @@
     private bool cargando = true;
     private bool procesando;
     private string error = string.Empty;
+    // Se incrementa para que el input vuelva a mostrar la cantidad real si la API rechaza el cambio.
+    private int versionCantidades;
 
     private bool CarritoVacio => !cargando && string.IsNullOrWhiteSpace(error)
         && (carrito == null || carrito.Detalles.Count == 0);
@@ -174,6 +177,7 @@
         if (!int.TryParse(valor, out int cantidad) || cantidad < 1)
         {
             await CargarCarrito();
+            versionCantidades++;
             error = "La cantidad debe ser mayor o igual a 1.";
             return;
         }
@@ -189,6 +193,7 @@
         catch
         {
             await CargarCarrito();
+            versionCantidades++;
             error = "No se pudo actualizar la cantidad. Verificá el stock disponible.";
         }
         finally

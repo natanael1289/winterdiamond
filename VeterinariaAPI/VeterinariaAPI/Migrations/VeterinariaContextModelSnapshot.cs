@@ -89,6 +89,34 @@ namespace VeterinariaAPI.Migrations
                     b.ToTable("categoriaproducto");
                 });
 
+            modelBuilder.Entity("VeterinariaAPI.Models.ChatMensaje", b =>
+                {
+                    b.Property<int>("IdChatMensaje")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("Contenido")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ConversacionId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Rol")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("IdChatMensaje");
+
+                    b.HasIndex(new[] { "ConversacionId" }, "IX_ChatMensaje_Conversacion");
+
+                    b.ToTable("chatmensaje");
+                });
+
             modelBuilder.Entity("VeterinariaAPI.Models.Cliente", b =>
                 {
                     b.Property<int>("IdCliente")

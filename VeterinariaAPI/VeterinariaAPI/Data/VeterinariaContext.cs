@@ -34,6 +34,8 @@ public partial class VeterinariaContext : DbContext
 
     public virtual DbSet<Cargo> Cargo { get; set; }
 
+    public virtual DbSet<ChatMensaje> ChatMensaje { get; set; }
+
     public virtual DbSet<Favorito> Favorito { get; set; }
 
     public virtual DbSet<Gasto> Gasto { get; set; }

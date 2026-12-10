@@ -29,4 +29,17 @@ public static class AdminLanding
 
         return "/";
     }
+
+    // Destino de "mi cuenta" para alguien que ya inició sesión.
+    public static string MiCuenta(ClaimsPrincipal usuario)
+    {
+        if (usuario.IsInRole("Cliente"))
+        {
+            return string.IsNullOrWhiteSpace(usuario.FindFirst("IdCliente")?.Value)
+                ? "/cliente/registro"
+                : "/cliente/inicio";
+        }
+
+        return Para(usuario);
+    }
 }

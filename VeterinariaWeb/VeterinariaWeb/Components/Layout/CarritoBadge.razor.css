@@ -1,0 +1,60 @@
+.carrito-badge-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.carrito-badge-icono {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.carrito-badge-numero {
+    position: absolute;
+    top: -11px;
+    right: -13px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+    border-radius: 999px;
+    background: #d9534f;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    box-sizing: border-box;
+    animation: carrito-badge-pop 0.25s ease-out;
+}
+
+/* Estilo cuando se usa en el header del área de cliente (sin clase global) */
+.carrito-badge-cliente {
+    min-height: 43px;
+    padding: 10px 16px;
+    border: 1px solid #dfe6dc;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #405c4d;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+    .carrito-badge-cliente:hover {
+        border-color: #416b5b;
+        background: #416b5b;
+        color: #ffffff;
+    }
+
+@keyframes carrito-badge-pop {
+    0% { transform: scale(0.4); }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}

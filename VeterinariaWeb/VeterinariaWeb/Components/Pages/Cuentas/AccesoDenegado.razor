@@ -1,0 +1,19 @@
+@page "/acceso-denegado"
+@layout PublicLayout
+@using System.Security.Claims
+@using VeterinariaWeb.Components.Layout
+
+<PageTitle>Acceso denegado | Tramana</PageTitle>
+
+<section style="max-width:560px;margin:64px auto;padding:32px;text-align:center;">
+    <h1>Acceso denegado</h1>
+    <p>No tenés permisos para acceder a esta pantalla.</p>
+    <AuthorizeView>
+        <Authorized>
+            <a class="public-login" href="@AdminLanding.MiCuenta(context.User)">Volver a mi inicio</a>
+        </Authorized>
+        <NotAuthorized>
+            <a class="public-login" href="/login">Iniciar sesión</a>
+        </NotAuthorized>
+    </AuthorizeView>
+</section>

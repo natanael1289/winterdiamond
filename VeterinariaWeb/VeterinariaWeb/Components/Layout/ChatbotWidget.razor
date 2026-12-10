@@ -1,0 +1,465 @@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using VeterinariaWeb.Models.Chat
+@using VeterinariaWeb.Services
+@implements IAsyncDisposable
+@inject ChatbotService Chatbot
+@inject IJSRuntime JS
+
+@* Pipa, la asistente virtual de Tramana (IA): botón flotante + ventana de chat *@
+<div class="pipa">
+
+    @if (abierto)
+    {
+        <section id="pipa-ventana"
+                 class="pipa-ventana"
+                 role="dialog"
+                 aria-labelledby="pipa-titulo"
+                 @onkeydown="TeclaEnVentana">
+
+            <header class="pipa-encabezado">
+                <div class="pipa-avatar" aria-hidden="true">
+                    P
+                    <span class="pipa-en-linea"></span>
+                </div>
+                <div class="pipa-titulo">
+                    <strong id="pipa-titulo">Pipa</strong>
+                    <small>Asistente de Tramana · responde con IA</small>
+                </div>
+                <button type="button"
+                        class="pipa-icono"
+                        title="Empezar una conversación nueva"
+                        aria-label="Empezar una conversación nueva"
+                        disabled="@enviando"
+                        @onclick="NuevaConversacion">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M20 11a8 8 0 1 0-2.34 5.66" />
+                        <path d="M20 4v7h-7" />
+                    </svg>
+                </button>
+                <button type="button"
+                        class="pipa-icono"
+                        title="Cerrar"
+                        aria-label="Cerrar asistente"
+                        @onclick="Cerrar">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                </button>
+            </header>
+
+            <div class="pipa-mensajes" @ref="contenedorMensajes" aria-live="polite" aria-relevant="additions text">
+
+                <div class="pipa-fila pipa-fila-asistente">
+                    <span class="pipa-mini-avatar" aria-hidden="true">P</span>
+                    <div class="pipa-burbuja pipa-asistente">
+                        <span class="pipa-texto">¡Hola! Soy Pipa, la asistente virtual de Tramana 🐾 Te ayudo con servicios, precios, vacunas, productos y turnos. ¿En qué te doy una mano?</span>
+                        <time class="pipa-hora">@inicio.ToString("HH:mm")</time>
+                    </div>
+                </div>
+
+                @foreach (var m in mensajes)
+                {
+                    var esUsuario = m.Rol == "user";
+                    <div class="pipa-fila @(esUsuario ? "pipa-fila-usuario" : "pipa-fila-asistente")">
+                        @if (!esUsuario)
+                        {
+                            <span class="pipa-mini-avatar" aria-hidden="true">P</span>
+                        }
+                        <div class="pipa-burbuja @(esUsuario ? "pipa-usuario" : "pipa-asistente")">
+                            <span class="visually-hidden">@(esUsuario ? "Vos:" : "Pipa:")</span>
+                            <span class="pipa-texto">@m.Contenido</span>
+                            <time class="pipa-hora">@m.Fecha.ToString("HH:mm")</time>
+                        </div>
+                    </div>
+                }
+
+                @if (enviando)
+                {
+                    <div class="pipa-fila pipa-fila-asistente">
+                        <span class="pipa-mini-avatar" aria-hidden="true">P</span>
+                        <div class="pipa-burbuja pipa-asistente pipa-escribiendo">
+                            <span class="pipa-punto" aria-hidden="true"></span>
+                            <span class="pipa-punto" aria-hidden="true"></span>
+                            <span class="pipa-punto" aria-hidden="true"></span>
+                            <span class="visually-hidden">Pipa está escribiendo…</span>
+                        </div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(error))
+                {
+                    <div class="pipa-error">
+                        <span>@error</span>
+                        @if (ultimoFallido is not null)
+                        {
+                            <button type="button" class="pipa-reintentar" @onclick="Reintentar">Reintentar</button>
+                        }
+                    </div>
+                }
+            </div>
+
+            @if (mensajes.Count == 0)
+            {
+                <div class="pipa-sugerencias" role="group" aria-label="Preguntas sugeridas">
+                    @foreach (var s in sugerencias)
+                    {
+                        <button type="button" @onclick="() => Enviar(s.Pregunta)" disabled="@enviando">@s.Texto</button>
+                    }
+                </div>
+            }
+
+            <form class="pipa-formulario" @onsubmit="() => Enviar(texto)" @onsubmit:preventDefault>
+                <textarea rows="1"
+                          placeholder="Escribile a Pipa…"
+                          maxlength="1000"
+                          aria-label="Mensaje para Pipa"
+                          @ref="entrada"
+                          @bind="texto"
+                          @bind:event="oninput"></textarea>
+                <button type="submit"
+                        class="pipa-enviar"
+                        aria-label="Enviar mensaje"
+                        title="Enviar mensaje"
+                        disabled="@(enviando || string.IsNullOrWhiteSpace(texto))">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M4 12l16-8-6 16-2.5-6.5z" />
+                        <path d="M11.5 13.5L20 4" />
+                    </svg>
+                </button>
+            </form>
+
+            <small class="pipa-aviso">
+                Pipa da información orientativa. Ante síntomas o urgencias, consultá con un veterinario.
+            </small>
+        </section>
+    }
+
+    @if (mostrarBurbuja && !abierto)
+    {
+        <div class="pipa-invitacion" role="status">
+            <button type="button" class="pipa-invitacion-texto" @onclick="Alternar">¿Dudas? Preguntale a Pipa</button>
+            <button type="button" class="pipa-invitacion-cerrar" aria-label="Cerrar aviso" @onclick="CerrarBurbuja">✕</button>
+        </div>
+    }
+
+    <button type="button"
+            class="pipa-boton @(abierto ? "pipa-boton-abierto" : "")"
+            @ref="botonFlotante"
+            @onclick="Alternar"
+            aria-label="@(abierto ? "Cerrar asistente Pipa" : "Abrir asistente Pipa")"
+            aria-expanded="@(abierto ? "true" : "false")"
+            aria-controls="pipa-ventana">
+        @if (abierto)
+        {
+            <svg class="pipa-boton-cerrar" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+        }
+        else
+        {
+            <svg class="pipa-huella" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <ellipse cx="5.6" cy="10.4" rx="2.1" ry="2.6" transform="rotate(-18 5.6 10.4)" />
+                <ellipse cx="9.6" cy="5.9" rx="2.1" ry="2.7" transform="rotate(-6 9.6 5.9)" />
+                <ellipse cx="14.4" cy="5.9" rx="2.1" ry="2.7" transform="rotate(6 14.4 5.9)" />
+                <ellipse cx="18.4" cy="10.4" rx="2.1" ry="2.6" transform="rotate(18 18.4 10.4)" />
+                <path d="M12 11.2c-2.7 0-5.8 3.4-5.8 5.9 0 1.7 1.3 2.6 2.8 2.6 1.2 0 1.9-.6 3-.6s1.8.6 3 .6c1.5 0 2.8-.9 2.8-2.6 0-2.5-3.1-5.9-5.8-5.9z" />
+            </svg>
+        }
+    </button>
+</div>
+
+@code {
+    private const string ClaveConversacion = "tramana-chat-id";
+    private const string ClaveBurbuja = "tramana-pipa-invitacion-vista";
+
+    private record Sugerencia(string Texto, string Pregunta);
+
+    private static readonly Sugerencia[] sugerencias =
+    {
+        new("Servicios y precios", "¿Qué servicios ofrecen y cuánto salen?"),
+        new("¿Qué vacunas tienen?", "¿Qué vacunas tienen?"),
+        new("¿Cómo saco un turno?", "¿Cómo saco un turno?"),
+        new("Productos disponibles", "¿Qué productos tienen disponibles?")
+    };
+
+    private readonly DateTime inicio = DateTime.Now;
+    private readonly CancellationTokenSource cts = new();
+
+    private IJSObjectReference? modulo;
+    private DotNetObjectReference<ChatbotWidget>? referencia;
+    private bool desechado;
+
+    private bool abierto;
+    private bool enviando;
+    private bool historialCargado;
+    private bool mostrarBurbuja;
+    private string texto = string.Empty;
+    private string? error;
+    private string? ultimoFallido; // último mensaje que no se pudo enviar (para "Reintentar")
+    private Guid? conversacionId;
+    private List<ChatMensajeDTO> mensajes = new();
+
+    // Tareas de JS pendientes para el próximo render
+    private bool iniciarEntrada;
+    private bool reajustarEntrada;
+    private bool enfocarEntrada;
+    private bool enfocarBoton;
+    private bool desplazar;
+
+    private ElementReference contenedorMensajes;
+    private ElementReference entrada;
+    private ElementReference botonFlotante;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            if (firstRender)
+                await IniciarAsync();
+
+            if (modulo is null || desechado)
+                return;
+
+            if (abierto && iniciarEntrada)
+            {
+                iniciarEntrada = false;
+                await modulo.InvokeVoidAsync("iniciarEntrada", entrada, referencia);
+            }
+
+            if (abierto && reajustarEntrada)
+            {
+                reajustarEntrada = false;
+                await modulo.InvokeVoidAsync("autoajustar", entrada);
+            }
+
+            if (abierto && desplazar)
+            {
+                desplazar = false;
+                await modulo.InvokeVoidAsync("scrollAlFinal", contenedorMensajes, true);
+            }
+
+            if (abierto && enfocarEntrada)
+            {
+                enfocarEntrada = false;
+                await modulo.InvokeVoidAsync("enfocar", entrada);
+            }
+
+            if (!abierto && enfocarBoton)
+            {
+                enfocarBoton = false;
+                await modulo.InvokeVoidAsync("enfocar", botonFlotante);
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // El usuario cerró la pestaña: no hay nada más que hacer
+        }
+        catch (TaskCanceledException)
+        {
+        }
+        catch (JSException)
+        {
+            // Si el módulo JS no carga, el chat sigue funcionando sin scroll/foco automáticos
+        }
+    }
+
+    private async Task IniciarAsync()
+    {
+        modulo = await JS.InvokeAsync<IJSObjectReference>("import", "./js/chatbot.js");
+        referencia = DotNetObjectReference.Create(this);
+
+        // Recuperar la conversación guardada en el navegador
+        var guardado = await modulo.InvokeAsync<string?>("leer", ClaveConversacion);
+        if (Guid.TryParse(guardado, out var id))
+            conversacionId = id;
+
+        // Invitación del botón flotante: solo la primera vez que se visita la web
+        var invitacionVista = await modulo.InvokeAsync<string?>("leer", ClaveBurbuja);
+        if (invitacionVista is null && !abierto)
+        {
+            mostrarBurbuja = true;
+            await modulo.InvokeVoidAsync("guardar", ClaveBurbuja, "1");
+            _ = OcultarBurbujaLuegoAsync();
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task OcultarBurbujaLuegoAsync()
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(8), cts.Token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        if (desechado || !mostrarBurbuja)
+            return;
+
+        await InvokeAsync(() =>
+        {
+            mostrarBurbuja = false;
+            StateHasChanged();
+        });
+    }
+
+    private void CerrarBurbuja() => mostrarBurbuja = false;
+
+    private async Task Alternar()
+    {
+        if (abierto)
+        {
+            Cerrar();
+            return;
+        }
+
+        abierto = true;
+        mostrarBurbuja = false;
+        iniciarEntrada = true;
+        enfocarEntrada = true;
+        desplazar = true;
+
+        if (!historialCargado && conversacionId.HasValue)
+        {
+            historialCargado = true;
+            mensajes = await Chatbot.Historial(conversacionId.Value);
+            desplazar = true;
+        }
+    }
+
+    private void Cerrar()
+    {
+        abierto = false;
+        enfocarBoton = true;
+    }
+
+    private void TeclaEnVentana(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+            Cerrar();
+    }
+
+    // Lo llama chatbot.js cuando se aprieta Enter (sin Shift) en el textarea
+    [JSInvokable]
+    public Task EnviarDesdeTeclado(string? valor) => InvokeAsync(() =>
+    {
+        texto = valor ?? string.Empty;
+        return Enviar(texto);
+    });
+
+    private Task Enviar(string? mensaje) => EnviarInternoAsync(mensaje, nuevaBurbuja: true);
+
+    // Reenvía el último mensaje fallido sin duplicar la burbuja del usuario
+    private Task Reintentar() =>
+        ultimoFallido is null ? Task.CompletedTask : EnviarInternoAsync(ultimoFallido, nuevaBurbuja: false);
+
+    private async Task EnviarInternoAsync(string? mensaje, bool nuevaBurbuja)
+    {
+        mensaje = mensaje?.Trim();
+
+        if (string.IsNullOrWhiteSpace(mensaje) || enviando)
+            return;
+
+        if (mensaje.Length > 1000)
+            mensaje = mensaje[..1000];
+
+        error = null;
+        ultimoFallido = null;
+        enviando = true;
+
+        if (nuevaBurbuja)
+        {
+            texto = string.Empty;
+            reajustarEntrada = true;
+            mensajes.Add(new ChatMensajeDTO { Rol = "user", Contenido = mensaje, Fecha = DateTime.Now });
+        }
+
+        desplazar = true;
+        enfocarEntrada = true;
+        StateHasChanged();
+
+        try
+        {
+            var respuesta = await Chatbot.Enviar(conversacionId, mensaje);
+
+            if (conversacionId != respuesta.ConversacionId)
+            {
+                conversacionId = respuesta.ConversacionId;
+                if (modulo is not null && !desechado)
+                    await modulo.InvokeVoidAsync("guardar", ClaveConversacion, conversacionId.ToString());
+            }
+
+            mensajes.Add(new ChatMensajeDTO
+            {
+                Rol = "assistant",
+                Contenido = respuesta.Respuesta,
+                Fecha = DateTime.Now
+            });
+        }
+        catch (ChatbotException ex)
+        {
+            error = ex.Message;
+            ultimoFallido = mensaje;
+        }
+        catch (JSDisconnectedException)
+        {
+            // La respuesta llegó pero la pestaña ya se cerró
+        }
+        catch (Exception)
+        {
+            error = ChatbotService.MensajeTrabado;
+            ultimoFallido = mensaje;
+        }
+        finally
+        {
+            enviando = false;
+            desplazar = true;
+            if (!desechado)
+                StateHasChanged();
+        }
+    }
+
+    private async Task NuevaConversacion()
+    {
+        if (enviando)
+            return;
+
+        conversacionId = null;
+        historialCargado = true;
+        mensajes.Clear();
+        error = null;
+        ultimoFallido = null;
+        enfocarEntrada = true;
+
+        try
+        {
+            if (modulo is not null)
+                await modulo.InvokeVoidAsync("borrar", ClaveConversacion);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        desechado = true;
+        cts.Cancel();
+        cts.Dispose();
+        referencia?.Dispose();
+
+        if (modulo is not null)
+        {
+            try
+            {
+                await modulo.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+    }
+}

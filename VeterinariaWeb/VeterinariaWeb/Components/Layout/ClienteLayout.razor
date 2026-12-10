@@ -69,6 +69,11 @@
 
                     </div>
 
+                    @if (usuario.User.IsInRole("Cliente"))
+                    {
+                        <CarritoBadge Clase="carrito-badge-cliente" />
+                    }
+
                     <span class="cliente-header-separador"></span>
 
                     <a href="/auth/logout" class="cliente-logout">
@@ -96,6 +101,9 @@
     <main class="cliente-main">
         @Body
     </main>
+
+    @* Asistente virtual con IA *@
+    <ChatbotWidget />
 
 
     <footer class="cliente-footer">
