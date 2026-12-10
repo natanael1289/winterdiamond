@@ -13,14 +13,12 @@ public class CarritoService
         _api = api;
     }
 
-    // Obtener el carrito del cliente autenticado.
     public async Task<CarritoResponseDTO?> GetMiCarrito()
     {
         return await _api.GetFromJsonAsync<CarritoResponseDTO>(
             "api/Carrito/mio");
     }
 
-    // Agregar un producto al carrito.
     public async Task<DetalleCarritoResponseDTO?> AgregarProducto(
         DetalleCarritoClienteCreateDTO dto)
     {
@@ -37,7 +35,6 @@ public class CarritoService
             .ReadFromJsonAsync<DetalleCarritoResponseDTO>();
     }
 
-    // Actualizar la cantidad de un producto.
     public async Task<DetalleCarritoResponseDTO?> ActualizarCantidad(
         int idProducto, DetalleCarritoCantidadDTO dto)
     {
@@ -54,7 +51,6 @@ public class CarritoService
             .ReadFromJsonAsync<DetalleCarritoResponseDTO>();
     }
 
-    // Eliminar un producto del carrito.
     public async Task EliminarProducto(int idProducto)
     {
         var response = await _api.DeleteAsync(

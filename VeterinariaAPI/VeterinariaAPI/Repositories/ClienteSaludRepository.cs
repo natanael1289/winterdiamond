@@ -8,7 +8,6 @@ using VeterinariaAPI.Models;
 
 namespace VeterinariaAPI.Repositories;
 
-// Consultas del portal: el filtro de titularidad se ejecuta en la base de datos.
 public class ClienteSaludRepository
 {
     private readonly VeterinariaContext _context;
@@ -96,11 +95,9 @@ public class ClienteSaludRepository
             .Where(r => r.IdReceta == idReceta &&
                 r.IdConsultaNavigation.IdMascotaNavigation.IdCliente == idCliente);
 
-        // Una receta ajena y una inexistente reciben el mismo resultado.
         if (!await propias.AnyAsync())
             return null;
 
-        // Se vuelve a filtrar por titularidad también al leer los medicamentos.
         return await (from d in _context.Detallereceta.AsNoTracking()
                       join r in propias on d.IdReceta equals r.IdReceta
                       orderby d.IdDetalleReceta
@@ -126,7 +123,6 @@ public class ClienteSaludRepository
     public Task<bool> ExisteServicio(int id) =>
         _context.Servicio.AnyAsync(s => s.IdServicio == id);
 
-    // Catálogos mínimos: no se exponen documentos, teléfonos ni otros datos de empleados.
     public Task<List<OpcionTurnoDTO>> GetVeterinarios() =>
         _context.Veterinario.AsNoTracking()
             .Select(v => new OpcionTurnoDTO

@@ -1,0 +1,246 @@
+@page "/checkout/directo"
+@rendermode InteractiveServer
+@layout PublicLayout
+
+@using Microsoft.AspNetCore.Authorization
+@using VeterinariaWeb.Models.Producto
+@using VeterinariaWeb.Models.Pago
+@using VeterinariaWeb.Services
+
+@attribute [Authorize(Roles = "Cliente")]
+
+@inject ProductoService ProductoService
+@inject PagoService PagoService
+@inject CheckoutTokenService CheckoutTokenService
+@inject NavigationManager Navigation
+
+<PageTitle>Finalizar compra | Tramana</PageTitle>
+
+<div class="container py-5">
+    <div class="mb-4">
+        <a href="/productos" class="text-decoration-none">
+            ← Volver al catálogo
+        </a>
+        <h2 class="mt-3">Finalizar compra</h2>
+        <p class="text-muted">
+            Revisá el producto antes de confirmar tu compra.
+        </p>
+    </div>
+
+    @if (cargando)
+    {
+        <p>Cargando resumen de compra...</p>
+    }
+    else if (!string.IsNullOrWhiteSpace(error))
+    {
+        <div class="card border-0 shadow-sm p-4 text-center">
+            <h4>No pudimos preparar tu compra</h4>
+            <p class="text-muted">
+                @error
+            </p>
+            <button class="btn btn-primary"
+                    @onclick="VolverCatalogo">
+                Ir al catálogo
+            </button>
+        </div>
+    }
+    else if (producto != null)
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="mb-4">Producto seleccionado</h5>
+
+                        <div class="d-flex align-items-center gap-3">
+                            @if (!string.IsNullOrWhiteSpace(producto.ImageUrl))
+                            {
+                                <img src="@producto.ImageUrl"
+                                     alt="@producto.Nombre"
+                                     style="width:90px;height:90px;
+                                object-fit:cover;
+                                border-radius:10px;" />
+                            }
+
+                            <div class="flex-grow-1">
+                                <strong>@producto.Nombre</strong>
+                                <div class="text-muted">
+                                    Cantidad: @cantidad
+                                </div>
+                                <div class="text-muted">
+                                    Precio unitario:
+                                    $@producto.PrecioVenta.ToString("N2")
+                                </div>
+                            </div>
+
+                            <strong>
+                                $@Subtotal.ToString("N2")
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="mb-4">Resumen de compra</h5>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between mb-4">
+                            <strong>Total</strong>
+                            <strong class="fs-4">
+                                $@Subtotal.ToString("N2")
+                            </strong>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(errorPago))
+                        {
+                            <div class="alert alert-danger">
+                                @errorPago
+                            </div>
+                        }
+
+                        <button class="btn btn-primary w-100"
+                                @onclick="PagarConMercadoPago"
+                                disabled="@procesando">
+                            @(procesando
+                                ? "Redirigiendo a Mercado Pago..."
+                                : "Pagar con Mercado Pago")
+                        </button>
+
+                        <p class="text-muted small mt-3 mb-0">
+                            Serás redirigido a Mercado Pago para completar el
+                            pago de forma segura. Al aprobarse, se registrará
+                            la venta y se actualizará el stock.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "token")]
+    public string? Token { get; set; }
+
+    private ProductoCatalogoDTO? producto;
+    private int idProducto;
+    private int cantidad = 1;
+    private bool cargando = true;
+    private bool procesando;
+    private string? error;
+    private string? errorPago;
+
+    private decimal Subtotal =>
+        producto == null ? 0 : producto.PrecioVenta * cantidad;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var datos = CheckoutTokenService.Leer(Token);
+
+        if (datos == null)
+        {
+            error = "El enlace de compra no es válido o venció. " +
+                    "Volvé al catálogo e intentá nuevamente.";
+            cargando = false;
+            return;
+        }
+
+        idProducto = datos.IdProducto;
+        cantidad = datos.Cantidad;
+
+        await CargarProducto();
+    }
+
+    private async Task CargarProducto()
+    {
+        if (idProducto <= 0)
+        {
+            error = "El enlace no contiene un producto válido.";
+            cargando = false;
+            return;
+        }
+
+        if (cantidad <= 0)
+        {
+            error = "La cantidad seleccionada no es válida.";
+            cargando = false;
+            return;
+        }
+
+        try
+        {
+            producto = await ProductoService.GetByIdPublico(idProducto);
+
+            if (producto == null)
+            {
+                error = "El producto seleccionado no existe o ya no está disponible.";
+                return;
+            }
+
+            if (!producto.Disponible || producto.Stock <= 0)
+            {
+                error = "El producto seleccionado no está disponible para comprar.";
+                return;
+            }
+
+            if (cantidad > producto.Stock)
+            {
+                error = $"No hay stock suficiente de {producto.Nombre}. " +
+                        $"Stock disponible: {producto.Stock}.";
+                producto = null;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = "El producto seleccionado no existe o ya no está disponible.";
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task PagarConMercadoPago()
+    {
+        if (procesando || producto == null || cantidad <= 0)
+            return;
+
+        procesando = true;
+        errorPago = null;
+
+        try
+        {
+            var pago = await PagoService.CrearPagoDirecto(
+                producto.IdProducto, cantidad);
+
+            if (pago == null || string.IsNullOrWhiteSpace(pago.Url))
+            {
+                errorPago = "No se pudo obtener la URL de pago de Mercado Pago.";
+                return;
+            }
+
+            Navigation.NavigateTo(pago.Url, forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            errorPago = ex.Message;
+        }
+        finally
+        {
+            procesando = false;
+        }
+    }
+
+    private void VolverCatalogo()
+    {
+        Navigation.NavigateTo("/productos");
+    }
+}

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.DetalleReceta;
@@ -8,7 +8,7 @@ namespace VeterinariaAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize] // Exige que cualquier petición tenga un token JWT válido por defecto
+    [Authorize]
     public class DetalleRecetaController : ControllerBase
     {
         private readonly DetalleRecetaService _service;
@@ -18,7 +18,6 @@ namespace VeterinariaAPI.Controllers
             _service = service;
         }
 
-        // Ver todos los detalles de receta: Veterinarios, Administradores y Recepcionistas
         [HttpGet]
         [Authorize(Roles = "Veterinario, Administrador, Recepcionista")]
         public ActionResult<List<DetalleRecetaResponseDTO>> GetAll()
@@ -26,7 +25,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(_service.GetAll());
         }
 
-        // Ver un detalle de receta por ID
         [HttpGet("{id}")]
         [Authorize(Roles = "Veterinario, Administrador, Recepcionista")]
         public ActionResult<DetalleRecetaResponseDTO> GetById(int id)
@@ -39,11 +37,10 @@ namespace VeterinariaAPI.Controllers
             return Ok(detalle);
         }
 
-        // Crear un detalle de receta: Exclusivo para Veterinarios y Administradores
         [HttpPost]
         [Authorize(Roles = "Veterinario, Administrador")]
         public ActionResult<DetalleRecetaResponseDTO> Create(
-            [FromBody] DetalleRecetaCreateDTO dto) // <-- Se añade [FromBody] explícitamente
+            [FromBody] DetalleRecetaCreateDTO dto)
         {
             if (!_service.ReferenciasValidas(dto.IdProducto))
             {
@@ -62,7 +59,6 @@ namespace VeterinariaAPI.Controllers
             );
         }
 
-        // Actualizar un detalle de receta: Exclusivo para Veterinarios y Administradores
         [HttpPut("{id}")]
         [Authorize(Roles = "Veterinario, Administrador")]
         public ActionResult<DetalleRecetaResponseDTO> Update(
@@ -87,7 +83,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(detalle);
         }
 
-        // Eliminar un detalle de receta: Reservado estrictamente para el Administrador
         [HttpDelete("{id}")]
         [Authorize(Roles = "Administrador")]
         public IActionResult Delete(int id)

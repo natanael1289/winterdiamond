@@ -26,7 +26,6 @@ namespace VeterinariaAPI.Controllers
             _uploadService = uploadService;
         }
 
-        // Listado general: solo personal autorizado.
         [HttpGet]
         [Authorize(Roles = "Veterinario, Recepcionista, Administrador")]
         public async Task<IActionResult> GetAll()
@@ -35,7 +34,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(mascotas);
         }
 
-        // Consultar una mascota: el cliente solo puede consultar las propias.
         [HttpGet("{id}")]
         [Authorize(Roles = "Cliente, Veterinario, Recepcionista, Administrador")]
         public async Task<IActionResult> GetById(int id)
@@ -45,7 +43,6 @@ namespace VeterinariaAPI.Controllers
             if (mascota == null)
                 return NotFound("No se encontró la mascota.");
 
-            // SEGURIDAD: identificar al cliente a partir del JWT.
             if (User.IsInRole("Cliente"))
             {
                 var claim = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -55,7 +52,6 @@ namespace VeterinariaAPI.Controllers
 
                 var cliente = await _clienteService.GetForUser(userId);
 
-                // No revelar información de mascotas de otros clientes.
                 if (cliente == null || mascota.IdCliente != cliente.IdCliente)
                     return NotFound("No se encontró la mascota.");
             }
@@ -63,7 +59,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(mascota);
         }
 
-        // Registrar mascotas desde el panel administrativo.
         [HttpPost]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Create([FromBody] MascotaCreateDTO dto)
@@ -80,7 +75,6 @@ namespace VeterinariaAPI.Controllers
             );
         }
 
-        // Registrar una mascota propia desde el portal del cliente.
         [HttpPost("mi-mascota")]
         [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> CreateMyPet(
@@ -111,7 +105,6 @@ namespace VeterinariaAPI.Controllers
                 Peso = dto.Peso,
                 Observaciones = dto.Observaciones,
 
-                // El propietario se determina en el servidor, no en el formulario.
                 IdCliente = cliente.IdCliente
             };
 
@@ -127,8 +120,6 @@ namespace VeterinariaAPI.Controllers
             );
         }
 
-        // SEGURIDAD: la edición general queda reservada al personal.
-        // Evita que un cliente modifique una mascota ajena o reasigne su titularidad.
         [HttpPut("{id}")]
         [Authorize(Roles = "Veterinario, Recepcionista, Administrador")]
         public async Task<IActionResult> Update(int id, [FromBody] MascotaUpdateDTO dto)
@@ -141,8 +132,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(mascota);
         }
 
-        // Editar únicamente los datos de una mascota propia.
-        // El DTO no recibe IdCliente ni campos de titularidad.
         [HttpPut("mi-mascota/{id:int}")]
         [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> UpdateMyPet(
@@ -163,7 +152,6 @@ namespace VeterinariaAPI.Controllers
             return NoContent();
         }
 
-        // Subir fotografía: el cliente solo puede subir imágenes de sus mascotas.
         [HttpPost("{id:int}/imagen")]
         [Consumes("multipart/form-data")]
         [Authorize(Roles = "Cliente, Veterinario, Recepcionista, Administrador")]
@@ -185,7 +173,6 @@ namespace VeterinariaAPI.Controllers
 
                 var cliente = await _clienteService.GetForUser(userId);
 
-                // Misma respuesta para mascotas inexistentes o ajenas.
                 if (cliente == null || mascota.IdCliente != cliente.IdCliente)
                     return NotFound("No se encontró la mascota.");
             }
@@ -246,7 +233,6 @@ namespace VeterinariaAPI.Controllers
             }
         }
 
-        // Listar solamente las mascotas asociadas al cliente autenticado.
         [HttpGet("mis-mascotas")]
         [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> GetMyPets()
@@ -271,7 +257,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(mascotas);
         }
 
-        // Eliminar mascotas: solo recepción y administración.
         [HttpDelete("{id}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Delete(int id)

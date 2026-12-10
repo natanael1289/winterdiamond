@@ -1,5 +1,3 @@
-﻿/* TRAMANA | Servicios veterinarios — versión profesional 10
-   Ubicación: wwwroot/servicios.css */
 .servicio-pagina {
     --sv-fondo: #f8f3eb;
     --sv-blanco: #fffdf9;
@@ -17,7 +15,6 @@
         box-sizing: border-box;
     }
 
-    /* 1. Portada: fotografía a la derecha, texto legible a la izquierda */
     .servicio-pagina .servicio-hero {
         position: relative;
         isolation: isolate;
@@ -122,7 +119,6 @@
         outline-offset: 3px;
     }
 
-    /* 2. Encabezados y ritmo visual */
     .servicio-pagina .servicio-informacion,
     .servicio-pagina .servicio-alertas,
     .servicio-pagina .servicio-pasos,
@@ -162,7 +158,6 @@
         text-align: center;
     }
 
-    /* 3. Tarjetas: tres columnas reales, con alturas uniformes */
     .servicio-pagina .servicio-tarjetas,
     .servicio-pagina .servicio-alertas-grid,
     .servicio-pagina .servicio-pasos-grid {
@@ -239,7 +234,6 @@
         color: var(--sv-texto);
     }
 
-    /* 4. Aviso de urgencia: contraste y lectura sencilla */
     .servicio-pagina .servicio-aviso {
         max-width: 1180px;
         margin: 24px auto 0;
@@ -264,7 +258,6 @@
             line-height: 1.65;
         }
 
-    /* 5. Prestaciones: imagen y listado */
     .servicio-pagina .servicio-prestaciones {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -322,7 +315,6 @@
                 font-weight: 800;
             }
 
-    /* 6. Pasos: cuatro tarjetas en escritorio */
     .servicio-pagina .servicio-pasos-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
@@ -346,7 +338,6 @@
         font-weight: 800;
     }
 
-    /* 7. Preguntas frecuentes: desplegables nativos */
     .servicio-pagina .servicio-faq-contenedor {
         max-width: 850px;
         margin: 0 auto;
@@ -413,7 +404,6 @@
             display: none;
         }
 
-    /* 8. Cierre institucional */
     .servicio-pagina .servicio-contacto {
         position: relative;
         isolation: isolate;
@@ -457,7 +447,6 @@
         gap: 14px;
     }
 
-/* 9. Adaptación a tablets y celulares */
 @media (max-width: 1024px) {
     .servicio-pagina .servicio-hero {
         min-height: 490px;
@@ -550,14 +539,9 @@
         transform: none;
     }
 }
-/* FIN TRAMANA — CSS COMPLETO V10 */
 
 
-/* =========================================
-   SERVICIO DE VACUNACIÓN
-========================================= */
 
-/* Fotografía de la portada */
 
 .servicio-pagina .vacunacion-hero::before {
     content: "";
@@ -570,7 +554,6 @@
     background-repeat: no-repeat;
 }
 
-/* Fotografía de la sección de cuidados */
 
 .servicio-pagina.vacunacion-pagina .servicio-prestaciones-imagen {
     background-image: url('/images/servicios/Veterinario-cuidados.png');
@@ -579,7 +562,6 @@
     background-repeat: no-repeat;
 }
 
-/* Adaptación para celulares */
 
 @media (max-width: 768px) {
 
@@ -595,5 +577,3 @@
         background: var(--sv-beige) url('/images/servicios/Vacunacion.png') center / cover no-repeat;
     }
 }
-
-/* FIN ESTILOS DE VACUNACIÓN */

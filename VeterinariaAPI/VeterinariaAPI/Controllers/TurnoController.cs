@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization; // <-- Asegúrate de incluir este using para [Authorize]
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Turno;
@@ -8,7 +8,7 @@ namespace VeterinariaAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize] // Opcional pero recomendado: exige que cualquier petición tenga un token válido por defecto
+    [Authorize]
     public class TurnoController : ControllerBase
     {
         private readonly TurnoService _service;
@@ -18,7 +18,6 @@ namespace VeterinariaAPI.Controllers
             _service = service;
         }
 
-        // Permitir ver todos los turnos a Veterinarios, Recepcionistas y Administradores
         [HttpGet]
         [Authorize(Roles = "Veterinario, Recepcionista, Administrador")]
         public async Task<IActionResult> GetAll()
@@ -27,7 +26,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(turnos);
         }
 
-        // Ver detalle de un turno específico
         [HttpGet("{id}")]
         [Authorize(Roles = "Veterinario, Recepcionista, Administrador")]
         public async Task<IActionResult> GetById(int id)
@@ -40,7 +38,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(turno);
         }
 
-        // Crear un turno: Solo Recepcionistas y Administradores
         [HttpPost]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Create([FromBody] TurnoCreateDTO dto)
@@ -59,12 +56,11 @@ namespace VeterinariaAPI.Controllers
             );
         }
 
-        // Actualizar un turno: También reservado para Recepción y Administradores (o Veterinarios si cambian estados médicos)
         [HttpPut("{id}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Update(
             int id,
-            [FromBody] TurnoUpdateDTO dto) // Buena práctica añadir [FromBody] explícitamente
+            [FromBody] TurnoUpdateDTO dto)
         {
             var turno = await _service.Update(id, dto);
 
@@ -76,7 +72,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(turno);
         }
 
-        // Confirmar un turno solicitado por el cliente.
         [HttpPut("{id}/confirmar")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Confirmar(int id)
@@ -91,7 +86,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(turno);
         }
 
-        // Eliminar un turno: Generalmente una tarea exclusiva del Administrador o Recepcionista con permisos altos
         [HttpDelete("{id}")]
         [Authorize(Roles = "Administrador, Recepcionista")]
         public async Task<IActionResult> Delete(int id)

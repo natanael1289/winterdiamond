@@ -13,17 +13,13 @@ Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Diagnóstico temporal de EF Core: permite identificar la sentencia que queda esperando.
-// Los valores de parámetros solo se habilitan en desarrollo.
 builder.Logging.AddFilter(
     "Microsoft.EntityFrameworkCore.Database.Command",
     LogLevel.Information);
 
-// 1. Servicios básicos y controladores
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
-// 2. Configuración de JWT (Autenticación)
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("Falta configurar Jwt:Key.");
 
@@ -47,7 +43,6 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-// 3. Cadena de conexión y DbContext
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection");
 
@@ -70,7 +65,6 @@ builder.Services.AddDbContext<VeterinariaContext>(options =>
     }
 });
 
-// 4. Inyección de dependencias (Repositorios y Servicios)
 builder.Services.AddScoped<ClienteRepository>();
 builder.Services.AddScoped<ClienteService>();
 
@@ -154,25 +148,20 @@ builder.Services.AddScoped<UsuarioService>();
 
 builder.Services.AddHttpClient<UploadthingService>();
 
-// Mercado Pago
 builder.Services.AddHttpClient<MercadoPagoService>();
 builder.Services.AddScoped<PagoRepository>();
 builder.Services.AddScoped<PagoService>();
 
-// Portal de salud del cliente
 
 builder.Services.AddScoped<ClienteSaludRepository>();
 builder.Services.AddScoped<ClienteSaludService>();
 
-// Empleados
 builder.Services.AddScoped<EmpleadoRepository>();
 builder.Services.AddScoped<EmpleadoService>();
 
-// Cargos - NUEVO
 builder.Services.AddScoped<CargoRepository>();
 builder.Services.AddScoped<CargoService>();
 
-// Veterinarios
 builder.Services.AddScoped<VeterinarioRepository>();
 builder.Services.AddScoped<VeterinarioService>();
 
@@ -180,10 +169,8 @@ builder.Services.AddScoped<VeterinarioService>();
 
 
 
-// --- CONSTRUCCIÓN DE LA APLICACIÓN ---
 var app = builder.Build();
 
-// 5. Configuración del pipeline HTTP (Middlewares)
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();

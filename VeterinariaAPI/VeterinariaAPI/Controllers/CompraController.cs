@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Compra;
@@ -8,7 +8,7 @@ namespace VeterinariaAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize] // Exige que cualquier petición tenga un token JWT válido por defecto
+    [Authorize]
     public class CompraController : ControllerBase
     {
         private readonly CompraService _service;
@@ -18,7 +18,6 @@ namespace VeterinariaAPI.Controllers
             _service = service;
         }
 
-        // Ver todas las compras: Tarea interna para Recepcionistas y Administradores
         [HttpGet]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<ActionResult<List<CompraResponseDTO>>> GetAll()
@@ -27,7 +26,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(compras);
         }
 
-        // Ver una compra por ID
         [HttpGet("{id}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<ActionResult<CompraResponseDTO>> GetById(int id)
@@ -40,7 +38,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(compra);
         }
 
-        // Registrar una compra a un proveedor: Permitido para Recepcionistas y Administradores
 
         [HttpPost]
         [Authorize(Roles = "Recepcionista, Administrador")]
@@ -58,7 +55,6 @@ namespace VeterinariaAPI.Controllers
                 compra);
         }
 
-        // Reposición asistida: crea la compra, los detalles y suma el stock.
         [HttpPost("reposicion")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<ActionResult<CompraResponseDTO>> Reposicion(
@@ -77,11 +73,10 @@ namespace VeterinariaAPI.Controllers
         }
 
 
-        // Actualizar una compra: Exclusivo para Recepcionistas y Administradores
         [HttpPut("{id}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<ActionResult<CompraResponseDTO>> Update(
-            int id, [FromBody] CompraUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
+            int id, [FromBody] CompraUpdateDTO dto)
         {
             var compra = await _service.Update(id, dto);
 
@@ -92,7 +87,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(compra);
         }
 
-        // Eliminar o anular una compra: Reservado estrictamente para el Administrador por seguridad financiera y fiscal
         [HttpDelete("{id}")]
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Delete(int id)

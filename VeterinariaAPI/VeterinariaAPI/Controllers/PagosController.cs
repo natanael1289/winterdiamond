@@ -53,6 +53,40 @@ namespace VeterinariaAPI.Controllers
             }
         }
 
+        [HttpPost("directo")]
+        [Authorize(Roles = "Cliente")]
+        public async Task<ActionResult<PagoCreacionResponseDTO>>
+            CrearPagoDirecto([FromBody] PagoDirectoCreateDTO dto)
+        {
+            var claim = User.FindFirstValue("IdCliente");
+
+            if (!int.TryParse(claim, out int idCliente))
+            {
+                return Unauthorized(
+                    "La cuenta no está vinculada a un cliente.");
+            }
+
+            try
+            {
+                var pago = await _service.CrearPagoDirectoAsync(
+                    idCliente, dto.IdProducto, dto.Cantidad);
+
+                return Ok(pago);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (MercadoPagoException ex)
+            {
+                return StatusCode(502, ex.Message);
+            }
+        }
+
         [HttpGet("mios")]
         [Authorize(Roles = "Cliente")]
         public async Task<ActionResult<List<PagoResponseDTO>>> GetMisPagos()
@@ -110,6 +144,50 @@ namespace VeterinariaAPI.Controllers
             }
         }
 
+        [HttpPost("referencia/{referencia}/sincronizar")]
+        [Authorize]
+        public async Task<ActionResult<PagoResponseDTO>>
+            SincronizarPorReferencia(string referencia)
+        {
+            var claim = User.FindFirstValue("IdCliente");
+
+            int? idCliente = int.TryParse(claim, out int clienteId)
+                ? clienteId
+                : null;
+
+            bool esAdministrativo =
+                User.IsInRole("Administrador")
+                || User.IsInRole("Recepcionista");
+
+            if (!esAdministrativo && !idCliente.HasValue)
+                return Forbid();
+
+            try
+            {
+                var pago = await _service
+                    .SincronizarPagoPorReferenciaAsync(
+                        referencia, idCliente, esAdministrativo);
+
+                return Ok(pago);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Forbid();
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (MercadoPagoException ex)
+            {
+                return StatusCode(502, ex.Message);
+            }
+        }
+
         [HttpGet]
         [Authorize(Roles = "Administrador, Recepcionista")]
         public async Task<ActionResult<List<PagoResponseDTO>>> GetAll()
@@ -134,7 +212,6 @@ namespace VeterinariaAPI.Controllers
                 return Unauthorized();
             }
 
-            // Algunas notificaciones solo traen el id dentro del body.
             if (string.IsNullOrWhiteSpace(dataId))
             {
                 try
@@ -151,7 +228,6 @@ namespace VeterinariaAPI.Controllers
                 }
                 catch (JsonException)
                 {
-                    // Sin body JSON válido no hay nada que procesar.
                 }
             }
 

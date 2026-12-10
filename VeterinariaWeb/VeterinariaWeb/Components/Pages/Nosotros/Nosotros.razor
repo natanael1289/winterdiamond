@@ -11,7 +11,6 @@
             <span aria-current="page">Nosotros</span>
         </nav>
 
-        @* Presentación institucional *@
         <section class="ns-portada" aria-labelledby="ns-titulo">
             <div class="ns-presentacion">
                 <span class="ns-etiqueta">SOMOS TRAMANA · NUESTRA HISTORIA</span>
@@ -42,7 +41,6 @@
             </div>
         </section>
 
-        @* Historia *@
         <section class="ns-seccion" aria-labelledby="ns-historia">
             <header class="ns-encabezado">
                 <span class="ns-etiqueta">NUESTRO COMIENZO</span>
@@ -59,7 +57,6 @@
             </div>
         </section>
 
-        @* Equipo fundador de Tramana. *@
         <section id="fundadores" class="ns-seccion" aria-labelledby="ns-equipo">
             <header class="ns-encabezado">
                 <span class="ns-etiqueta">QUIÉNES ESTÁN DETRÁS DE TRAMANA</span>
@@ -78,23 +75,30 @@
                 <article class="ns-persona">
                     <div class="ns-avatar ns-avatar-foto ns-avatar-retrato">
                         <img src="/images/Nosotros/Natanael-Fundador.jpeg"
-                             alt="Natanael Cabrera" />
+                             alt="Natanael" />
                     </div>
                     <h3>Natanael Cabrera</h3>
                     <span class="ns-cargo">Cofundador y socio</span>
                 </article>
                 <article class="ns-persona">
                     <div class="ns-avatar ns-avatar-foto ns-avatar-retrato">
-                        <img src="/images/Nosotros/Marcos-Fundador.png"
+                        <img src="/images/Nosotros/Marcos-Fundador.jpeg"
                              alt="Marcos Fontes" />
                     </div>
                     <h3>Marcos Fontes</h3>
                     <span class="ns-cargo">Cofundador y socio</span>
                 </article>
+                <article class="ns-persona">
+                    <div class="ns-avatar ns-avatar-foto ns-avatar-retrato">
+                        <img src="/images/Nosotros/Alejo-Fundador.png"
+                             alt="Alejo Rosa" />
+                    </div>
+                    <h3>Alejo Rosa</h3>
+                    <span class="ns-cargo">Cofundador y socio</span>
+                </article>
             </div>
         </section>
 
-        @* Misión, visión y valores *@
         <section class="ns-seccion" aria-labelledby="ns-proposito">
             <header class="ns-encabezado">
                 <span class="ns-etiqueta">LO QUE NOS IDENTIFICA</span>
@@ -119,7 +123,6 @@
             </div>
         </section>
 
-        @* Cierre institucional *@
         <section class="ns-cierre">
             <div>
                 <span class="ns-etiqueta">ESTAMOS PARA ACOMPAÑARTE</span>
@@ -135,7 +138,6 @@
 </div>
 
 <style>
-    /* Estilos exclusivos de la página Nosotros. */
     .nosotros-page {
         --ns-marron: #794517;
         --ns-oscuro: #422b1e;
@@ -386,7 +388,7 @@
 
     .ns-grid {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 22px;
     }
 
@@ -402,7 +404,6 @@
         text-align: center;
     }
 
-    /* Los tres fundadores conservan avatares del mismo tamaño. */
     .ns-avatar {
         display: grid;
         place-items: center;
@@ -419,7 +420,6 @@
         box-shadow: 0 4px 14px rgba(83, 48, 22, .13);
     }
 
-        /* Foto circular: acercamiento a Agustina y la cabeza del caballo. */
         .ns-avatar.ns-avatar-foto {
             display: block;
             overflow: hidden;
@@ -436,7 +436,6 @@
         transform-origin: 30% 27%;
     }
 
-    /* Retratos de Natanael y Marcos: mismo círculo, sin el zoom de Agustina. */
     .ns-avatar-retrato img {        
         object-fit: contain;
         object-position: center;

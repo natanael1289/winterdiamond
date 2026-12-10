@@ -1,8 +1,4 @@
-﻿/*body {
-}
-*/
 
-/* TRAMANA | Mi perfil: imagen lateral, formulario y estados. */
 
 .perfil-mensaje-exito {
     margin-top: 16px;
@@ -42,7 +38,6 @@
         font-size: 18px;
     }
 
-/* Fondo y distribución general */
 .perfil-page.perfil-tramana {
     position: relative;
     isolation: isolate;
@@ -59,7 +54,6 @@
     background: linear-gradient(120deg, #faf7f2, #f3eaf6);
 }
 
-/* Imagen lateral: se desvanece hacia el formulario */
 .perfil-tramana > .perfil-tramana-imagen {
     position: absolute;
     top: 0;
@@ -74,7 +68,6 @@
     mask-image: linear-gradient(to right, #000 0%, #000 68%, transparent 100%);
 }
 
-/* Contenido a la derecha, por encima de la imagen */
 .perfil-page.perfil-tramana > .perfil-container {
     position: relative;
     z-index: 1;
@@ -137,7 +130,6 @@
     box-shadow: 0 10px 24px rgba(91, 70, 121, 0.09);
 }
 
-/* Tarjeta blanca para conservar la legibilidad */
 .perfil-tramana .perfil-card {
     width: 100%;
     box-sizing: border-box;
@@ -187,7 +179,6 @@
     border-top: 1px solid #e8ddf4;
 }
 
-/* Campos en dos columnas */
 .perfil-tramana .perfil-form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -230,7 +221,6 @@
         box-shadow: 0 0 0 3px rgba(135, 114, 181, 0.13);
     }
 
-/* Acciones: se conservan los tres enlaces y botones existentes */
 .perfil-tramana .perfil-form-footer {
     display: flex;
     flex-wrap: wrap;
@@ -312,7 +302,6 @@
     outline-offset: 3px;
 }
 
-/* Estados del formulario */
 .perfil-tramana .perfil-loading,
 .perfil-tramana .perfil-empty {
     text-align: center;
@@ -355,7 +344,6 @@
     text-align: center;
 }
 
-/* Tablet: mantener el formulario cómodo y la imagen más suave */
 @media (max-width: 1100px) {
     .perfil-page.perfil-tramana {
         grid-template-columns: minmax(0, 26%) minmax(0, 1fr);
@@ -368,7 +356,6 @@
     }
 }
 
-/* Celular y tablet pequeña: formulario a ancho completo */
 @media (max-width: 800px) {
     .perfil-page.perfil-tramana {
         grid-template-columns: minmax(0, 1fr);
@@ -417,7 +404,6 @@
     }
 }
 
-/* Indicadores de carga del perfil */
 .perfil-tramana .perfil-spinner,
 .perfil-tramana .perfil-button-spinner {
     display: inline-block;
@@ -451,7 +437,6 @@
     }
 }
 
-/* DISTRIBUCIÓN DEL PERFIL */
 
 .perfil-page.perfil-tramana {
     position: relative;
@@ -464,7 +449,6 @@
     background: linear-gradient(120deg, #faf7f2, #f3eaf6);
 }
 
-/* IMAGEN LATERAL CON DEGRADADO */
 
 .perfil-tramana > .perfil-tramana-imagen {
     position: absolute;
@@ -480,7 +464,6 @@
     mask-image: linear-gradient( to right, black 0%, black 65%, transparent 100% );
 }
 
-/* FORMULARIO A LA DERECHA */
 
 .perfil-page.perfil-tramana > .perfil-container {
     position: relative;
@@ -491,7 +474,6 @@
     margin: 0;
 }
 
-/* ADAPTACIÓN A CELULARES */
 
 @media (max-width: 800px) {
     .perfil-page.perfil-tramana {

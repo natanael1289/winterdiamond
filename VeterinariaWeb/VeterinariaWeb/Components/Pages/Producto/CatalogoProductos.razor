@@ -11,6 +11,7 @@
 @inject ProductoService ProductoService
 @inject CarritoService CarritoService
 @inject FavoritoService FavoritoService
+@inject CheckoutTokenService CheckoutTokenService
 @inject NavigationManager Navigation
 
 <PageTitle>Productos | Tramana</PageTitle>
@@ -132,7 +133,6 @@
 
                             @if (PuedeComprar(producto))
                             {
-                                <!-- Cada producto tiene su propia cantidad seleccionada. -->
                                 <div class="mb-3">
                                     <div class="d-flex align-items-center gap-2 flex-wrap">
                                         <span class="fw-semibold small">Cantidad:</span>
@@ -181,7 +181,6 @@
                                 Agregar al carrito
                             </button>
 
-                            @* Compra directa del producto y la cantidad seleccionada. *@
                             <button type="button"
                                     class="btn btn-primary producto-comprar-ahora w-100"
                                     disabled="@(procesando || procesandoFavorito || !PuedeComprar(producto))"
@@ -247,7 +246,6 @@
     private bool procesandoFavorito;
     private bool mostrarEnlaceLogin;
 
-    // La clave es el ID del producto y el valor es su cantidad elegida.
     private readonly Dictionary<int, int> cantidades = new();
 
     private string tituloModal = "";
@@ -343,7 +341,6 @@
         }
     }
 
-    // La disponibilidad se comprueba con el stock informado por la API.
     private bool PuedeComprar(ProductoCatalogoDTO producto) =>
         producto.Disponible && producto.Stock > 0;
 
@@ -423,14 +420,11 @@
         mostrarEnlaceLogin = false;
     }
 
-    // Permite comprar un producto sin utilizar el carrito.
     private async Task ComprarAhora(ProductoCatalogoDTO producto)
     {
-        // Validar disponibilidad.
         if (procesando || procesandoFavorito || !PuedeComprar(producto))
             return;
 
-        // Obtener la cantidad seleccionada.
         int cantidad = ObtenerCantidad(producto);
 
         procesando = true;
@@ -438,7 +432,6 @@
 
         try
         {
-            // Verificar que el usuario sea un cliente.
             if (!await SesionService.EsClienteAsync())
             {
                 tituloModal = "Iniciar sesión";
@@ -448,9 +441,11 @@
                 return;
             }
 
-            // Redirigir al checkout de compra directa.
+            var token = CheckoutTokenService.Crear(
+                producto.IdProducto, cantidad);
+
             Navigation.NavigateTo(
-                $"/checkout?idProducto={producto.IdProducto}&cantidad={cantidad}");
+                $"/checkout/directo?token={Uri.EscapeDataString(token)}");
         }
         catch (Exception)
         {
@@ -468,12 +463,10 @@
 
 <style>
 
-    @* Desplazamiento suave dentro del catálogo *@
     html:has(.catalogo-tramana) {
         scroll-behavior: smooth;
     }
 
-    /* Separación entre el menú superior y los productos */
     #nuestros-productos {
         scroll-margin-top: 110px;
     }
@@ -482,7 +475,6 @@
         cursor: pointer;
     }
 
-    /* Portada integrada: texto e imagen dentro de una misma sección. */
     .catalogo-portada {
         display: grid;
         grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
@@ -603,7 +595,6 @@
             border-color: #8772b5;
         }
 
-    /* En pantallas pequeñas, la imagen queda debajo del texto. */
     @@media (max-width: 767.98px) {
         .catalogo-portada {
             grid-template-columns: minmax(0, 1fr);
@@ -617,7 +608,6 @@
         }
     }
 
-    /* Comprar ahora: verde natural y accesible. */
     .btn.producto-comprar-ahora {
         --bs-btn-color: #fff;
         --bs-btn-bg: #487d32;
@@ -684,7 +674,6 @@
             color: #888;
         }
 
-    /* Fondo del modal */
     .catalogo-modal.modal-fondo {
         position: fixed;
         inset: 0;
@@ -696,7 +685,6 @@
         padding: 20px;
     }
 
-    /* Ventana del modal */
     .catalogo-modal .modal-contenido {
         background-color: #fff;
         width: 100%;
@@ -762,7 +750,6 @@
             transform: translateY(0);
         }
     }
-    /* Ajustes de la portada y detalles de identidad visual. */
     .catalogo-tramana {
         max-width: 1440px;
         color: #49316b;

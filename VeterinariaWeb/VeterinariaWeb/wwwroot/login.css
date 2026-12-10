@@ -1,4 +1,3 @@
-﻿/* TRAMANA | Inicio de sesión, formulario, botones y adaptación a pantallas. */
 
 .login-page {
     display: flex;
@@ -1087,7 +1086,6 @@
     }
 }
 
-/* Ajustes del Login.razor actual: fondo y separación de botones */
 .login-page.login-fondo-tramana {
     position: relative;
     isolation: isolate;

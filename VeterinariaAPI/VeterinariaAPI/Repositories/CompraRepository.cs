@@ -65,7 +65,6 @@ namespace VeterinariaAPI.Repositories
             return await GetById(compra.IdCompra);
         }
 
-        // Crea la compra, sus detalles y suma el stock en una sola transacción.
         public async Task<CompraResponseDTO?> CreateReposicion(
             CompraReposicionCreateDTO dto)
         {

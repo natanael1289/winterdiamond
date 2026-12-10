@@ -68,7 +68,6 @@ public class ResenaService
         }
     }
 
-    // CLIENTE
 
     public async Task<List<ResenaResponseDTO>> GetMias()
     {

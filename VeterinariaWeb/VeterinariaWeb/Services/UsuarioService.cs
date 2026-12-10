@@ -12,7 +12,6 @@ public class UsuarioService
         _apiClient = apiClient;
     }
 
-    // INICIAR SESIÓN (No requiere token de autenticación previo)
     public async Task<LoginResponseDTO?> Login(LoginDTO dto)
     {
         var datos = new
@@ -29,7 +28,6 @@ public class UsuarioService
         return await respuesta.Content.ReadFromJsonAsync<LoginResponseDTO>();
     }
 
-    // REGISTRAR UNA CUENTA DE CLIENTE (Petición anónima)
     public async Task<(bool Exito, string Mensaje)> RegistrarCliente(UsuarioCreateDTO dto)
     {
         try
@@ -73,7 +71,6 @@ public class UsuarioService
         }
     }
 
-    // LISTAR TODOS LOS USUARIOS (Requiere token)
     public async Task<List<UsuarioResponseDTO>> GetAll()
     {
         using var respuesta = await _apiClient.GetAsync("api/Usuario");
@@ -92,7 +89,6 @@ public class UsuarioService
         return usuarios ?? new List<UsuarioResponseDTO>();
     }
 
-    // CAMBIAR EL ROL DE UN USUARIO (Requiere token)
     public async Task<(bool Exito, string Mensaje)> CambiarRol(int idUsuario, string nuevoRol)
     {
         try

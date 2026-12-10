@@ -25,7 +25,6 @@ namespace VeterinariaAPI.Controllers
             _detalleService = detalleService;
         }
 
-        // Ver todos los carritos: Administradores y Recepcionistas.
         [HttpGet]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> GetAll([FromQuery] string? orden = null)
@@ -34,7 +33,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(carritos);
         }
 
-        // Consultar un carrito por ID: solamente personal autorizado.
         [HttpGet("{id:int}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> GetById(int id)
@@ -47,7 +45,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(carrito);
         }
 
-        // Crear carritos manualmente: solamente personal autorizado.
         [HttpPost]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Create([FromBody] CarritoCreateDTO dto)
@@ -64,7 +61,6 @@ namespace VeterinariaAPI.Controllers
                 nuevo);
         }
 
-        // Actualizar carritos: solamente personal autorizado.
         [HttpPut("{id:int}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Update(
@@ -79,7 +75,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(carrito);
         }
 
-        // Eliminar carritos: solamente Administradores.
         [HttpDelete("{id:int}")]
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Delete(int id)
@@ -102,8 +97,6 @@ namespace VeterinariaAPI.Controllers
             }
         }
 
-        // Obtener el carrito del cliente autenticado.
-        // Si no existe, se crea automáticamente.
         [HttpGet("mio")]
         [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> GetMiCarrito()
@@ -123,7 +116,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(carrito);
         }
 
-        // Agregar un producto al carrito del cliente autenticado.
         [HttpPost("mio/productos")]
         [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> AgregarProducto(
@@ -149,7 +141,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(detalle);
         }
 
-        // Modificar la cantidad de un producto del carrito.
         [HttpPut("mio/productos/{idProducto:int}")]
         [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> ActualizarCantidad(
@@ -171,7 +162,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(detalle);
         }
 
-        // Eliminar un producto del carrito.
         [HttpDelete("mio/productos/{idProducto:int}")]
         [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> EliminarProducto(int idProducto)

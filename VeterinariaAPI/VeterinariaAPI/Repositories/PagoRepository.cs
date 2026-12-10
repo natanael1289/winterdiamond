@@ -16,9 +16,6 @@ namespace VeterinariaAPI.Repositories
             _context = context;
         }
 
-        // ======================================================
-        // OBTENER PRODUCTOS PARA PAGAR DESDE EL CARRITO
-        // ======================================================
 
         public async Task<CarritoPagoSnapshotDTO?> ObtenerCarritoSnapshotAsync(
             int idCliente)
@@ -29,7 +26,6 @@ namespace VeterinariaAPI.Repositories
                     .ThenInclude(d => d.IdProductoNavigation)
                 .FirstOrDefaultAsync(c => c.IdCliente == idCliente);
 
-            // Verificar que el carrito exista y tenga productos.
             if (carrito == null || carrito.Detallecarrito.Count == 0)
                 return null;
 
@@ -39,14 +35,12 @@ namespace VeterinariaAPI.Repositories
             {
                 var producto = detalle.IdProductoNavigation;
 
-                // Validar la cantidad solicitada.
                 if (detalle.Cantidad <= 0)
                 {
                     throw new InvalidOperationException(
                         $"La cantidad de {producto.Nombre} no es válida.");
                 }
 
-                // Validar el stock disponible.
                 if (producto.Stock < detalle.Cantidad)
                 {
                     throw new InvalidOperationException(
@@ -54,14 +48,12 @@ namespace VeterinariaAPI.Repositories
                         $"Stock disponible: {producto.Stock}.");
                 }
 
-                // Validar el precio del producto.
                 if (producto.PrecioVenta <= 0)
                 {
                     throw new InvalidOperationException(
                         $"El precio de {producto.Nombre} no es válido.");
                 }
 
-                // Agregar el producto al resumen del pago.
                 items.Add(new PagoItemSnapshotDTO
                 {
                     IdProducto = producto.IdProducto,
@@ -72,7 +64,6 @@ namespace VeterinariaAPI.Repositories
                 });
             }
 
-            // Calcular el total de la compra.
             var total = items.Sum(i => i.Subtotal);
 
             if (total <= 0)
@@ -90,9 +81,6 @@ namespace VeterinariaAPI.Repositories
         }
 
 
-        // ======================================================
-        // OBTENER PRODUCTO PARA COMPRA DIRECTA (COMPRAR AHORA)
-        // ======================================================
 
         public async Task<CarritoPagoSnapshotDTO?>
             ObtenerCompraDirectaSnapshotAsync(
@@ -100,21 +88,18 @@ namespace VeterinariaAPI.Repositories
                 int idProducto,
                 int cantidad)
         {
-            // Validar el identificador del producto.
             if (idProducto <= 0)
             {
                 throw new InvalidOperationException(
                     "El producto seleccionado no es válido.");
             }
 
-            // Validar la cantidad solicitada.
             if (cantidad <= 0)
             {
                 throw new InvalidOperationException(
                     "La cantidad debe ser mayor a cero.");
             }
 
-            // Buscar al cliente autenticado.
             var cliente = await _context.Set<Cliente>()
                 .AsNoTracking()
                 .FirstOrDefaultAsync(c => c.IdCliente == idCliente);
@@ -125,7 +110,6 @@ namespace VeterinariaAPI.Repositories
                     "No se encontró el cliente.");
             }
 
-            // Buscar el producto seleccionado.
             var producto = await _context.Producto
                 .AsNoTracking()
                 .FirstOrDefaultAsync(p => p.IdProducto == idProducto);
@@ -136,7 +120,6 @@ namespace VeterinariaAPI.Repositories
                     "El producto seleccionado no existe.");
             }
 
-            // Validar que exista stock suficiente.
             if (producto.Stock < cantidad)
             {
                 throw new InvalidOperationException(
@@ -144,17 +127,14 @@ namespace VeterinariaAPI.Repositories
                     $"Stock disponible: {producto.Stock}.");
             }
 
-            // Validar el precio registrado en la base de datos.
             if (producto.PrecioVenta <= 0)
             {
                 throw new InvalidOperationException(
                     $"El precio de {producto.Nombre} no es válido.");
             }
 
-            // Calcular el subtotal de la compra directa.
             decimal subtotal = producto.PrecioVenta * cantidad;
 
-            // Crear el detalle del producto seleccionado.
             var items = new List<PagoItemSnapshotDTO>
     {
         new PagoItemSnapshotDTO
@@ -167,7 +147,6 @@ namespace VeterinariaAPI.Repositories
         }
     };
 
-            // Devolver el resumen de la compra directa.
             return new CarritoPagoSnapshotDTO
             {
                 Items = items,
@@ -203,6 +182,12 @@ namespace VeterinariaAPI.Repositories
         {
             return await _context.Pago
                 .FirstOrDefaultAsync(p => p.MercadoPagoOrderId == orderId);
+        }
+
+        public async Task<Pago?> GetByReferenciaAsync(string referencia)
+        {
+            return await _context.Pago
+                .FirstOrDefaultAsync(p => p.Referencia == referencia);
         }
 
         public async Task<List<Pago>> GetByClienteAsync(int idCliente)

@@ -1,4 +1,3 @@
-﻿/* TRAMANA | Resultado del pago. Ubicación: wwwroot/pagos.css */
 .tr-pago-fondo {
     --tp-marron: #80512d;
     --tp-oscuro: #3e291b;
@@ -270,7 +269,6 @@
             overflow-wrap: anywhere;
         }
 
-/* En pantallas pequeñas se reserva una franja para las mascotas. */
 @media (max-width: 768px) {
     .tr-pago-fondo {
         min-height: 0;
@@ -317,4 +315,3 @@
             transform: none;
         }
 }
-/* FIN TRAMANA | RESULTADO DEL PAGO */

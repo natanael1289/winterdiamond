@@ -72,7 +72,6 @@ namespace VeterinariaAPI.Repositories
 
             ValidarFechas(dto.FechaInicio, dto.FechaFin);
 
-            // Comprobar si el empleado tiene una contratación sin finalizar.
             bool tieneContratacionVigente = await _context.Contratacion
                 .AnyAsync(c => c.IdEmpleado == dto.IdEmpleado &&
                                c.FechaFin == null);
@@ -84,7 +83,6 @@ namespace VeterinariaAPI.Repositories
                     "Debe finalizarla antes de registrar otra.");
             }
 
-            // Comprobar si las fechas se superponen con otra contratación.
             DateTime fechaFinNueva = dto.FechaFin ?? DateTime.MaxValue;
 
             bool fechasSuperpuestas = await _context.Contratacion

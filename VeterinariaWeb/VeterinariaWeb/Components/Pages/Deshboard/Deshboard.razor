@@ -37,9 +37,7 @@
 
 <PageTitle>Panel administrativo | Tramana</PageTitle>
 
-@* Estilos integrados temporalmente para comprobar la carga del diseño. *@
 <style>
-    /* TRAMANA | Dashboard administrativo. Estilos exclusivos de esta página. */
     .vet-content:has(.tram-dashboard) {
         width: 100%;
         max-width: none;
@@ -71,7 +69,6 @@
             padding: clamp(22px, 3vw, 42px);
             background: linear-gradient(110deg, #fffaf7, #f1e5fa 70%, #e2c8f1);
         }
-            /* Reutiliza la imagen que ya está en wwwroot/images, sin tocar el carrito. */
             .tram-dashboard .tram-dash-hero::before {
                 content: "";
                 position: absolute;
@@ -138,7 +135,6 @@
             overflow-wrap: anywhere;
         }
 
-        /* Tarjetas de indicadores. */
         .tram-dashboard .tram-kpi {
             --kpi-accent: #70509b;
             --kpi-tint: #f2e9f9;
@@ -602,7 +598,6 @@
         }
     }
 
-    /* Gráficos y estados con datos reales. */
 
     .tram-dashboard .dash-toolbar {
         display: flex;
@@ -1231,7 +1226,6 @@
 
     protected override async Task OnInitializedAsync() => await CargarDashboard();
 
-    // Solo se inicia al renderizar de forma interactiva: no durante el prerender.
     protected override Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -1306,7 +1300,6 @@
         var inicioMes = new DateTime(hoy.Year, hoy.Month, 1);
         var finPeriodo = hoy.AddDays(1);
 
-        // Cada consulta es independiente: un error no impide mostrar los otros módulos.
         try
         {
             var clientes = await Consultar("clientes", ClienteService.GetAll);
@@ -1318,7 +1311,6 @@
             AplicarTurnos(turnos);
 
             var vacunas = await Consultar("vacunaciones", VacunacionService.GetAll);
-            // Solo el último registro por mascota y vacuna, para evitar recordatorios antiguos duplicados.
             proximasVacunas = vacunas?.Where(v => v.Fecha < finPeriodo)
                 .GroupBy(v => new { v.IdMascota, v.IdVacuna })
                 .Select(g => g.OrderByDescending(v => v.Fecha).ThenByDescending(v => v.IdVacunacion).First())
@@ -1388,7 +1380,6 @@
         try { return await obtener(); }
         catch (Exception ex)
         {
-            // No mostrar tokens, cuerpos de respuesta ni datos personales en el navegador.
             var causa = ex;
             while (causa is not HttpRequestException && causa.InnerException is not null)
                 causa = causa.InnerException;

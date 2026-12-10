@@ -57,9 +57,8 @@ namespace VeterinariaAPI.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Recepcionista, Administrador")]
-        public ActionResult<UsuarioResponseDTO> Create([FromBody] UsuarioCreateDTO dto) // <-- Se añade [FromBody] explícitamente
+        public ActionResult<UsuarioResponseDTO> Create([FromBody] UsuarioCreateDTO dto)
         {
-            // Solo un administrador puede crear otra cuenta de administrador.
             if (string.Equals(dto.Rol, "Administrador", StringComparison.OrdinalIgnoreCase) &&
                 !User.IsInRole("Administrador"))
             {

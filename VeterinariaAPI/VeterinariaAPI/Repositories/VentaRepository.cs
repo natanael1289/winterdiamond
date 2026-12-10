@@ -74,32 +74,6 @@ namespace VeterinariaAPI.Repositories
             return await GetById(venta.IdVenta);
         }
 
-        //public async Task<VentaResponseDTO?> Update(
-        //    int id, VentaUpdateDTO dto)
-        //{
-        //    var venta = await _context.Venta.FindAsync(id);
-
-        //    if (venta == null)
-        //        return null;            
-
-        //    if (dto.IdCliente.HasValue)
-        //    {
-        //        var cliente = await _context.Cliente
-        //            .FindAsync(dto.IdCliente.Value);
-
-        //        if (cliente == null)
-        //            return null;
-        //    }
-
-        //    venta.Fecha = dto.Fecha;
-        //    venta.Total = dto.Total;
-        //    venta.IdCliente = dto.IdCliente;            
-
-        //    await _context.SaveChangesAsync();
-
-        //    return await GetById(id);
-        //}
-
         public async Task<bool> Delete(int id)
         {
             var venta = await _context.Venta.FindAsync(id);
@@ -120,7 +94,6 @@ namespace VeterinariaAPI.Repositories
 
             try
             {
-                // Buscar el carrito del cliente con sus productos
                 var carrito = await _context.Carrito
                     .Include(c => c.Detallecarrito)
                         .ThenInclude(d => d.IdProductoNavigation)
@@ -134,7 +107,6 @@ namespace VeterinariaAPI.Repositories
                     throw new InvalidOperationException(
                         "El carrito está vacío.");
 
-                // Validar cantidades y stock antes de modificar nada
                 foreach (var detalle in carrito.Detallecarrito)
                 {
                     var producto = detalle.IdProductoNavigation;
@@ -149,7 +121,6 @@ namespace VeterinariaAPI.Repositories
                             $"Stock disponible: {producto.Stock}.");
                 }
 
-                // Crear la venta
                 var venta = new Venta
                 {
                     Fecha = DateTime.Now,
@@ -157,7 +128,6 @@ namespace VeterinariaAPI.Repositories
                     Total = 0
                 };
 
-                // Generar los detalles y descontar el stock
                 foreach (var detalle in carrito.Detallecarrito)
                 {
                     var producto = detalle.IdProductoNavigation;
@@ -181,10 +151,8 @@ namespace VeterinariaAPI.Repositories
 
                 _context.Venta.Add(venta);
 
-                // Vaciar el carrito
                 _context.Detallecarrito.RemoveRange(carrito.Detallecarrito);
 
-                // Guardar todos los cambios
                 await _context.SaveChangesAsync();
 
                 await transaccion.CommitAsync();

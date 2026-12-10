@@ -259,8 +259,6 @@
 
     private string? error;
 
-    // Incluimos los turnos pendientes y el turno que ya tiene
-    // asociado esta consulta, aunque esté en estado Realizado.
     private IEnumerable<TurnoResponseDTO> TurnosDisponibles =>
         turnos.Where(t =>
             t.TipoTurno == "Consulta" &&
@@ -321,8 +319,6 @@
     {
         error = null;
 
-        // Si se quita el turno, conservamos la mascota y el veterinario
-        // actuales para permitir modificarlos manualmente.
         if (!consulta.IdTurno.HasValue)
             return;
 

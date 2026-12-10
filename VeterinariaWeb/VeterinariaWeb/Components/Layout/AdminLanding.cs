@@ -2,9 +2,6 @@ using System.Security.Claims;
 
 namespace VeterinariaWeb.Components.Layout;
 
-/// <summary>
-/// Define la página de inicio del área administrativa según el rol del usuario.
-/// </summary>
 public static class AdminLanding
 {
     public const string Administrador = "/admin/dashboard";

@@ -20,7 +20,6 @@ public class ClienteSaludController : ControllerBase
         _clientes = clientes;
     }
 
-    // La identidad proviene del JWT; nunca de un IdCliente enviado por el navegador.
     private async Task<IActionResult> ConCliente(Func<int, Task<IActionResult>> accion)
     {
         var claim = User.FindFirstValue(ClaimTypes.NameIdentifier);

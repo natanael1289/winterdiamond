@@ -1,4 +1,3 @@
-﻿// INICIAR SESIÓN
 window.tramanaLogin = async (nombreUsuario, password) => {
     try {
         const respuesta = await fetch("/auth/login", {
@@ -31,7 +30,6 @@ window.tramanaLogin = async (nombreUsuario, password) => {
 };
 
 
-// MOSTRAR U OCULTAR CONTRASEÑA
 window.tramanaPassword = {
     alternar: function (idCampo) {
         const campo = document.getElementById(idCampo);
@@ -46,7 +44,6 @@ window.tramanaPassword = {
 };
 
 
-// CERRAR SESIÓN
 window.tramanaLogout = async () => {
     try {
         await fetch("/auth/logout", {

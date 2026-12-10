@@ -36,11 +36,9 @@ public class ClienteSaludService
 
         var fecha = dto.Fecha.Value.Date;
         var hora = dto.Hora.Value;
-        // El servidor de desarrollo utiliza la hora local de la clínica.
         if (fecha < DateTime.Today || (fecha == DateTime.Today && hora <= DateTime.Now.TimeOfDay))
             return (400, "El turno debe solicitarse para una fecha y hora futuras.", null);
 
-        // Solo se admiten los dos tipos que valida el repositorio existente.
         if (dto.TipoTurno == "Consulta")
         {
             if (!dto.IdVeterinario.HasValue || dto.IdServicio.HasValue ||
@@ -58,8 +56,6 @@ public class ClienteSaludService
             return (400, "El tipo de turno no es válido.", null);
         }
 
-        // Se reutiliza la validación de horarios del TurnoRepository actual.
-        // El estado y los datos de asignación se controlan del lado del servidor.
         var nuevo = await _turnos.Create(new TurnoCreateDTO
         {
             IdMascota = dto.IdMascota,
@@ -82,7 +78,6 @@ public class ClienteSaludService
     {
         var turno = await _repository.GetTurnoDelCliente(idCliente, idTurno);
 
-        // Un turno ajeno y uno inexistente reciben la misma respuesta.
         if (turno is null)
             return (404, "No se encontró el turno.", null);
 

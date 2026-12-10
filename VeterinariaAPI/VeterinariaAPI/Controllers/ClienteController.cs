@@ -19,8 +19,6 @@ namespace VeterinariaAPI.Controllers
             _service = service;
         }
 
-        // GET: api/Cliente
-        // Obtener todos los clientes. Solo personal autorizado.
         [HttpGet]
         [Authorize(Roles = "Recepcionista, Empleado,Administrador")]
         public async Task<IActionResult> GetAll()
@@ -29,8 +27,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(clientes);
         }
 
-        // GET: api/Cliente/mi-registro
-        // Consultar el perfil del usuario autenticado.
         [HttpGet("mi-registro")]
         [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> GetMyProfile()
@@ -53,8 +49,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(cliente);
         }
 
-        // GET: api/Cliente/{id}
-        // Obtener un cliente por su ID.
         [HttpGet("{id}")]
         [Authorize(Roles = "Recepcionista,Empleado,Administrador")]
         public async Task<IActionResult> GetById(int id)
@@ -67,8 +61,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(cliente);
         }
 
-        // POST: api/Cliente
-        // Crear un cliente desde el personal autorizado.
         [HttpPost]
         [Authorize(Roles = "Empleado,Administrador,Recepcionista")]
         public async Task<IActionResult> Create(
@@ -82,8 +74,6 @@ namespace VeterinariaAPI.Controllers
                 nuevoCliente);
         }
 
-        // POST: api/Cliente/mi-registro
-        // Registrar los datos del cliente que inició sesión.
         [HttpPost("mi-registro")]
         [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> RegisterForCurrentUser(
@@ -110,8 +100,6 @@ namespace VeterinariaAPI.Controllers
         }
 
 
-        // PUT: api/Cliente/mi-registro
-        // Actualizar el perfil del cliente autenticado.
         [HttpPut("mi-registro")]
         [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> UpdateMyProfile(
@@ -123,7 +111,6 @@ namespace VeterinariaAPI.Controllers
             if (!int.TryParse(claim, out var userId))
                 return Unauthorized();
 
-            // Buscar el cliente asociado al usuario autenticado.
             var clienteActual = await _service.GetForUser(userId);
 
             if (clienteActual == null)
@@ -134,8 +121,6 @@ namespace VeterinariaAPI.Controllers
                 });
             }
 
-            // Actualizar usando el ID obtenido de la sesión,
-            // nunca uno enviado por el cliente web.
             var clienteActualizado = await _service.Update(
                 clienteActual.IdCliente,
                 dto);
@@ -147,8 +132,6 @@ namespace VeterinariaAPI.Controllers
         }
 
 
-        // PUT: api/Cliente/{id}
-        // Actualizar los datos de un cliente.
         [HttpPut("{id}")]
         [Authorize(Roles = "Empleado,Administrador")]
         public async Task<IActionResult> Update(
@@ -163,8 +146,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(cliente);
         }
 
-        // DELETE: api/Cliente/{id}
-        // Eliminar un cliente.
         [HttpDelete("{id}")]
         [Authorize(Roles = "Recepcionista, Empleado,Administrador")]
         public async Task<IActionResult> Delete(int id)

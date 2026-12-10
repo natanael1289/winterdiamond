@@ -11,7 +11,6 @@
 @using VeterinariaWeb.Components.Layout
 
 @layout PublicLayout
-@* @layout Layout.ClienteLayout *@
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Cliente")]
 
 @inject AuthenticatedApiClient ApiClient
@@ -20,7 +19,6 @@
 
 <style>
 
-    /* Fondos exclusivos de estas páginas, sin modificar PublicLayout ni App.razor. */
     .tram-fondo-portal {
         position: relative;
         min-height: 72vh;
@@ -317,7 +315,6 @@
             </div>
         </section>
 
-        @* Navegación del portal del cliente *@
         <ClienteNavegacion Seccion="mascotas" />
 
         @if (!string.IsNullOrWhiteSpace(aviso))
@@ -604,7 +601,6 @@
     {
         await CargarMascotas();
 
-        // Acceso rápido desde Mi espacio Tramana.
         if (AbrirRegistro == true && string.IsNullOrWhiteSpace(error))
             MostrarFormulario();
     }
@@ -616,7 +612,6 @@
 
         try
         {
-            // Consulta las mascotas del usuario autenticado.
             using var respuesta = await ApiClient.GetAsync("api/Mascota/mis-mascotas");
 
             if (respuesta.IsSuccessStatusCode)
@@ -669,7 +664,6 @@
         idMascotaEdicion = mascota.IdMascota;
         imagenActual = mascota.ImageUrl;
         aviso = null;
-        // Copia de los datos: cancelar no modifica la tarjeta original.
         formMascota = new MascotaClienteCreateDTO
         {
             Nombre = mascota.Nombre,
@@ -765,7 +759,6 @@
         {
             if (datosGuardados)
             {
-                // No repetir un POST que ya tuvo éxito si falló la fotografía o la lectura de la respuesta.
                 avisoAdvertencia = true;
                 aviso = "Los datos se guardaron, pero no se pudo completar la operación. Revisá la lista y editá la mascota si hace falta.";
                 LimpiarFormulario();

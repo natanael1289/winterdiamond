@@ -1,4 +1,3 @@
-﻿/* TRAMANA: pegar al FINAL del login.css existente. Solo inicio de sesión y registro de cuenta. */
 body:has(.login-page-modern, .registro-page) .public-site {
     --public-lavender: #8b6b9e;
     --public-purple: #694582;
@@ -311,7 +310,6 @@ body:has(.login-page-modern, .registro-page) :is(.login-page,.registro-page,.reg
         }
 }
 
-/* Correcciones para Registro.razor: reutiliza las clases login-* */
 body:has(.login-page-modern, .registro-page) .registro-page-modern .login-card-modern .login-submit-modern,
 body:has(.login-page-modern, .registro-page) .registro-page .login-submit {
     background: linear-gradient(120deg, #607b4d, #405b34);

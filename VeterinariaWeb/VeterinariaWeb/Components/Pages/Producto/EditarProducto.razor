@@ -218,10 +218,8 @@
     {
         try
         {
-            // Cargar categorías disponibles.
             categorias = await CategoriaProductoService.GetAll();
 
-            // Buscar el producto que se quiere editar.
             var producto = await ProductoService.GetById(Id);
 
             if (producto == null)
@@ -268,16 +266,13 @@
                 return;
             }
 
-            // 1. Actualizar los datos del producto.
             await ProductoService.Update(Id, productoEdicion);
 
-            // 2. Si se seleccionó una nueva imagen, subirla.
             if (archivoImagen != null)
             {
                 await ProductoService.SubirImagen(Id, archivoImagen);
             }
 
-            // 3. Volver al listado.
             Navigation.NavigateTo("/admin/productos");
         }
         catch (Exception ex)

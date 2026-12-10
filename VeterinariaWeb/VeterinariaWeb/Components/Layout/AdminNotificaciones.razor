@@ -157,7 +157,7 @@
         catch (Exception ex)
         {
             if (eliminado) return;
-            pendientes = null; // No presentar un cero falso ni un contador viejo.
+            pendientes = null;
             error = true;
             LoggerFactory.CreateLogger("Tramana.Notificaciones").LogWarning("No se pudieron consultar turnos: {Tipo}", ex.GetType().Name);
         }

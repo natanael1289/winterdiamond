@@ -13,14 +13,12 @@ namespace VeterinariaWeb.Services
             _api = api;
         }
 
-        // Obtener las cuentas de usuario existentes.
         public async Task<List<UsuarioResponseDTO>> GetAll()
         {
             return await _api.GetFromJsonAsync<List<UsuarioResponseDTO>>(
                 "api/Usuario") ?? new List<UsuarioResponseDTO>();
         }
 
-        // Vincular una cuenta existente con un cliente.
         public async Task VincularCliente(int idUsuario, int idCliente)
         {
             using var response = await _api.PutAsJsonAsync(

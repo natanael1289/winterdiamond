@@ -135,7 +135,6 @@
     }
 
 
-    /* Fondos exclusivos de estas páginas, sin modificar PublicLayout ni App.razor. */
     .tram-fondo-portal {
         position: relative;
         min-height: 72vh;
@@ -549,8 +548,7 @@
 </div>
 
 @code {
-    // Endpoints exclusivos del cliente implementados en ClienteSaludController.
-    private const string RutaMascotas = "api/Mascota/mis-mascotas"; // existente
+    private const string RutaMascotas = "api/Mascota/mis-mascotas";
     private const string RutaTurnos = "api/Turno/mis-turnos";
     private const string RutaSolicitud = "api/Turno/mi-turno";
     private const string RutaVacunas = "api/Vacunacion/mis-vacunaciones";
@@ -676,9 +674,7 @@
         guardando = true;
         try
         {
-            // El servidor debe comprobar titularidad, fecha y disponibilidad nuevamente.
             solicitud.Hora = hora.ToTimeSpan();
-            // No se envían referencias que no correspondan al tipo elegido.
             if (solicitud.TipoTurno == "Consulta") solicitud.IdServicio = null;
             else solicitud.IdVeterinario = null;
             using var respuesta = await Api.PostAsJsonAsync(RutaSolicitud, solicitud);

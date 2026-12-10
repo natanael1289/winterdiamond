@@ -110,7 +110,6 @@ public class EmpleadoRepository
                 veterinario.Matricula = dto.Matricula;
             }
         }
-        // Nunca se elimina automáticamente un perfil veterinario al editar datos personales.
         await _context.SaveChangesAsync();
         await transaccion.CommitAsync();
         return await GetById(id);

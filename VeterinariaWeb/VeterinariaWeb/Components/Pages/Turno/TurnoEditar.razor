@@ -238,12 +238,10 @@
     {
         try
         {
-            // Cargamos las opciones de los formularios.
             mascotas = await MascotaService.GetAll();
             veterinarios = await VeterinarioService.GetAll();
             servicios = await ServicioService.GetAll();
 
-            // Buscamos el turno que se quiere editar.
             var turnoExistente = await TurnoService.GetById(Id);
 
             if (turnoExistente == null)
@@ -252,7 +250,6 @@
                 return;
             }
 
-            // Pasamos los datos del turno existente al DTO de actualización.
             turno = new TurnoUpdateDTO
             {
                 Fecha = turnoExistente.Fecha,
@@ -264,7 +261,6 @@
                 IdVeterinario = turnoExistente.IdVeterinario
             };
 
-            // El DTO de respuesta utiliza TimeOnly.
             hora = turnoExistente.Hora.ToString(@"hh\:mm");
 
             turnoEncontrado = true;
@@ -301,10 +297,8 @@
             return;
         }
 
-        // Asignamos la hora seleccionada.
         turno.Hora = horaSeleccionada;
 
-        // Limpiamos el dato que no corresponde al tipo de turno.
         if (turno.TipoTurno == "Consulta")
             turno.IdServicio = null;
         else

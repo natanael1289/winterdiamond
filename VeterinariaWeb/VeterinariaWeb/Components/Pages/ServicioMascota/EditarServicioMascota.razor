@@ -214,12 +214,10 @@
             cargando = true;
             error = null;
 
-            // Cargar listas para los desplegables.
             servicios = await ServicioService.GetAll();
             mascotas = await MascotaService.GetAll();
             empleados = await EmpleadoService.GetAll();
 
-            // Buscar el registro que se quiere editar.
             var registro = await ServicioMascotaService.GetById(Id);
 
             if (registro == null)

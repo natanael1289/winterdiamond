@@ -14,7 +14,6 @@ public class ProductoService
         _api = api;
     }
 
-    // ADMINISTRACIÓN
 
     public async Task<List<ProductoResponseDTO>> GetAll()
     {
@@ -34,7 +33,6 @@ public class ProductoService
             "api/Producto/inventario") ?? new List<ProductoInventarioDTO>();
     }
 
-    // CATÁLOGO PÚBLICO
 
     public async Task<List<ProductoCatalogoDTO>> GetAllPublico()
     {
@@ -48,7 +46,6 @@ public class ProductoService
             $"api/Producto/publico/{id}");
     }
 
-    // CREAR
 
     public async Task<ProductoResponseDTO?> Create(ProductoCreateDTO dto)
     {
@@ -64,7 +61,6 @@ public class ProductoService
         return await response.Content.ReadFromJsonAsync<ProductoResponseDTO>();
     }
 
-    // ACTUALIZAR
 
     public async Task<ProductoResponseDTO?> Update(
         int id, ProductoUpdateDTO dto)
@@ -81,7 +77,6 @@ public class ProductoService
         return await response.Content.ReadFromJsonAsync<ProductoResponseDTO>();
     }
 
-    // ELIMINAR
 
     public async Task Delete(int id)
     {

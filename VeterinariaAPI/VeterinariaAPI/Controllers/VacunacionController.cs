@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Vacunacion;
@@ -8,7 +8,7 @@ namespace VeterinariaAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize] // Exige que cualquier petición tenga un token JWT válido por defecto
+    [Authorize]
     public class VacunacionController : ControllerBase
     {
         private readonly VacunacionService _service;
@@ -18,7 +18,6 @@ namespace VeterinariaAPI.Controllers
             _service = service;
         }
 
-        // Ver todas las vacunaciones: Veterinarios, Administradores y Recepcionistas
         [HttpGet]
         [Authorize(Roles = "Veterinario, Administrador, Recepcionista")]
         public async Task<IActionResult> GetAll()
@@ -27,7 +26,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(vacunaciones);
         }
 
-        // Ver una vacunación por ID
         [HttpGet("{id}")]
         [Authorize(Roles = "Veterinario, Administrador, Recepcionista")]
         public async Task<IActionResult> GetById(int id)
@@ -40,11 +38,10 @@ namespace VeterinariaAPI.Controllers
             return Ok(vacunacion);
         }
 
-        // Registrar una vacunación: Tarea exclusiva del Veterinario o Administrador
         [HttpPost]
         [Authorize(Roles = "Veterinario, Administrador")]
         public async Task<IActionResult> Create(
-            [FromBody] VacunacionCreateDTO dto) // <-- Se añade [FromBody] explícitamente
+            [FromBody] VacunacionCreateDTO dto)
         {
             var nueva = await _service.Create(dto);
 
@@ -58,11 +55,10 @@ namespace VeterinariaAPI.Controllers
                 nueva);
         }
 
-        // Actualizar una vacunación: Exclusivo para Veterinarios y Administradores
         [HttpPut("{id}")]
         [Authorize(Roles = "Veterinario, Administrador")]
         public async Task<IActionResult> Update(
-            int id, [FromBody] VacunacionUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
+            int id, [FromBody] VacunacionUpdateDTO dto)
         {
             var vacunacion = await _service.Update(id, dto);
 
@@ -73,7 +69,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(vacunacion);
         }
 
-        // Eliminar un registro de vacunación: Reservado únicamente para el Administrador
         [HttpDelete("{id}")]
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Delete(int id)

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Proveedor;
@@ -8,7 +8,7 @@ namespace VeterinariaAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize] // Exige que cualquier petición tenga un token JWT válido por defecto
+    [Authorize]
     public class ProveedorController : ControllerBase
     {
         private readonly ProveedorService _service;
@@ -18,7 +18,6 @@ namespace VeterinariaAPI.Controllers
             _service = service;
         }
 
-        // Ver todos los proveedores: Tarea interna para Recepcionistas y Administradores
         [HttpGet]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> GetAll()
@@ -27,7 +26,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(proveedores);
         }
 
-        // Ver un proveedor por ID
         [HttpGet("{id}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> GetById(int id)
@@ -40,11 +38,10 @@ namespace VeterinariaAPI.Controllers
             return Ok(proveedor);
         }
 
-        // Registrar un proveedor: Permitido para Recepcionistas y Administradores
         [HttpPost]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Create(
-            [FromBody] ProveedorCreateDTO dto) // <-- Se añade [FromBody] explícitamente
+            [FromBody] ProveedorCreateDTO dto)
         {
             var nuevo = await _service.Create(dto);
 
@@ -54,11 +51,10 @@ namespace VeterinariaAPI.Controllers
                 nuevo);
         }
 
-        // Actualizar un proveedor: Exclusivo para Recepcionistas y Administradores
         [HttpPut("{id}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Update(
-            int id, [FromBody] ProveedorUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
+            int id, [FromBody] ProveedorUpdateDTO dto)
         {
             var proveedor = await _service.Update(id, dto);
 
@@ -68,7 +64,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(proveedor);
         }
 
-        // Eliminar un proveedor: Reservado estrictamente para el Administrador por seguridad comercial y de inventario
         [HttpDelete("{id}")]
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Delete(int id)

@@ -588,7 +588,6 @@ else
         }
     }
 
-    // La API devuelve el nombre de usuario, pero no el correo de la cuenta.
     private IEnumerable<UsuarioResponseDTO> UsuariosFiltrados => usuariosDisponibles.Where(u =>
         string.IsNullOrWhiteSpace(busquedaUsuario) ||
         (u.NombreUsuario?.Contains(busquedaUsuario.Trim(), StringComparison.OrdinalIgnoreCase) ?? false));

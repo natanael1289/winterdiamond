@@ -20,7 +20,6 @@ namespace VeterinariaAPI.Services
             _mercadoPago = mercadoPago;
             _logger = logger;
         }
-        // Crear un pago con todos los productos del carrito.
         public async Task<PagoCreacionResponseDTO> CrearPagoCarritoAsync(
             int idCliente)
         {
@@ -28,8 +27,6 @@ namespace VeterinariaAPI.Services
         }
 
 
-        // Crear un pago directo de un producto,
-        // sin modificar el carrito del cliente.
         public async Task<PagoCreacionResponseDTO> CrearPagoDirectoAsync(
             int idCliente,
             int idProducto,
@@ -55,25 +52,17 @@ namespace VeterinariaAPI.Services
         }
 
 
-        // Método privado reutilizable para ambas modalidades de compra.
         private async Task<PagoCreacionResponseDTO> CrearPagoAsync(
             int idCliente,
             string origen,
             int idProducto = 0,
             int cantidad = 0)
         {
-            // Bloquear la compra directa hasta completar el repositorio.
-            if (origen == "COMPRA_DIRECTA")
-            {
-                throw new InvalidOperationException(
-                    "La compra directa todavía no está disponible.");
-            }
+            var snapshot = origen == "COMPRA_DIRECTA"
+                ? await _repository.ObtenerCompraDirectaSnapshotAsync(
+                    idCliente, idProducto, cantidad)
+                : await _repository.ObtenerCarritoSnapshotAsync(idCliente);
 
-            // Obtener los productos del carrito.
-            var snapshot = await _repository
-                .ObtenerCarritoSnapshotAsync(idCliente);
-
-            // Validar que existan productos para pagar.
             if (snapshot == null)
             {
                 throw new InvalidOperationException(
@@ -82,20 +71,16 @@ namespace VeterinariaAPI.Services
                         : "Tu carrito está vacío. Agregá productos antes de pagar.");
             }
 
-            // Validar el importe de la operación.
             if (snapshot.Total <= 0)
             {
                 throw new InvalidOperationException(
                     "El importe de la compra debe ser mayor a cero.");
             }
 
-            // Crear el registro de pago pendiente.
             var pago = new Pago
             {
                 IdCliente = idCliente,
 
-                // Identificar si corresponde al carrito
-                // o a una compra directa.
                 Origen = origen,
 
                 Referencia = $"pago-{Guid.NewGuid():N}",
@@ -104,7 +89,6 @@ namespace VeterinariaAPI.Services
                 Moneda = _mercadoPago.Moneda,
                 Estado = "PENDIENTE",
 
-                // Guardar los productos correspondientes a esta compra.
                 ItemsJson = JsonSerializer.Serialize(snapshot.Items),
 
                 FechaCreacion = DateTime.Now
@@ -114,23 +98,19 @@ namespace VeterinariaAPI.Services
 
             try
             {
-                // Crear la orden en Mercado Pago.
                 var orden = await _mercadoPago.CrearOrdenAsync(
-                    pago.IdPago,
                     pago.Referencia,
                     pago.IdempotencyKey,
                     pago.Monto,
                     snapshot.Items,
                     snapshot.Email);
 
-                // Actualizar la información del pago.
                 pago.MercadoPagoOrderId = orden.OrderId;
                 pago.EstadoMercadoPago = orden.Estado;
                 pago.FechaActualizacion = DateTime.Now;
 
                 await _repository.GuardarAsync(pago);
 
-                // Devolver la URL para realizar el pago.
                 return new PagoCreacionResponseDTO
                 {
                     PagoId = pago.IdPago,
@@ -139,7 +119,6 @@ namespace VeterinariaAPI.Services
             }
             catch (Exception ex)
             {
-                // Registrar el error de la operación.
                 pago.Estado = "ERROR";
                 pago.EstadoDetalle = Truncar(ex.Message, 250);
                 pago.FechaActualizacion = DateTime.Now;
@@ -154,74 +133,6 @@ namespace VeterinariaAPI.Services
                 throw;
             }
         }
-        //public async Task<PagoCreacionResponseDTO> CrearPagoCarritoAsync(
-        //    int idCliente)
-
-        //{
-
-
-        //    var snapshot = await _repository
-        //        .ObtenerCarritoSnapshotAsync(idCliente);
-
-        //    if (snapshot == null)
-        //    {
-        //        throw new InvalidOperationException(
-        //            "Tu carrito está vacío. Agregá productos antes de pagar.");
-        //    }
-
-        //    var pago = new Pago
-        //    {
-        //        IdCliente = idCliente,
-        //        Origen = "CARRITO",
-        //        Referencia = $"pago-{Guid.NewGuid():N}",
-        //        IdempotencyKey = Guid.NewGuid().ToString(),
-        //        Monto = snapshot.Total,
-        //        Moneda = _mercadoPago.Moneda,
-        //        Estado = "PENDIENTE",
-        //        ItemsJson = JsonSerializer.Serialize(snapshot.Items),
-        //        FechaCreacion = DateTime.Now
-        //    };
-
-        //    await _repository.CrearAsync(pago);
-
-        //    try
-        //    {
-        //        var orden = await _mercadoPago.CrearOrdenAsync(
-        //            pago.IdPago,
-        //            pago.Referencia,
-        //            pago.IdempotencyKey,
-        //            pago.Monto,
-        //            snapshot.Items,
-        //            snapshot.Email);
-
-        //        pago.MercadoPagoOrderId = orden.OrderId;
-        //        pago.EstadoMercadoPago = orden.Estado;
-        //        pago.FechaActualizacion = DateTime.Now;
-
-        //        await _repository.GuardarAsync(pago);
-
-        //        return new PagoCreacionResponseDTO
-        //        {
-        //            PagoId = pago.IdPago,
-        //            Url = orden.CheckoutUrl
-        //        };
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        pago.Estado = "ERROR";
-        //        pago.EstadoDetalle = Truncar(ex.Message, 250);
-        //        pago.FechaActualizacion = DateTime.Now;
-
-        //        await _repository.GuardarAsync(pago);
-
-        //        _logger.LogError(
-        //            ex,
-        //            "Error al crear la orden de Mercado Pago para el pago {PagoId}.",
-        //            pago.IdPago);
-
-        //        throw;
-        //    }
-        //}
 
         public async Task<PagoResponseDTO> SincronizarPagoAsync(
             int pagoId,
@@ -230,6 +141,32 @@ namespace VeterinariaAPI.Services
         {
             var pago = await _repository.GetByIdAsync(pagoId);
 
+            return await SincronizarPagoConAsync(
+                pago, idCliente, esAdministrativo);
+        }
+
+        public async Task<PagoResponseDTO> SincronizarPagoPorReferenciaAsync(
+            string referencia,
+            int? idCliente,
+            bool esAdministrativo)
+        {
+            if (string.IsNullOrWhiteSpace(referencia))
+            {
+                throw new KeyNotFoundException("No se encontró el pago.");
+            }
+
+            var pago = await _repository.GetByReferenciaAsync(
+                referencia.Trim());
+
+            return await SincronizarPagoConAsync(
+                pago, idCliente, esAdministrativo);
+        }
+
+        private async Task<PagoResponseDTO> SincronizarPagoConAsync(
+            Pago? pago,
+            int? idCliente,
+            bool esAdministrativo)
+        {
             if (pago == null)
             {
                 throw new KeyNotFoundException("No se encontró el pago.");

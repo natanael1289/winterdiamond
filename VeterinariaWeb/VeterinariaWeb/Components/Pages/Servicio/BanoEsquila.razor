@@ -12,7 +12,6 @@
             <span aria-current="page">Baño y esquila</span>
         </nav>
 
-        @* Presentación del servicio con imagen de portada. *@
         <section class="be-portada" aria-labelledby="be-titulo">
             <div class="be-portada-texto">
                 <span class="be-etiqueta">03 / BIENESTAR · TRAMANA</span>
@@ -93,7 +92,6 @@
                 <p>Conocé las opciones de atención de Tramana y seguí cuidando a tu compañero de vida.</p>
             </div>
             <div class="be-acciones">
-                @* El portal de turnos existe; no se presupone que permita reservar peluquería. *@
                 <AuthorizeView Roles="Cliente" Context="sesionCliente">
                     <Authorized>
                         <a class="be-boton be-boton-principal" href="/cliente/salud?seccion=turnos">Ver opciones de turnos</a>
@@ -109,7 +107,6 @@
 </div>
 
 <style>
-    /* Estilos exclusivos de Baño y esquila; no modifican el resto de la web. */
     .be-page {
         --be-marron: #593718;
         --be-acento: #976033;
@@ -467,7 +464,6 @@
                 margin: 0;
                 line-height: 1.65;
             }
-    /* Menú y pie en tonos cálidos únicamente en esta página pública. */
     .public-site:has(.be-page) > .public-header,
     .public-site:has(.be-page) > .public-footer {
         background: #fcf8f1;

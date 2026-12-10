@@ -7,7 +7,6 @@ using VeterinariaWeb.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// AUTENTICACION
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -25,17 +24,15 @@ builder.Services
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddAuthorization();
 
-// BLAZOR
 builder.Services
     .AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// SERVICIOS
 builder.Services.AddScoped<ClienteService>();
 builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddScoped<SesionService>();
 builder.Services.AddScoped<EmpleadoService>();
-builder.Services.AddScoped<CargoService>(); // NUEVO
+builder.Services.AddScoped<CargoService>();
 builder.Services.AddScoped<CuentaEmpleadoService>();
 builder.Services.AddScoped<VeterinarioService>();
 builder.Services.AddScoped<UsuarioAdminService>();
@@ -63,8 +60,9 @@ builder.Services.AddScoped<FavoritoService>();
 builder.Services.AddScoped<ResenaService>();
 builder.Services.AddScoped<PagoService>();
 builder.Services.AddScoped<AuthenticatedApiClient>();
+builder.Services.AddDataProtection();
+builder.Services.AddSingleton<CheckoutTokenService>();
 
-// CONEXION CON LA API
 var baseUrl = builder.Configuration["ApiSettings:BaseUrl"];
 
 if (string.IsNullOrWhiteSpace(baseUrl))
@@ -90,7 +88,6 @@ builder.Services.AddScoped(sp =>
 
 var app = builder.Build();
 
-// CONFIGURACION GENERAL
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
@@ -104,9 +101,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
 
-// ==========================================
-// INICIAR SESION
-// ==========================================
 
 app.MapPost("/auth/login", async (
     HttpContext context,
@@ -164,18 +158,8 @@ app.MapPost("/auth/login", async (
         idEmpleado = usuario.IdEmpleado
     });
 
-
-    //return Results.Ok(new
-    //{
-    //    mensaje = "Sesión iniciada correctamente.",
-    //    rol = usuario.Rol
-    //});
-
 });
 
-// ==========================================
-// REGISTRAR CUENTA E INICIAR SESION
-// ==========================================
 
 app.MapPost("/auth/registro", async (
     HttpContext context,
@@ -196,7 +180,6 @@ app.MapPost("/auth/registro", async (
     var http = factory.CreateClient("VeterinariaAPI");
     var nombreUsuario = dto.NombreUsuario.Trim();
 
-    // 1. Crear la cuenta
     var nuevoUsuario = new
     {
         NombreUsuario = nombreUsuario,
@@ -226,7 +209,6 @@ app.MapPost("/auth/registro", async (
         );
     }
 
-    // 2. Iniciar sesión con la cuenta recién creada
     var credenciales = new
     {
         NombreUsuario = nombreUsuario,
@@ -259,7 +241,6 @@ app.MapPost("/auth/registro", async (
         );
     }
 
-    // 3. Crear la sesión
     await CrearSesion(context, usuario);
 
     return Results.Ok(new
@@ -269,9 +250,6 @@ app.MapPost("/auth/registro", async (
     });
 });
 
-// ==========================================
-// CERRAR SESION
-// ==========================================
 
 app.MapPost("/auth/logout", async (HttpContext context) =>
 {
@@ -291,7 +269,6 @@ app.MapGet("/auth/logout", async (HttpContext context) =>
     return Results.Redirect("/");
 });
 
-// COMPONENTES
 app.MapStaticAssets();
 
 app.MapRazorComponents<App>()
@@ -299,9 +276,6 @@ app.MapRazorComponents<App>()
 
 app.Run();
 
-// ==========================================
-// METODO PARA CREAR LA SESION
-// ==========================================
 
 static async Task CrearSesion(
     HttpContext context,

@@ -127,7 +127,6 @@ public sealed class AuthenticatedApiClient
         }
         catch (JsonException)
         {
-            // El cuerpo no es JSON; se usa el texto tal cual.
         }
 
         return contenido.Trim().Trim('"');

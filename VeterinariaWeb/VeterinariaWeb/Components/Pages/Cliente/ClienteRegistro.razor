@@ -16,7 +16,6 @@
 <PageTitle>Completar registro | Tramana</PageTitle>
 
 <div class="tr-registro-modern">
-    @* Panel visual: imagen local, independiente del formulario. *@
     <aside class="tr-registro-visual">
         <img src="/images/tramana-registro.png"
              alt="¡Bienvenido a la familia Tramana! Cada mascota tiene una historia. Queremos acompañarte en cada etapa de la suya. Una veterinaria junto a un perro y un gato." />
@@ -201,7 +200,6 @@
         catch (HttpRequestException ex)
             when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
         {
-            // Todavía no tiene perfil: puede completar el registro.
         }
         catch (Exception)
         {

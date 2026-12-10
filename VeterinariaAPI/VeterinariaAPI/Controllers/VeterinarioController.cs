@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Veterinario;
@@ -8,7 +8,7 @@ namespace VeterinariaAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize] // Exige que cualquier petición tenga un token JWT válido por defecto
+    [Authorize]
     public class VeterinarioController : ControllerBase
     {
         private readonly VeterinarioService _service;
@@ -18,7 +18,6 @@ namespace VeterinariaAPI.Controllers
             _service = service;
         }
 
-        // Ver todos los veterinarios: Accesible para Clientes y todo el personal de la clínica
         [HttpGet]
         [Authorize(Roles = "Cliente, Veterinario, Recepcionista, Administrador")]
         public async Task<IActionResult> GetAll()
@@ -28,7 +27,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(veterinarios);
         }
 
-        // Ver un veterinario por ID: Accesible para Clientes y el personal
         [HttpGet("{id}")]
         [Authorize(Roles = "Cliente, Veterinario, Recepcionista, Administrador")]
         public async Task<IActionResult> GetById(int id)
@@ -41,11 +39,10 @@ namespace VeterinariaAPI.Controllers
             return Ok(veterinario);
         }
 
-        // Registrar un perfil de veterinario: Permitido para Recepcionistas y Administradores
         [HttpPost]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Create(
-            [FromBody] VeterinarioCreateDTO dto) // <-- Se añade [FromBody] explícitamente
+            [FromBody] VeterinarioCreateDTO dto)
         {
             var nuevoVeterinario = await _service.Create(dto);
 
@@ -59,12 +56,11 @@ namespace VeterinariaAPI.Controllers
             );
         }
 
-        // Actualizar un perfil de veterinario: Exclusivo para Recepcionistas y Administradores
         [HttpPut("{id}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Update(
             int id,
-            [FromBody] VeterinarioUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
+            [FromBody] VeterinarioUpdateDTO dto)
         {
             var veterinario = await _service.Update(id, dto);
 
@@ -74,7 +70,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(veterinario);
         }
 
-        // Eliminar un perfil de veterinario: Reservado estrictamente para el Administrador
         [HttpDelete("{id}")]
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Delete(int id)

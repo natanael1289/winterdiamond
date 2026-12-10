@@ -37,7 +37,7 @@ namespace VeterinariaAPI.Repositories
                 })
                 .ToListAsync();
         }
-        public async Task<List<MascotaResponseDTO>> GetByCliente(int idCliente) //Este método filtra las mascotas por IdCliente.
+        public async Task<List<MascotaResponseDTO>> GetByCliente(int idCliente)
         {
             return await _context.Mascota
                 .Where(m => m.IdCliente == idCliente)

@@ -33,11 +33,6 @@ namespace VeterinariaAPI.Services
             return await _repository.CreateConPerfil(dto);
         }
 
-        //public async Task<EmpleadoResponseDTO?> Update(int id, EmpleadoUpdateDTO dto)
-        //{
-        //    return await _repository.Update(id, dto);
-        //}
-
         public async Task<EmpleadoResponseDTO?> UpdateConPerfil(
     int id,
     EmpleadoConPerfilUpdateDTO dto)

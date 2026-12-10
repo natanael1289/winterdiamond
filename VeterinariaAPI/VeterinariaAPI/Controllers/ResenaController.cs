@@ -23,7 +23,6 @@ namespace VeterinariaAPI.Controllers
             _clienteService = clienteService;
         }
 
-        // Ver todas las resenas (personal y clientes)
         [HttpGet]
         [Authorize(Roles = "Cliente, Veterinario, Recepcionista, Administrador")]
         public ActionResult<List<ResenaResponseDTO>> GetAll()
@@ -31,7 +30,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(_service.GetAll());
         }
 
-        // Ver las resenas publicas mas recientes (sin autenticacion)
         [HttpGet("publicas")]
         [AllowAnonymous]
         public ActionResult<List<ResenaResponseDTO>> GetPublicas(
@@ -46,7 +44,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(_service.GetPublicas(cantidad));
         }
 
-        // Ver las resenas del cliente autenticado
         [HttpGet("mias")]
         [Authorize(Roles = "Cliente")]
         public async Task<ActionResult<List<ResenaResponseDTO>>> GetMias()
@@ -64,7 +61,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(_service.GetByCliente(idCliente.Value));
         }
 
-        // Ver una resena por ID
         [HttpGet("{id:int}")]
         [Authorize(Roles = "Cliente, Veterinario, Recepcionista, Administrador")]
         public ActionResult<ResenaResponseDTO> GetById(int id)
@@ -77,7 +73,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(resena);
         }
 
-        // Crear una resena (uso interno / soporte)
         [HttpPost]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public ActionResult<ResenaResponseDTO> Create(
@@ -101,7 +96,6 @@ namespace VeterinariaAPI.Controllers
             );
         }
 
-        // Crear una resena asociada al cliente autenticado
         [HttpPost("mi-resena")]
         [Authorize(Roles = "Cliente")]
         public async Task<ActionResult<ResenaResponseDTO>> CreateMia(
@@ -134,7 +128,6 @@ namespace VeterinariaAPI.Controllers
             );
         }
 
-        // Actualizar una resena (uso interno / moderacion)
         [HttpPut("{id:int}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public ActionResult<ResenaResponseDTO> Update(
@@ -157,7 +150,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(resena);
         }
 
-        // Actualizar una resena propia del cliente autenticado
         [HttpPut("mia/{id:int}")]
         [Authorize(Roles = "Cliente")]
         public async Task<ActionResult<ResenaResponseDTO>> UpdateMia(
@@ -191,7 +183,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(resena);
         }
 
-        // Eliminar una resena (moderacion)
         [HttpDelete("{id:int}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public IActionResult Delete(int id)
@@ -216,7 +207,6 @@ namespace VeterinariaAPI.Controllers
             }
         }
 
-        // Eliminar una resena propia del cliente autenticado
         [HttpDelete("mia/{id:int}")]
         [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> DeleteMia(int id)

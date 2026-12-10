@@ -160,7 +160,6 @@ namespace VeterinariaAPI.Repositories
             if (turno == null)
                 return null;
 
-            // Un turno ya cerrado no puede volver a confirmarse.
             if (turno.Estado == "Realizado" || turno.Estado == "Cancelado")
                 return null;
 

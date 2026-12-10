@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Contratacion;
@@ -8,7 +8,7 @@ namespace VeterinariaAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = "Administrador")] // Control de acceso estricto a nivel de controlador: Solo el Administrador
+    [Authorize(Roles = "Administrador")]
     public class ContratacionController : ControllerBase
     {
         private readonly ContratacionService _service;
@@ -18,7 +18,6 @@ namespace VeterinariaAPI.Controllers
             _service = service;
         }
 
-        // Ver todas las contrataciones: Exclusivo para el Administrador
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
@@ -27,7 +26,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(contrataciones);
         }
 
-        // Ver una contratación por ID: Exclusivo para el Administrador
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -47,7 +45,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(contrataciones);
         }
 
-        // Crear un contrato: Exclusivo para el Administrador
 
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] ContratacionCreateDTO dto)
@@ -92,7 +89,6 @@ namespace VeterinariaAPI.Controllers
             }
         }
 
-        // Eliminar un contrato: Exclusivo para el Administrador
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {

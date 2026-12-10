@@ -1,5 +1,5 @@
 ﻿
-using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Receta;
@@ -9,7 +9,7 @@ namespace VeterinariaAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize] // Exige que cualquier petición tenga un token JWT válido por defecto
+    [Authorize]
     public class RecetaController : ControllerBase
     {
         private readonly RecetaService _service;
@@ -19,7 +19,6 @@ namespace VeterinariaAPI.Controllers
             _service = service;
         }
 
-        // Ver todas las recetas: Veterinarios, Administradores y Recepcionistas
         [HttpGet]
         [Authorize(Roles = "Veterinario, Administrador, Recepcionista")]
         public ActionResult<List<RecetaResponseDTO>> GetAll()
@@ -27,7 +26,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(_service.GetAll());
         }
 
-        // Ver una receta por ID
         [HttpGet("{id}")]
         [Authorize(Roles = "Veterinario, Administrador, Recepcionista")]
         public ActionResult<RecetaResponseDTO> GetById(int id)
@@ -40,7 +38,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(receta);
         }
 
-        // Crear una receta: Tarea exclusiva del Veterinario o Administrador
         [HttpPost]
         [Authorize(Roles = "Veterinario, Administrador")]
         public ActionResult<RecetaResponseDTO> Create([FromBody] RecetaCreateDTO dto)
@@ -62,7 +59,6 @@ namespace VeterinariaAPI.Controllers
             );
         }
 
-        // Actualizar una receta: Exclusivo para Veterinarios y Administradores
         [HttpPut("{id}")]
         [Authorize(Roles = "Veterinario, Administrador")]
         public ActionResult<RecetaResponseDTO> Update(
@@ -84,7 +80,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(receta);
         }
 
-        // Eliminar una receta: Generalmente reservado solo para el Administrador
         [HttpDelete("{id}")]
         [Authorize(Roles = "Administrador")]
         public IActionResult Delete(int id)

@@ -205,10 +205,8 @@
     {
         try
         {
-            // Cargar clientes
             clientes = await ClienteService.GetAll();
 
-            // Buscar mascota
             var mascota = await MascotaService.GetById(id);
 
             if (mascota == null)
@@ -217,7 +215,6 @@
                 return;
             }
 
-            // Cargar datos actuales en el formulario
             formulario = new MascotaUpdateDTO
             {
                 Nombre = mascota.Nombre,

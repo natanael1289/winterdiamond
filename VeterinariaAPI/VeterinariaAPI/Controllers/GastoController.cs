@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Gasto;
@@ -8,7 +8,7 @@ namespace VeterinariaAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize] // Exige que cualquier petición tenga un token JWT válido por defecto
+    [Authorize]
     public class GastoController : ControllerBase
     {
         private readonly GastoService _service;
@@ -18,7 +18,6 @@ namespace VeterinariaAPI.Controllers
             _service = service;
         }
 
-        // Ver todos los gastos: Exclusivo para Recepcionistas y Administradores
         [HttpGet]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public ActionResult<List<GastoResponseDTO>> GetAll()
@@ -26,7 +25,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(_service.GetAll());
         }
 
-        // Ver un gasto específico por ID
         [HttpGet("{id}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public ActionResult<GastoResponseDTO> GetById(int id)
@@ -39,11 +37,10 @@ namespace VeterinariaAPI.Controllers
             return Ok(gasto);
         }
 
-        // Registrar un gasto: Permitido para Recepcionistas (egresos de caja) y Administradores
         [HttpPost]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public ActionResult<GastoResponseDTO> Create(
-            [FromBody] GastoCreateDTO dto) // <-- Se añade [FromBody] explícitamente
+            [FromBody] GastoCreateDTO dto)
         {
             var gasto = _service.Create(dto);
 
@@ -54,11 +51,10 @@ namespace VeterinariaAPI.Controllers
             );
         }
 
-        // Actualizar un gasto: Exclusivo para el Administrador para evitar alteración de balances
         [HttpPut("{id}")]
         [Authorize(Roles = "Administrador")]
         public ActionResult<GastoResponseDTO> Update(
-            int id, [FromBody] GastoUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
+            int id, [FromBody] GastoUpdateDTO dto)
         {
             var gasto = _service.Update(id, dto);
 
@@ -68,7 +64,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(gasto);
         }
 
-        // Eliminar un gasto: Reservado estrictamente para el Administrador por auditoría financiera
         [HttpDelete("{id}")]
         [Authorize(Roles = "Administrador")]
         public IActionResult Delete(int id)

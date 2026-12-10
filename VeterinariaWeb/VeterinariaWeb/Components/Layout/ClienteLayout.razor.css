@@ -1,6 +1,3 @@
-﻿/* ==========================================
-   TRAMANA - DISEÑO GENERAL DEL CLIENTE
-   ========================================== */
 
 .cliente-layout {
     --cliente-verde: #416b5b;
@@ -19,9 +16,6 @@
 }
 
 
-    /* ==========================================
-   ENCABEZADO PRINCIPAL
-   ========================================== */
 
     .cliente-layout .cliente-header {
         position: relative;
@@ -39,9 +33,6 @@
     }
 
 
-    /* ==========================================
-   MARCA TRAMANA
-   ========================================== */
 
     .cliente-layout .cliente-brand {
         display: inline-flex;
@@ -87,9 +78,6 @@
         }
 
 
-    /* ==========================================
-   NAVEGACIÓN
-   ========================================== */
 
     .cliente-layout .cliente-header-nav {
         display: flex;
@@ -118,9 +106,6 @@
         }
 
 
-    /* ==========================================
-   CONTENEDOR DE ACCIONES DEL ENCABEZADO
-   ========================================== */
 
     .cliente-layout .cliente-header-actions {
         display: flex;
@@ -131,9 +116,6 @@
     }
 
 
-    /* ==========================================
-   USUARIO AUTENTICADO
-   ========================================== */
 
     .cliente-layout .cliente-user-info {
         display: flex;
@@ -189,7 +171,6 @@
         }
 
 
-    /* Separador del encabezado */
 
     .cliente-layout .cliente-header-separador {
         width: 1px;
@@ -198,9 +179,6 @@
     }
 
 
-    /* ==========================================
-   BOTÓN CERRAR SESIÓN
-   ========================================== */
 
     .cliente-layout .cliente-logout {
         min-height: 43px;
@@ -231,9 +209,6 @@
         }
 
 
-    /* ==========================================
-   BOTÓN INICIAR SESIÓN
-   ========================================== */
 
     .cliente-layout .cliente-login {
         padding: 11px 18px;
@@ -251,9 +226,6 @@
         }
 
 
-    /* ==========================================
-   CONTENIDO PRINCIPAL
-   ========================================== */
 
     .cliente-layout .cliente-main {
         flex: 1;
@@ -262,9 +234,6 @@
     }
 
 
-    /* ==========================================
-   PIE DE PÁGINA
-   ========================================== */
 
     .cliente-layout .cliente-footer {
         width: 100%;
@@ -322,9 +291,6 @@
     }
 
 
-/* ==========================================
-   TABLET
-   ========================================== */
 
 @media (max-width: 1050px) {
 
@@ -344,9 +310,6 @@
 }
 
 
-/* ==========================================
-   TABLET Y CELULARES
-   ========================================== */
 
 @media (max-width: 760px) {
 
@@ -420,9 +383,6 @@
 }
 
 
-/* ==========================================
-   CELULARES PEQUEÑOS
-   ========================================== */
 
 @media (max-width: 420px) {
 

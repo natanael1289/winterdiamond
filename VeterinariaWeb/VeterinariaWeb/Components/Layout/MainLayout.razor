@@ -2,7 +2,6 @@
 @using Microsoft.AspNetCore.Components.Authorization
 
 <div class="vet-shell tram-admin-shell">
-    @* El menú administrativo solo se muestra al personal autorizado. *@
     <AuthorizeView Roles="Administrador,Recepcionista,Veterinario,Empleado" Context="sesionLateral">
         <Authorized>
             <aside class="vet-sidebar tram-admin-sidebar">
@@ -45,7 +44,6 @@
                 <Authorized>
                     <AdminModuleSearch />
                     <div class="vet-auth-actions tram-admin-actions">
-                        @* Campana conectada a los turnos pendientes de la API. *@
                         <AdminNotificaciones />
                         <div class="tram-admin-account">
                             <span class="vet-avatar">@Iniciales(sesion.User.Identity?.Name)</span>
@@ -63,7 +61,6 @@
             </AuthorizeView>
         </header>
 
-        @* Se renderiza una sola vez. Los permisos de cada página y API siguen siendo necesarios. *@
         <main class="vet-content">@Body</main>
         <footer class="vet-footer">Tramana · Un espacio dedicado a su bienestar, porque su salud es nuestra prioridad.</footer>
     </div>

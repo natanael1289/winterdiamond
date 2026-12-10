@@ -1,7 +1,3 @@
-﻿/* =========================================
-   TRAMANA - REGISTRO DE CLIENTE
-   Diseño lavanda y crema
-   ========================================= */
 .tram-registro {
     --tram-lavanda: #8772B5;
     --tram-lavanda-oscura: #70589F;
@@ -18,7 +14,6 @@
     font-size: 14px;
 }
 
-/* ENCABEZADO */
 
 .tram-registro .tram-registro-header {
     min-height: 82px;
@@ -81,7 +76,6 @@
     font-size: 27px;
 }
 
-/* CONTENIDO PRINCIPAL */
 
 .tram-registro .tram-registro-contenido {
     width: 100%;
@@ -91,7 +85,6 @@
     box-sizing: border-box;
 }
 
-/* FORMULARIO */
 
 .tram-registro .tram-registro-formulario {
     width: 100%;
@@ -104,7 +97,6 @@
     box-sizing: border-box;
 }
 
-/* ENCABEZADO DEL FORMULARIO */
 
 .tram-registro .tram-registro-formulario-encabezado {
     display: flex;
@@ -157,7 +149,6 @@
     font-size: 34px;
 }
 
-/* CAMPOS EN DOS COLUMNAS */
 
 .tram-registro .tram-registro-campos {
     display: grid;
@@ -232,7 +223,6 @@
     line-height: 1.5;
 }
 
-/* RESUMEN DE VALIDACIONES */
 
 .tram-registro .validation-summary-errors {
     margin-bottom: 24px;
@@ -248,7 +238,6 @@
         padding-left: 20px;
     }
 
-/* CARGA */
 
 .tram-registro .tram-registro-cargando {
     min-height: 250px;
@@ -280,7 +269,6 @@
     }
 }
 
-/* MENSAJES */
 
 .tram-registro .tram-registro-mensaje {
     display: flex;
@@ -315,7 +303,6 @@
     color: #216B48;
 }
 
-/* BOTÓN */
 
 .tram-registro .tram-registro-acciones {
     display: flex;
@@ -362,7 +349,6 @@
     font-size: 19px;
 }
 
-/* PRIVACIDAD */
 
 .tram-registro .tram-registro-privacidad {
     display: flex;
@@ -385,7 +371,6 @@
         line-height: 1.8;
     }
 
-/* PIE DE PÁGINA */
 
 .tram-registro .tram-registro-footer {
     display: flex;
@@ -403,7 +388,6 @@
         font-size: 19px;
     }
 
-/* TABLETS */
 
 @media (max-width: 700px) {
     .tram-registro .tram-registro-header {
@@ -478,7 +462,6 @@
     }
 }
 
-/* CELULARES PEQUEÑOS */
 
 @media (max-width: 400px) {
     .tram-registro .tram-registro-header-derecha {

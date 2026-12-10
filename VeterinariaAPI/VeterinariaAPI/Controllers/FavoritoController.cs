@@ -23,7 +23,6 @@ namespace VeterinariaAPI.Controllers
             _clienteService = clienteService;
         }
 
-        // Ver todos los favoritos: supervision para Recepcionistas y Administradores
         [HttpGet]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<ActionResult<List<FavoritoResponseDTO>>> GetAll()
@@ -32,7 +31,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(favoritos);
         }
 
-        // Ver los favoritos del cliente autenticado
         [HttpGet("mios")]
         [Authorize(Roles = "Cliente")]
         public async Task<ActionResult<List<FavoritoResponseDTO>>> GetMios()
@@ -50,7 +48,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(await _service.GetByCliente(idCliente.Value));
         }
 
-        // Ver un favorito especifico por ID
         [HttpGet("{id:int}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<ActionResult<FavoritoResponseDTO>> GetById(int id)
@@ -63,7 +60,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(favorito);
         }
 
-        // Agregar un producto a favoritos (uso interno / soporte)
         [HttpPost]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<ActionResult<FavoritoResponseDTO>> Create(
@@ -81,7 +77,6 @@ namespace VeterinariaAPI.Controllers
                 favorito);
         }
 
-        // Agregar un producto a los favoritos del cliente autenticado
         [HttpPost("mi-favorito")]
         [Authorize(Roles = "Cliente")]
         public async Task<ActionResult<FavoritoResponseDTO>> CreateMio(
@@ -110,7 +105,6 @@ namespace VeterinariaAPI.Controllers
                 favorito);
         }
 
-        // Actualizar un favorito (uso interno / soporte)
         [HttpPut("{id:int}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<ActionResult<FavoritoResponseDTO>> Update(
@@ -125,7 +119,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(favorito);
         }
 
-        // Eliminar un favorito (uso interno / soporte)
         [HttpDelete("{id:int}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> Delete(int id)
@@ -148,7 +141,6 @@ namespace VeterinariaAPI.Controllers
             }
         }
 
-        // Quitar un producto de los favoritos del cliente autenticado
         [HttpDelete("mi-favorito/{idProducto:int}")]
         [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> DeleteMio(int idProducto)

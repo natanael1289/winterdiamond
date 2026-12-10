@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para usar [Authorize]
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -9,7 +9,7 @@ namespace VeterinariaAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize] // Exige que cualquier petición a este controlador tenga un token JWT válido
+    [Authorize]
     public class ConsultaController : ControllerBase
     {
         private readonly ConsultaService _service;
@@ -23,7 +23,6 @@ namespace VeterinariaAPI.Controllers
             _clienteService = clienteService;
         }
 
-        // Ver todas las consultas: Permitido para Veterinarios, Administradores y Recepcionistas
         [HttpGet]
         [Authorize(Roles = "Veterinario, Administrador, Recepcionista")]
         public async Task<IActionResult> GetAll()
@@ -32,7 +31,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(consultas);
         }
 
-        // Ver las consultas del cliente autenticado (a traves de sus mascotas)
         [HttpGet("mis-consultas")]
         [Authorize(Roles = "Cliente")]
         public async Task<IActionResult> GetMisConsultas()
@@ -52,7 +50,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(consultas);
         }
 
-        // Ver una consulta por ID
         [HttpGet("{id}")]
         [Authorize(Roles = "Veterinario, Administrador, Recepcionista")]
         public async Task<IActionResult> GetById(int id)
@@ -65,11 +62,10 @@ namespace VeterinariaAPI.Controllers
             return Ok(consulta);
         }
 
-        // Crear una consulta: Tarea exclusiva del Veterinario o Administrador
         [HttpPost]
         [Authorize(Roles = "Veterinario, Administrador, Recepcionista")]
         public async Task<IActionResult> Create(
-            [FromBody] ConsultaCreateDTO dto) // <-- Se añade [FromBody] explícitamente
+            [FromBody] ConsultaCreateDTO dto)
         {
             var nuevaConsulta = await _service.Create(dto);
 
@@ -85,12 +81,11 @@ namespace VeterinariaAPI.Controllers
             );
         }
 
-        // Actualizar una consulta: También exclusivo para Veterinarios y Administradores
         [HttpPut("{id}")]
         [Authorize(Roles = "Veterinario, Administrador, Recepcionista")]
         public async Task<IActionResult> Update(
             int id,
-            [FromBody] ConsultaUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
+            [FromBody] ConsultaUpdateDTO dto)
         {
             var consulta = await _service.Update(id, dto);
 
@@ -102,7 +97,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(consulta);
         }
 
-        // Eliminar una consulta: Generalmente reservado únicamente para el Administrador
         [HttpDelete("{id}")]
         [Authorize(Roles = "Administrador, Veterinario, Recepcionista")]
         public async Task<IActionResult> Delete(int id)

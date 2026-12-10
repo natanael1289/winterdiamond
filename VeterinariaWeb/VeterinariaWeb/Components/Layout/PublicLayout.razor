@@ -4,11 +4,9 @@
 
 <div class="public-site">
 
-    @* ENCABEZADO PRINCIPAL *@
 
     <header class="public-header">
 
-        @* Logo de Tramana *@
 
         <a href="/" class="public-brand">
 
@@ -44,7 +42,6 @@
 
         </a>
 
-        @* MENÚ DE NAVEGACIÓN *@
 
         <nav class="public-nav"
              aria-label="Navegación principal">
@@ -62,7 +59,6 @@
                 Productos
             </NavLink>
 
-            @* NUEVO: página institucional independiente *@
 
             <NavLink href="/nosotros"
                      Match="NavLinkMatch.All">
@@ -71,7 +67,6 @@
 
         </nav>
 
-        @* ACCIONES SEGÚN EL USUARIO AUTENTICADO *@
 
         <div class="public-auth-actions">
 
@@ -79,7 +74,6 @@
 
                 <Authorized>
 
-                    @* Acceso para empleados y administradores *@
 
                     @if (auth.User.IsInRole("Administrador")
                         || auth.User.IsInRole("Veterinario")
@@ -93,7 +87,6 @@
                         </a>
                     }
 
-                    @* Acceso exclusivo para clientes *@
 
                     @if (auth.User.IsInRole("Cliente"))
                     {
@@ -118,13 +111,11 @@
                         </a>
                     }
 
-                    @* Mostrar nombre del usuario conectado *@
 
                     <span class="public-account-name">
                         @auth.User.Identity?.Name
                     </span>
 
-                    @* Cerrar sesión *@
 
                     <a href="/auth/logout"
                        class="public-logout-link">
@@ -133,7 +124,6 @@
 
                 </Authorized>
 
-                @* Usuario sin iniciar sesión *@
 
                 <NotAuthorized>
 
@@ -155,7 +145,6 @@
 
     </header>
 
-    @* CONTENIDO PRINCIPAL DE CADA PÁGINA *@
 
     <main class="public-main">
 
@@ -163,7 +152,6 @@
 
     </main>
 
-    @* PIE DE PÁGINA INSTITUCIONAL *@
 
     <footer class="public-footer">
 

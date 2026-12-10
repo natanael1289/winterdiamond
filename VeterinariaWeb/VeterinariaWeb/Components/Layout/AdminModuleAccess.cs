@@ -2,10 +2,6 @@ using System.Security.Claims;
 
 namespace VeterinariaWeb.Components.Layout;
 
-/// <summary>
-/// Define qué módulos del panel administrativo se muestran en el menú según el rol.
-/// Solo controla la navegación visible: los permisos de cada página y de la API no cambian.
-/// </summary>
 public static class AdminModuleAccess
 {
     private static readonly HashSet<string> RutasVeterinario = new(StringComparer.OrdinalIgnoreCase)
@@ -36,9 +32,6 @@ public static class AdminModuleAccess
         "/admin/gastos"
     };
 
-    /// <summary>
-    /// Indica si el usuario puede ver la ruta indicada en el menú administrativo.
-    /// </summary>
     public static bool PuedeVer(ClaimsPrincipal usuario, string ruta)
     {
         if (usuario.IsInRole("Administrador"))
@@ -47,7 +40,6 @@ public static class AdminModuleAccess
         if (usuario.IsInRole("Veterinario"))
             return RutasVeterinario.Contains(ruta);
 
-        // Recepcionista y Empleado comparten la vista de recepción y gestión.
         return RutasRecepcionista.Contains(ruta);
     }
 }

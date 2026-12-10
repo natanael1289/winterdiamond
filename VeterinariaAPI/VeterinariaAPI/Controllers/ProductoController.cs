@@ -22,11 +22,7 @@ namespace VeterinariaAPI.Controllers
             _uploadthingService = uploadthingService;
         }
 
-        // ==================================================
-        // ADMINISTRACIÓN DE PRODUCTOS
-        // ==================================================
 
-        // Obtener todos los productos para el personal autorizado.
         [HttpGet]
         [Authorize(Roles = "Recepcionista, Veterinario, Administrador")]
         public async Task<IActionResult> GetAll()
@@ -36,7 +32,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(productos);
         }
 
-        // Obtener un producto por su identificador.
         [HttpGet("{id:int}")]
         [Authorize(Roles = "Recepcionista, Veterinario, Administrador")]
         public async Task<IActionResult> GetById(int id)
@@ -49,7 +44,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(producto);
         }
 
-        // Análisis inteligente de inventario: demanda, cobertura y reposición.
         [HttpGet("inventario")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<IActionResult> GetInventario()
@@ -59,11 +53,7 @@ namespace VeterinariaAPI.Controllers
             return Ok(inventario);
         }
 
-        // ==================================================
-        // CATÁLOGO PÚBLICO
-        // ==================================================
 
-        // Obtener todos los productos del catálogo público.
         [HttpGet("publico")]
         [AllowAnonymous]
         public async Task<IActionResult> GetAllPublico()
@@ -78,10 +68,8 @@ namespace VeterinariaAPI.Controllers
                 PrecioVenta = p.PrecioVenta,
                 NombreCategoria = p.NombreCategoria,
 
-                // NUEVO: enviar la cantidad real disponible.
                 Stock = p.Stock,
 
-                // Determinar si el producto está disponible.
                 Disponible = p.Stock > 0,
 
                 ImageUrl = p.ImageUrl
@@ -91,7 +79,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(catalogo);
         }
 
-        // Obtener un producto individual del catálogo público.
         [HttpGet("publico/{id:int}")]
         [AllowAnonymous]
         public async Task<IActionResult> GetByIdPublico(int id)
@@ -109,10 +96,8 @@ namespace VeterinariaAPI.Controllers
                 PrecioVenta = producto.PrecioVenta,
                 NombreCategoria = producto.NombreCategoria,
 
-                // NUEVO: enviar el stock real del producto.
                 Stock = producto.Stock,
 
-                // Verificar disponibilidad.
                 Disponible = producto.Stock > 0,
 
                 ImageUrl = producto.ImageUrl
@@ -121,9 +106,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(catalogo);
         }
 
-        // ==================================================
-        // CREAR PRODUCTO
-        // ==================================================
 
         [HttpPost]
         [Authorize(Roles = "Recepcionista, Administrador")]
@@ -141,9 +123,6 @@ namespace VeterinariaAPI.Controllers
                 nuevo);
         }
 
-        // ==================================================
-        // ACTUALIZAR PRODUCTO
-        // ==================================================
 
         [HttpPut("{id:int}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
@@ -162,9 +141,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(producto);
         }
 
-        // ==================================================
-        // ELIMINAR PRODUCTO
-        // ==================================================
 
         [HttpDelete("{id:int}")]
         [Authorize(Roles = "Administrador")]
@@ -188,9 +164,6 @@ namespace VeterinariaAPI.Controllers
             }
         }
 
-        // ==================================================
-        // SUBIR IMAGEN DEL PRODUCTO
-        // ==================================================
 
         [HttpPost("{id:int}/imagen")]
         [Consumes("multipart/form-data")]
@@ -199,21 +172,17 @@ namespace VeterinariaAPI.Controllers
             int id,
             [FromForm] IFormFile file)
         {
-            // Comprobar que exista el producto.
             var producto = await _service.GetById(id);
 
             if (producto == null)
                 return NotFound("No se encontró el producto.");
 
-            // Validar que se haya seleccionado una imagen.
             if (file == null || file.Length == 0)
                 return BadRequest("Debe seleccionar una imagen.");
 
-            // Validar tamaño máximo de 5 MB.
             if (file.Length > 5 * 1024 * 1024)
                 return BadRequest("La imagen no puede superar los 5 MB.");
 
-            // Formatos de imagen permitidos.
             string[] tiposPermitidos =
             {
                 "image/jpeg",
@@ -232,10 +201,8 @@ namespace VeterinariaAPI.Controllers
 
             try
             {
-                // Abrir el archivo seleccionado.
                 using var stream = file.OpenReadStream();
 
-                // Subir la imagen a UploadThing.
                 var resultado = await _uploadthingService.UploadAsync(
                     stream,
                     Path.GetFileName(file.FileName),
@@ -243,7 +210,6 @@ namespace VeterinariaAPI.Controllers
                     file.Length
                 );
 
-                // Guardar la información de la imagen en la BD.
                 var actualizado = await _service.UpdateImage(
                     id,
                     resultado.Url,

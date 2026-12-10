@@ -109,24 +109,19 @@ namespace VeterinariaAPI.Repositories
                 if (turnoAsociado == null)
                     return null;
 
-                // El turno debe ser de tipo Consulta.
                 if (turnoAsociado.TipoTurno != "Consulta")
                     return null;
 
-                // Solamente se permiten turnos pendientes o confirmados.
                 if (turnoAsociado.Estado != "Pendiente" &&
                     turnoAsociado.Estado != "Confirmado")
                     return null;
 
-                // La mascota debe coincidir con la del turno.
                 if (turnoAsociado.IdMascota != dto.IdMascota)
                     return null;
 
-                // El veterinario debe coincidir con el del turno.
                 if (turnoAsociado.IdVeterinario != dto.IdVeterinario)
                     return null;
 
-                // Evitar que un turno tenga más de una consulta.
                 var yaTieneConsulta = await _context.Consulta
                     .AnyAsync(c => c.IdTurno == dto.IdTurno.Value);
 
@@ -150,7 +145,6 @@ namespace VeterinariaAPI.Repositories
 
             _context.Consulta.Add(consulta);
 
-            // Si tiene un turno asociado, marcarlo como realizado.
             if (turnoAsociado != null)
             {
                 turnoAsociado.Estado = "Realizado";
@@ -204,7 +198,6 @@ namespace VeterinariaAPI.Repositories
             if (tipoConsulta == null)
                 return null;
 
-            // Guardamos el turno que tenía asociado anteriormente.
             Turno? turnoAnterior = null;
 
             if (consulta.IdTurno.HasValue)
@@ -213,7 +206,6 @@ namespace VeterinariaAPI.Repositories
                     .FindAsync(consulta.IdTurno.Value);
             }
 
-            // Buscamos y validamos el nuevo turno, si corresponde.
             Turno? turnoNuevo = null;
 
             if (dto.IdTurno.HasValue)
@@ -233,8 +225,6 @@ namespace VeterinariaAPI.Repositories
                 if (turnoNuevo.IdVeterinario != dto.IdVeterinario)
                     return null;
 
-                // Si es el mismo turno que ya tenía esta consulta,
-                // permitimos que continúe en estado Realizado.
                 bool esElMismoTurno =
                     consulta.IdTurno == dto.IdTurno;
 
@@ -243,7 +233,6 @@ namespace VeterinariaAPI.Repositories
                     turnoNuevo.Estado != "Confirmado")
                     return null;
 
-                // Comprobamos que no esté asociado a otra consulta.
                 bool yaTieneOtraConsulta = await _context.Consulta
                     .AnyAsync(c =>
                         c.IdTurno == dto.IdTurno.Value &&
@@ -253,8 +242,6 @@ namespace VeterinariaAPI.Repositories
                     return null;
             }
 
-            // Si cambiamos o quitamos el turno anterior,
-            // lo dejamos nuevamente pendiente.
             if (turnoAnterior != null &&
                 consulta.IdTurno != dto.IdTurno &&
                 turnoAnterior.Estado == "Realizado")
@@ -262,13 +249,11 @@ namespace VeterinariaAPI.Repositories
                 turnoAnterior.Estado = "Pendiente";
             }
 
-            // Si hay un nuevo turno asociado, lo marcamos como realizado.
             if (turnoNuevo != null)
             {
                 turnoNuevo.Estado = "Realizado";
             }
 
-            // Actualizamos los datos de la consulta.
             consulta.Fecha = dto.Fecha;
             consulta.Motivo = dto.Motivo;
             consulta.Diagnostico = dto.Diagnostico;

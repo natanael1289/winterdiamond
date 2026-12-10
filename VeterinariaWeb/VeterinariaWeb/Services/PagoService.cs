@@ -29,6 +29,41 @@ public class PagoService
             .ReadFromJsonAsync<PagoCreacionResponseDTO>();
     }
 
+    public async Task<PagoCreacionResponseDTO?> CrearPagoDirecto(
+        int idProducto, int cantidad)
+    {
+        using var response = await _api.PostAsJsonAsync(
+            "api/Pagos/directo",
+            new { idProducto, cantidad });
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new Exception(await LeerError(
+                response,
+                "No se pudo iniciar el pago de la compra directa."));
+        }
+
+        return await response.Content
+            .ReadFromJsonAsync<PagoCreacionResponseDTO>();
+    }
+
+    public async Task<PagoResponseDTO?> SincronizarPorReferencia(
+        string referencia)
+    {
+        using var response = await _api.PostAsJsonAsync(
+            $"api/Pagos/referencia/{Uri.EscapeDataString(referencia)}/sincronizar",
+            new { });
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new Exception(await LeerError(
+                response,
+                "No se pudo consultar el estado del pago."));
+        }
+
+        return await response.Content.ReadFromJsonAsync<PagoResponseDTO>();
+    }
+
     public async Task<PagoResponseDTO?> Sincronizar(int pagoId)
     {
         using var response = await _api.PostAsJsonAsync(

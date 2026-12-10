@@ -63,14 +63,12 @@ public bool CambiarRol(int id, string nuevoRol)
             return false;
         }
 
-        // Guardar el rol anterior por si ocurre un error.
         var rolAnterior = usuario.Rol;
 
         usuario.Rol = nuevoRol;
 
         try
         {
-            // Validar el usuario con el nuevo rol.
             ValidarUsuario(usuario, usuario.IdUsuario);
 
             _context.SaveChanges();
@@ -79,7 +77,6 @@ public bool CambiarRol(int id, string nuevoRol)
         }
         catch
         {
-            // Restaurar el rol anterior si la validación falla.
             usuario.Rol = rolAnterior;
             throw;
         }
@@ -154,7 +151,6 @@ public bool CambiarRol(int id, string nuevoRol)
             throw new InvalidOperationException("El rol no es válido.");
         }
 
-        // Guardar el rol con la capitalización esperada.
         usuario.Rol = rolValido;
 
 

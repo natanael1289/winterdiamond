@@ -48,7 +48,6 @@ namespace VeterinariaAPI.Repositories
                 .FirstOrDefaultAsync();
         }
 
-        // CREAR DETALLE
         public async Task<DetalleCompraResponseDTO?> Create(
             DetalleCompraCreateDTO dto)
         {
@@ -144,7 +143,6 @@ namespace VeterinariaAPI.Repositories
 
                 productoAnterior.Stock = stockAnterior;
 
-                // Sumamos las unidades al nuevo producto.
                 productoNuevo.Stock += dto.Cantidad;
             }
 

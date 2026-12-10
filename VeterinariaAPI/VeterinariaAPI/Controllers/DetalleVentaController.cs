@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.DetalleVenta;
@@ -8,7 +8,7 @@ namespace VeterinariaAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize] // Exige que cualquier petición tenga un token JWT válido por defecto
+    [Authorize]
     public class DetalleVentaController : ControllerBase
     {
         private readonly DetalleVentaService _service;
@@ -18,7 +18,6 @@ namespace VeterinariaAPI.Controllers
             _service = service;
         }
 
-        // Ver todos los detalles de venta: Tarea interna para Recepcionistas y Administradores
         [HttpGet]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<ActionResult<List<DetalleVentaResponseDTO>>> GetAll()
@@ -27,7 +26,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(detalles);
         }
 
-        // Ver un detalle de venta específico por ID
         [HttpGet("{id}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<ActionResult<DetalleVentaResponseDTO>> GetById(int id)
@@ -40,11 +38,10 @@ namespace VeterinariaAPI.Controllers
             return Ok(detalle);
         }
 
-        // Registrar un producto dentro de una venta: Permitido para Recepcionistas y Administradores
         [HttpPost]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<ActionResult<DetalleVentaResponseDTO>> Create(
-            [FromBody] DetalleVentaCreateDTO dto) // <-- Se añade [FromBody] explícitamente
+            [FromBody] DetalleVentaCreateDTO dto)
         {
             var detalle = await _service.Create(dto);
 
@@ -57,11 +54,10 @@ namespace VeterinariaAPI.Controllers
                 detalle);
         }
 
-        // Actualizar un detalle de venta: Exclusivo para Recepcionistas y Administradores
         [HttpPut("{id}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public async Task<ActionResult<DetalleVentaResponseDTO>> Update(
-            int id, [FromBody] DetalleVentaUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
+            int id, [FromBody] DetalleVentaUpdateDTO dto)
         {
             var detalle = await _service.Update(id, dto);
 
@@ -72,7 +68,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(detalle);
         }
 
-        // Eliminar un detalle de venta: Reservado estrictamente para el Administrador por seguridad contable
         [HttpDelete("{id}")]
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Delete(int id)

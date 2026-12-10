@@ -2,7 +2,6 @@
 
 namespace VeterinariaAPI.DTOs.Turno;
 
-// El cliente no puede enviar el estado ni el identificador del dueño.
 public class TurnoClienteCreateDTO
 {
     [Range(1, int.MaxValue)]

@@ -39,7 +39,6 @@ namespace VeterinariaAPI.Services
         public string Moneda { get; }
 
         public async Task<MercadoPagoOrdenCreada> CrearOrdenAsync(
-            int pagoId,
             string referencia,
             string idempotencyKey,
             decimal monto,
@@ -69,9 +68,9 @@ namespace VeterinariaAPI.Services
                 {
                     ["online"] = new Dictionary<string, object?>
                     {
-                        ["success_url"] = CrearUrlRetorno(pagoId, "success"),
-                        ["failure_url"] = CrearUrlRetorno(pagoId, "failure"),
-                        ["pending_url"] = CrearUrlRetorno(pagoId, "pending"),
+                        ["success_url"] = CrearUrlRetorno(referencia, "success"),
+                        ["failure_url"] = CrearUrlRetorno(referencia, "failure"),
+                        ["pending_url"] = CrearUrlRetorno(referencia, "pending"),
                         ["auto_return"] = "all"
                     }
                 }
@@ -237,9 +236,9 @@ namespace VeterinariaAPI.Services
                 Encoding.UTF8.GetBytes(hash));
         }
 
-        private string CrearUrlRetorno(int pagoId, string resultado) =>
+        private string CrearUrlRetorno(string referencia, string resultado) =>
             $"{_webBaseUrl}/pago/resultado" +
-            $"?pagoId={pagoId}&resultado={resultado}";
+            $"?ref={Uri.EscapeDataString(referencia)}&resultado={resultado}";
 
         private void EnsureConfigured()
         {

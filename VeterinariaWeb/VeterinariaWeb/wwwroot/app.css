@@ -2,7 +2,6 @@
 
 
 
-/* TRAMANA | Estilos generales y compartidos: variables, base, validaciones, modales, contraseñas y marca de agua del cliente. */
 
 html, body {
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -311,11 +310,7 @@ html {
         z-index: -1;
     }
 
-/* =========================================
-   MARCA DE AGUA - PANEL DE CLIENTES
-   ========================================= */
 
-/* Contenedor principal del cliente */
 .cliente-main.cliente-fondo {
     position: relative;
     isolation: isolate;
@@ -323,7 +318,6 @@ html {
     background-color: #faf7fc;
 }
 
-/* Imagen institucional detrás del contenido */
 .cliente-main .cliente-marca-agua {
     position: absolute;
     inset: 0;
@@ -336,16 +330,12 @@ html {
     z-index: 0;
 }
 
-/* Contenido visible por encima de la imagen */
 .cliente-main .cliente-contenido {
     position: relative;
     z-index: 1;
     width: 100%;
 }
 
-/* =========================================
-   MODALES DE CONFIRMACIÓN - ESTILO ÚNICO
-   ========================================= */
 
 .vet-modal-backdrop {
     z-index: 2000;

@@ -45,7 +45,6 @@
     private record Modulo(string Nombre, string Ruta, string Icono);
     private record Grupo(string Titulo, Modulo[] Modulos);
 
-    // Devuelve solo los grupos y módulos que el rol puede ver, ocultando los grupos vacíos.
     private static IEnumerable<Grupo> GruposDisponibles(ClaimsPrincipal usuario) =>
         Grupos
             .Select(grupo => grupo with
@@ -56,7 +55,6 @@
             })
             .Where(grupo => grupo.Modulos.Length > 0);
 
-    // Se conservan todas las rutas que ya existían en tu NavMenu.
     private static readonly Grupo[] Grupos =
     {
         new("Gestión", new Modulo[] {

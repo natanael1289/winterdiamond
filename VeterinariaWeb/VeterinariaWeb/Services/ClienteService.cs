@@ -13,21 +13,18 @@ namespace VeterinariaWeb.Services
             _api = api;
         }
 
-        // Obtener todos los clientes
         public async Task<List<ClienteResponseDTO>> GetAll()
         {
             return await _api.GetFromJsonAsync<List<ClienteResponseDTO>>(
                 "api/Cliente") ?? new List<ClienteResponseDTO>();
         }
 
-        // Obtener un cliente por su ID
         public async Task<ClienteResponseDTO?> GetById(int id)
         {
             return await _api.GetFromJsonAsync<ClienteResponseDTO>(
                 $"api/Cliente/{id}");
         }
 
-        // Registrar los datos del usuario autenticado
         public async Task RegistrarParaUsuario(ClienteCreateDTO cliente)
         {
             using var response = await _api.PostAsJsonAsync(
@@ -36,7 +33,6 @@ namespace VeterinariaWeb.Services
             response.EnsureSuccessStatusCode();
         }
 
-        // Recuperar el perfil del usuario autenticado
         public async Task<ClienteResponseDTO?> GetMiRegistro()
         {
             return await _api.GetFromJsonAsync<ClienteResponseDTO>(
@@ -44,7 +40,6 @@ namespace VeterinariaWeb.Services
         }
 
 
-        // Actualizar el perfil del cliente autenticado.
         public async Task ActualizarMiRegistro(
             ClienteUpdateDTO cliente)
         {
@@ -55,7 +50,6 @@ namespace VeterinariaWeb.Services
         }
 
 
-        // Crear un cliente desde las funciones administrativas
         public async Task Crear(ClienteCreateDTO cliente)
         {
             using var response = await _api.PostAsJsonAsync(
@@ -64,7 +58,6 @@ namespace VeterinariaWeb.Services
             response.EnsureSuccessStatusCode();
         }
 
-        // Actualizar un cliente por ID
         public async Task Actualizar(int id, ClienteUpdateDTO cliente)
         {
             using var response = await _api.PutAsJsonAsync(
@@ -73,7 +66,6 @@ namespace VeterinariaWeb.Services
             await VerificarRespuesta(response);
         }
 
-        // Eliminar un cliente por ID
         public async Task Eliminar(int id)
         {
             using var response = await _api.DeleteAsync(

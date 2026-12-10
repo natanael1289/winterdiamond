@@ -48,7 +48,6 @@
     </div>
 }
 
-@* Modal para la creación de cuenta de usuario *@
 @if (idEmpleadoCuenta != null)
 {
     <div class="vet-modal-backdrop" @onclick="CancelarCrearCuenta">
@@ -125,13 +124,9 @@
     </div>
 </div>
 
-@* Tabla de personal *@
 <div class="card border-0 shadow-sm">
     <div class="card-header bg-white border-0 pt-4 px-4">
         <h5 class="fw-bold mb-1">Personal registrado</h5>
-        @* <p class="text-muted small mb-0">
-            Consultá, editá o eliminá empleados.
-        </p> *@
     </div>
 
     <div class="card-body p-0">
@@ -197,12 +192,6 @@
                                             Editar
                                         </button>
 
-                                        @* <button type="button"
-                                                class="btn btn-sm btn-outline-danger"
-                                                @onclick="() => ConfirmarEliminarEmpleado(empleado)">
-                                            <i class="ti ti-trash"></i>
-                                            Eliminar
-                                        </button> *@
 
                                         <button type="button"
                                                 class="btn btn-sm btn-outline-secondary"
@@ -298,7 +287,6 @@
         ($"{e.Nombre} {e.Apellido} {e.Documento}".Contains(busqueda.Trim(), StringComparison.OrdinalIgnoreCase)))
         .ToList();
     private void LimpiarFiltros() { busqueda = string.Empty; filtroCargo = string.Empty; }
-    // Solo estos cargos pueden tener una cuenta de usuario y el rol se asigna según el cargo.
     private static readonly string[] CargosConCuenta = { "Administrador", "Recepcionista", "Veterinario" };
 
     private static bool CargoConCuentaPermitida(string cargo) => RolParaCargo(cargo) is not null;
@@ -503,7 +491,6 @@
 
             operacionExitosa = true;
 
-            // Oculta el botón de cuenta para este empleado inmediatamente.
             empleadosConCuenta.Add(idEmpleadoCuenta.Value);
 
             idEmpleadoCuenta = null;

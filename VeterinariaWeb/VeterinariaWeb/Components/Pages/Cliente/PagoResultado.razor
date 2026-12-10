@@ -29,7 +29,8 @@
             <div class="tramana-icono icono-error" aria-hidden="true">!</div>
             <h2>No pudimos verificar el pago</h2>
             <p class="tramana-texto">@error</p>
-            @if (PagoId.HasValue && PagoId.Value > 0)
+            @if ((PagoId.HasValue && PagoId.Value > 0)
+                || !string.IsNullOrWhiteSpace(Referencia))
             {
                 <button type="button" class="tramana-accion" @onclick="Sincronizar" disabled="@procesando">
                     @(procesando ? "Consultando..." : "Reintentar consulta")
@@ -90,7 +91,10 @@
                 <div class="tramana-detalle">
                     <div class="tramana-fila"><span>Número de pago:</span><strong>@pago.IdPago</strong></div>
                 </div>
-                <a class="tramana-enlace" href="/carrito">Ir a mi carrito</a>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a class="tramana-enlace" href="/productos">Volver al catálogo</a>
+                    <a class="tramana-enlace" href="/carrito">Ir a mi carrito</a>
+                </div>
             }
             else
             {
@@ -135,6 +139,9 @@
     [SupplyParameterFromQuery(Name = "pagoId")]
     public int? PagoId { get; set; }
 
+    [SupplyParameterFromQuery(Name = "ref")]
+    public string? Referencia { get; set; }
+
     private static readonly CultureInfo CulturaUy = CultureInfo.GetCultureInfo("es-UY");
     private PagoResponseDTO? pago;
     private bool cargando = true;
@@ -146,13 +153,15 @@
         await Sincronizar();
     }
 
-    // Consultar el estado real desde la API, no desde la URL de retorno.
     private async Task Sincronizar()
     {
         if (procesando)
             return;
 
-        if (!PagoId.HasValue || PagoId.Value <= 0)
+        bool tieneReferencia = !string.IsNullOrWhiteSpace(Referencia);
+        bool tienePagoId = PagoId.HasValue && PagoId.Value > 0;
+
+        if (!tieneReferencia && !tienePagoId)
         {
             cargando = false;
             return;
@@ -163,7 +172,10 @@
 
         try
         {
-            pago = await PagoService.Sincronizar(PagoId.Value);
+            pago = tieneReferencia
+                ? await PagoService.SincronizarPorReferencia(Referencia!)
+                : await PagoService.Sincronizar(PagoId!.Value);
+
             if (pago == null)
                 error = "No se pudo obtener el estado del pago.";
         }

@@ -121,7 +121,6 @@ namespace VeterinariaAPI.Repositories
             if (detalle == null)
                 return null;
 
-            // No permitimos trasladar el detalle a otro carrito
             if (detalle.IdCarrito != dto.IdCarrito ||
                 detalle.IdProducto != dto.IdProducto)
                 return null;
@@ -164,8 +163,6 @@ namespace VeterinariaAPI.Repositories
             return true;
         }
 
-        // Agregar o sumar un producto al carrito de un cliente.
-        // El IdCarrito se obtiene previamente desde el token del cliente.
         public async Task<DetalleCarritoResponseDTO?> AgregarProductoCliente(
             int idCarrito, DetalleCarritoClienteCreateDTO dto)
         {
@@ -179,8 +176,6 @@ namespace VeterinariaAPI.Repositories
             return await Create(detalleCreate);
         }
 
-        // Actualizar la cantidad de un producto,
-        // verificando que el carrito pertenezca al cliente.
         public async Task<DetalleCarritoResponseDTO?> ActualizarCantidadCliente(
             int idCliente, int idProducto, int cantidad)
         {
@@ -219,7 +214,6 @@ namespace VeterinariaAPI.Repositories
             };
         }
 
-        // Eliminar un producto del carrito del cliente autenticado.
         public async Task<bool> EliminarProductoCliente(
             int idCliente, int idProducto)
         {

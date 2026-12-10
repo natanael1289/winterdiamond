@@ -61,7 +61,6 @@ public class FavoritoService
         }
     }
 
-    // CLIENTE
 
     public async Task<List<FavoritoResponseDTO>> GetMios()
     {

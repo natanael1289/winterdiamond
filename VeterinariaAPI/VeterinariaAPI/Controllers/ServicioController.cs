@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization; // <-- Necesario para [Authorize]
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Servicio;
@@ -8,7 +8,7 @@ namespace VeterinariaAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize] // Exige que cualquier petición tenga un token JWT válido por defecto
+    [Authorize]
     public class ServicioController : ControllerBase
     {
         private readonly ServicioService _service;
@@ -18,7 +18,6 @@ namespace VeterinariaAPI.Controllers
             _service = service;
         }
 
-        // Ver todos los servicios: Accesible para Clientes y todo el personal de la clínica
         [HttpGet]
         [Authorize(Roles = "Cliente, Veterinario, Recepcionista, Administrador")]
         public ActionResult<List<ServicioResponseDTO>> GetAll()
@@ -26,7 +25,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(_service.GetAll());
         }
 
-        // Ver un servicio por ID: Accesible para Clientes y el personal
         [HttpGet("{id}")]
         [Authorize(Roles = "Cliente, Veterinario, Recepcionista, Administrador")]
         public ActionResult<ServicioResponseDTO> GetById(int id)
@@ -39,11 +37,10 @@ namespace VeterinariaAPI.Controllers
             return Ok(servicio);
         }
 
-        // Crear un servicio: Tarea de gestión permitida para Recepcionistas y Administradores
         [HttpPost]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public ActionResult<ServicioResponseDTO> Create(
-            [FromBody] ServicioCreateDTO dto) // <-- Se añade [FromBody] explícitamente
+            [FromBody] ServicioCreateDTO dto)
         {
             var servicio = _service.Create(dto);
 
@@ -54,12 +51,11 @@ namespace VeterinariaAPI.Controllers
             );
         }
 
-        // Actualizar un servicio: Exclusivo para Recepcionistas y Administradores
         [HttpPut("{id}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public ActionResult<ServicioResponseDTO> Update(
             int id,
-            [FromBody] ServicioUpdateDTO dto) // <-- Se añade [FromBody] explícitamente
+            [FromBody] ServicioUpdateDTO dto)
         {
             var servicio = _service.Update(id, dto);
 
@@ -69,7 +65,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(servicio);
         }
 
-        // Eliminar un servicio: Reservado estrictamente para el Administrador
         [HttpDelete("{id}")]
         [Authorize(Roles = "Recepcionista, Administrador")]
         public IActionResult Delete(int id)

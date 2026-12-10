@@ -80,7 +80,6 @@ namespace VeterinariaAPI.Repositories
                 .FirstOrDefaultAsync();
         }
 
-        // Busca el carrito correspondiente a un cliente.
         public async Task<CarritoResponseDTO?> GetByCliente(int idCliente)
         {
             return await _context.Carrito
@@ -112,7 +111,6 @@ namespace VeterinariaAPI.Repositories
                 .FirstOrDefaultAsync();
         }
 
-        // Obtiene el carrito del cliente o lo crea si todavía no existe.
         public async Task<CarritoResponseDTO?> GetOrCreateByCliente(int idCliente)
         {
             var carritoExistente = await GetByCliente(idCliente);
@@ -139,7 +137,6 @@ namespace VeterinariaAPI.Repositories
             return await GetByCliente(idCliente);
         }
 
-        // CRUD administrativo existente.
         public async Task<CarritoResponseDTO?> Create(CarritoCreateDTO dto)
         {
             var cliente = await _context.Cliente.FindAsync(dto.IdCliente);

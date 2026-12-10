@@ -19,7 +19,6 @@ namespace VeterinariaAPI.Controllers
             _service = service;
         }
 
-        // Ver todos los detalles de carritos
         [HttpGet]
         [Authorize(Roles = "Recepcionista,Administrador")]
         public async Task<ActionResult<List<DetalleCarritoResponseDTO>>> GetAll()
@@ -28,7 +27,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(detalles);
         }
 
-        // Ver un detalle específico
         [HttpGet("{id}")]
         [Authorize(Roles = "Recepcionista,Administrador")]
         public async Task<ActionResult<DetalleCarritoResponseDTO>> GetById(int id)
@@ -41,7 +39,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(detalle);
         }
 
-        // Crear un detalle
         [HttpPost]
         [Authorize(Roles = "Recepcionista,Administrador")]
         public async Task<ActionResult<DetalleCarritoResponseDTO>> Create(
@@ -59,7 +56,6 @@ namespace VeterinariaAPI.Controllers
                 detalle);
         }
 
-        // Actualizar un detalle
         [HttpPut("{id}")]
         [Authorize(Roles = "Recepcionista,Administrador")]
         public async Task<ActionResult<DetalleCarritoResponseDTO>> Update(
@@ -75,7 +71,6 @@ namespace VeterinariaAPI.Controllers
             return Ok(detalle);
         }
 
-        // Eliminar un detalle
         [HttpDelete("{id}")]
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Delete(int id)
