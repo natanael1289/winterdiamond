@@ -2,6 +2,7 @@
 using VeterinariaAPI.Data;
 using VeterinariaAPI.DTOs.Cliente;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Validaciones;
 
 namespace VeterinariaAPI.Repositories
 {
@@ -25,6 +26,7 @@ namespace VeterinariaAPI.Repositories
                     Apellido = c.Apellido,
                     SegundoApellido = c.SegundoApellido ?? string.Empty,
                     Documento = c.Documento,
+                    TipoDocumento = c.TipoDocumento,
                     Telefono = c.Telefono,
                     Mail = c.Mail,
                     Direccion = c.Direccion,
@@ -45,6 +47,7 @@ namespace VeterinariaAPI.Repositories
                     Apellido = c.Apellido,
                     SegundoApellido = c.SegundoApellido ?? string.Empty,
                     Documento = c.Documento,
+                    TipoDocumento = c.TipoDocumento,
                     Telefono = c.Telefono,
                     Mail = c.Mail,
                     Direccion = c.Direccion,
@@ -61,7 +64,8 @@ namespace VeterinariaAPI.Repositories
                 SegundoNombre = dto.SegundoNombre,
                 Apellido = dto.Apellido,
                 SegundoApellido = dto.SegundoApellido,
-                Documento = dto.Documento,
+                Documento = DocumentoValidator.Normalizar(dto.Documento),
+                TipoDocumento = DocumentoValidator.NormalizarTipo(dto.TipoDocumento),
                 Telefono = dto.Telefono,
                 Mail = dto.Mail,
                 Direccion = dto.Direccion
@@ -78,6 +82,7 @@ namespace VeterinariaAPI.Repositories
                 Apellido = cliente.Apellido,
                 SegundoApellido = cliente.SegundoApellido ?? string.Empty,
                 Documento = cliente.Documento,
+                TipoDocumento = cliente.TipoDocumento,
                 Telefono = cliente.Telefono,
                 Mail = cliente.Mail,
                 Direccion = cliente.Direccion,
@@ -109,7 +114,8 @@ namespace VeterinariaAPI.Repositories
                 SegundoNombre = dto.SegundoNombre,
                 Apellido = dto.Apellido,
                 SegundoApellido = dto.SegundoApellido,
-                Documento = dto.Documento,
+                Documento = DocumentoValidator.Normalizar(dto.Documento),
+                TipoDocumento = DocumentoValidator.NormalizarTipo(dto.TipoDocumento),
                 Telefono = dto.Telefono,
                 Mail = dto.Mail,
                 Direccion = dto.Direccion
@@ -128,6 +134,7 @@ namespace VeterinariaAPI.Repositories
                 Apellido = cliente.Apellido,
                 SegundoApellido = cliente.SegundoApellido ?? string.Empty,
                 Documento = cliente.Documento,
+                TipoDocumento = cliente.TipoDocumento,
                 Telefono = cliente.Telefono,
                 Mail = cliente.Mail,
                 Direccion = cliente.Direccion,
@@ -153,6 +160,7 @@ namespace VeterinariaAPI.Repositories
                 Apellido = cliente.Apellido,
                 SegundoApellido = cliente.SegundoApellido ?? string.Empty,
                 Documento = cliente.Documento,
+                TipoDocumento = cliente.TipoDocumento,
                 Telefono = cliente.Telefono,
                 Mail = cliente.Mail,
                 Direccion = cliente.Direccion,
@@ -170,7 +178,8 @@ namespace VeterinariaAPI.Repositories
             cliente.SegundoNombre = dto.SegundoNombre;
             cliente.Apellido = dto.Apellido;
             cliente.SegundoApellido = dto.SegundoApellido;
-            cliente.Documento = dto.Documento;
+            cliente.Documento = DocumentoValidator.Normalizar(dto.Documento);
+            cliente.TipoDocumento = DocumentoValidator.NormalizarTipo(dto.TipoDocumento);
             cliente.Telefono = dto.Telefono;
             cliente.Mail = dto.Mail;
             cliente.Direccion = dto.Direccion;
@@ -185,6 +194,7 @@ namespace VeterinariaAPI.Repositories
                 Apellido = cliente.Apellido,
                 SegundoApellido = cliente.SegundoApellido ?? string.Empty,
                 Documento = cliente.Documento,
+                TipoDocumento = cliente.TipoDocumento,
                 Telefono = cliente.Telefono,
                 Mail = cliente.Mail,
                 Direccion = cliente.Direccion,

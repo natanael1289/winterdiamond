@@ -133,8 +133,8 @@ namespace VeterinariaAPI.Migrations
                         .HasColumnType("varchar(200)");
 
                     b.Property<string>("Documento")
-                        .HasMaxLength(20)
-                        .HasColumnType("varchar(20)");
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
 
                     b.Property<string>("Mail")
                         .HasMaxLength(150)
@@ -160,6 +160,10 @@ namespace VeterinariaAPI.Migrations
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("varchar(30)");
+
+                    b.Property<string>("TipoDocumento")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
 
                     b.HasKey("IdCliente")
                         .HasName("PRIMARY");
@@ -663,6 +667,9 @@ namespace VeterinariaAPI.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
 
+                    b.Property<int>("DiasEntregaProveedor")
+                        .HasColumnType("int");
+
                     b.Property<int>("IdCategoria")
                         .HasColumnType("int");
 
@@ -684,6 +691,9 @@ namespace VeterinariaAPI.Migrations
                         .HasColumnType("decimal(10,2)");
 
                     b.Property<int>("Stock")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StockMinimo")
                         .HasColumnType("int");
 
                     b.HasKey("IdProducto")

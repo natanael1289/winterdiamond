@@ -23,8 +23,11 @@ public partial class Cliente
     [StringLength(100)]
     public string? SegundoApellido { get; set; } = null!;
 
-    [StringLength(20)]
+    [StringLength(40)]
     public string? Documento { get; set; }
+
+    [StringLength(20)]
+    public string? TipoDocumento { get; set; }
 
     [StringLength(30)]
     public string Telefono { get; set; } = null!;
