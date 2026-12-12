@@ -2,10 +2,11 @@
 using VeterinariaAPI.Data;
 using VeterinariaAPI.DTOs.TipoConsulta;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories
 {
-    public class TipoConsultaRepository
+    public class TipoConsultaRepository : ITipoConsultaRepository
     {
         private readonly VeterinariaContext _context;
 

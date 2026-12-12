@@ -1,13 +1,15 @@
-﻿using VeterinariaAPI.DTOs.Empleado;
+﻿using VeterinariaAPI.DTOs.Comun;
+using VeterinariaAPI.DTOs.Empleado;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services
 {
-    public class EmpleadoService
+    public class EmpleadoService : IEmpleadoService
     {
-        private readonly EmpleadoRepository _repository;
+        private readonly IEmpleadoRepository _repository;
 
-        public EmpleadoService(EmpleadoRepository repository)
+        public EmpleadoService(IEmpleadoRepository repository)
         {
             _repository = repository;
         }
@@ -15,6 +17,21 @@ namespace VeterinariaAPI.Services
         public async Task<List<EmpleadoResponseDTO>> GetAll()
         {
             return await _repository.GetAll();
+        }
+
+        public async Task<PaginaResultadoDTO<EmpleadoResponseDTO>> BuscarAsync(
+            string? nombre,
+            string? cargo,
+            int pagina,
+            int tamano)
+        {
+            ValidacionFiltros.Validar(pagina, tamano);
+
+            return await _repository.BuscarAsync(
+                nombre?.Trim(),
+                cargo?.Trim(),
+                pagina,
+                tamano);
         }
 
         public async Task<EmpleadoResponseDTO?> GetById(int id)

@@ -2,18 +2,19 @@ using System.Text.Json;
 using VeterinariaAPI.DTOs.Pago;
 using VeterinariaAPI.Models;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services
 {
-    public class PagoService
+    public class PagoService : IPagoService
     {
-        private readonly PagoRepository _repository;
-        private readonly MercadoPagoService _mercadoPago;
+        private readonly IPagoRepository _repository;
+        private readonly IMercadoPagoService _mercadoPago;
         private readonly ILogger<PagoService> _logger;
 
         public PagoService(
-            PagoRepository repository,
-            MercadoPagoService mercadoPago,
+            IPagoRepository repository,
+            IMercadoPagoService mercadoPago,
             ILogger<PagoService> logger)
         {
             _repository = repository;

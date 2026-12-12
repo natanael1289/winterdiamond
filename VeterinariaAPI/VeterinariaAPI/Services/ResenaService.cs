@@ -1,14 +1,15 @@
 ﻿
 using VeterinariaAPI.DTOs.Resena;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services;
 
-public class ResenaService
+public class ResenaService : IResenaService
 {
-    private readonly ResenaRepository _repository;
+    private readonly IResenaRepository _repository;
 
-    public ResenaService(ResenaRepository repository)
+    public ResenaService(IResenaRepository repository)
     {
         _repository = repository;
     }

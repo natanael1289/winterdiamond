@@ -243,6 +243,9 @@ public partial class VeterinariaContext : DbContext
         {
             entity.HasKey(e => e.IdProducto).HasName("PRIMARY");
 
+            entity.Property(e => e.StockMinimo).HasDefaultValue(5);
+            entity.Property(e => e.DiasEntregaProveedor).HasDefaultValue(3);
+
             entity.HasOne(d => d.IdCategoriaNavigation).WithMany(p => p.Producto)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Producto_Categoria");

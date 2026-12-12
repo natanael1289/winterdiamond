@@ -1,14 +1,15 @@
 ﻿
 using VeterinariaAPI.DTOs.DetalleReceta;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services;
 
-public class DetalleRecetaService
+public class DetalleRecetaService : IDetalleRecetaService
 {
-    private readonly DetalleRecetaRepository _repository;
+    private readonly IDetalleRecetaRepository _repository;
 
-    public DetalleRecetaService(DetalleRecetaRepository repository)
+    public DetalleRecetaService(IDetalleRecetaRepository repository)
     {
         _repository = repository;
     }

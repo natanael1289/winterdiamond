@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using VeterinariaAPI.DTOs.Consulta;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -12,12 +13,12 @@ namespace VeterinariaAPI.Controllers
     [Authorize]
     public class ConsultaController : ControllerBase
     {
-        private readonly ConsultaService _service;
-        private readonly ClienteService _clienteService;
+        private readonly IConsultaService _service;
+        private readonly IClienteService _clienteService;
 
         public ConsultaController(
-            ConsultaService service,
-            ClienteService clienteService)
+            IConsultaService service,
+            IClienteService clienteService)
         {
             _service = service;
             _clienteService = clienteService;
@@ -29,6 +30,36 @@ namespace VeterinariaAPI.Controllers
         {
             var consultas = await _service.GetAll();
             return Ok(consultas);
+        }
+
+        [HttpGet("buscar")]
+        [Authorize(Roles = "Veterinario, Administrador, Recepcionista")]
+        public async Task<IActionResult> Buscar(
+            [FromQuery] string? nombre = null,
+            [FromQuery] int? idTipoConsulta = null,
+            [FromQuery] DateTime? fecha = null,
+            [FromQuery] int? idVeterinario = null,
+            [FromQuery] int? idMascota = null,
+            [FromQuery] int pagina = 1,
+            [FromQuery] int tamano = 5)
+        {
+            try
+            {
+                var resultado = await _service.BuscarAsync(
+                    nombre,
+                    idTipoConsulta,
+                    fecha,
+                    idVeterinario,
+                    idMascota,
+                    pagina,
+                    tamano);
+
+                return Ok(resultado);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpGet("mis-consultas")]

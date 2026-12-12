@@ -4,10 +4,14 @@
 
 @using VeterinariaWeb.Models.Receta
 @using VeterinariaWeb.Models.Consulta
+@using VeterinariaWeb.Models.DetalleReceta
+@using VeterinariaWeb.Models.Producto
 @using VeterinariaWeb.Services
 
 @inject RecetaService RecetaService
 @inject ConsultaService ConsultaService
+@inject DetalleRecetaService DetalleRecetaService
+@inject ProductoService ProductoService
 @inject NavigationManager Navigation
 
 <PageTitle>Nueva receta</PageTitle>
@@ -16,7 +20,9 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="mb-1">Nueva receta</h2>
-            <p class="text-muted mb-0">Registrar una receta para una consulta veterinaria.</p>
+            <p class="text-muted mb-0">
+                Registrar una receta para una consulta veterinaria.
+            </p>
         </div>
 
         <button class="btn btn-outline-secondary" @onclick="Volver">
@@ -28,7 +34,7 @@
     {
         <div class="text-center py-5">
             <div class="spinner-border text-primary"></div>
-            <p class="text-muted mt-2">Cargando consultas...</p>
+            <p class="text-muted mt-2">Cargando datos...</p>
         </div>
     }
     else
@@ -39,9 +45,12 @@
             </div>
 
             <div class="card-body">
+
                 @if (!string.IsNullOrWhiteSpace(error))
                 {
-                    <div class="alert alert-danger">@error</div>
+                    <div class="alert alert-danger">
+                        @error
+                    </div>
                 }
 
                 @if (consultasDisponibles.Count == 0)
@@ -64,6 +73,7 @@
                                              class="form-select"
                                              @bind-Value="receta.IdConsulta"
                                              @bind-Value:after="ActualizarDatosConsulta">
+
                                     <option value="0">Seleccione una consulta</option>
 
                                     @foreach (var consulta in consultasDisponibles)
@@ -88,8 +98,8 @@
                                 <InputDate TValue="DateTime"
                                            class="form-control"
                                            @bind-Value="receta.Fecha"
-                                           Type="InputDateType.Date" 
-                                           disabled/>
+                                           Type="InputDateType.Date"
+                                           disabled />
 
                                 <ValidationMessage For="@(() => receta.Fecha)" />
                             </div>
@@ -99,14 +109,192 @@
 
                                 <InputTextArea class="form-control"
                                                @bind-Value="receta.Indicaciones"
-                                               rows="4"
+                                               rows="3"
                                                placeholder="Indicaciones generales para el tratamiento..." />
 
                                 <ValidationMessage For="@(() => receta.Indicaciones)" />
                             </div>
                         </div>
 
-                        <div class="d-flex justify-content-end gap-2 mt-3">
+                        <hr class="my-4" />
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h5 class="mb-1">Productos de la receta</h5>
+                                <p class="text-muted small mb-0">
+                                    Agregá los productos y especificá cómo deben administrarse.
+                                </p>
+                            </div>
+
+                            @* <span class="badge bg-primary">
+                                @detalles.Count productos
+                            </span> *@
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(errorDetalle))
+                        {
+                            <div class="alert alert-warning">
+                                @errorDetalle
+                            </div>
+                        }
+
+                        @if (productos.Count == 0)
+                        {
+                            <div class="alert alert-warning">
+                                No hay productos registrados para agregar a la receta.
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="card bg-light mb-4">
+                                <div class="card-body">
+                                    <h6 class="mb-3">Agregar producto</h6>
+
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Producto *</label>
+
+                                            <InputSelect TValue="int"
+                                                         class="form-select"
+                                                         @bind-Value="nuevoDetalle.IdProducto">
+
+                                                <option value="0">Seleccione un producto</option>
+
+                                                @foreach (var producto in productos.Where(
+                                                    p => !detalles.Any(d => d.IdProducto == p.IdProducto)))
+                                                {
+                                                    <option value="@producto.IdProducto">
+                                                        @producto.Nombre - Stock: @producto.Stock
+                                                    </option>
+                                                }
+                                            </InputSelect>
+                                        </div>
+
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Cantidad *</label>
+
+                                            <InputNumber TValue="int"
+                                                         class="form-control"
+                                                         @bind-Value="nuevoDetalle.Cantidad"
+                                                         min="1" />
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">Dosis</label>
+
+                                            <InputText class="form-control"
+                                                       @bind-Value="nuevoDetalle.Dosis"
+                                                       maxlength="100"
+                                                       placeholder="Ej. 1 comprimido" />
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">Frecuencia</label>
+
+                                            <InputText class="form-control"
+                                                       @bind-Value="nuevoDetalle.Frecuencia"
+                                                       maxlength="100"
+                                                       placeholder="Ej. Cada 12 horas" />
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">Duración</label>
+
+                                            <InputText class="form-control"
+                                                       @bind-Value="nuevoDetalle.Duracion"
+                                                       maxlength="100"
+                                                       placeholder="Ej. 7 días" />
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-end">
+                                        <button type="button"
+                                                class="btn btn-outline-primary"
+                                                @onclick="AgregarProducto">
+                                            Agregar producto
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        @if (detalles.Count > 0)
+                        {
+                            <div class="table-responsive mb-4">
+                                <table class="table table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Producto</th>
+                                            <th>Cantidad</th>
+                                            <th>Dosis</th>
+                                            <th>Frecuencia</th>
+                                            <th>Duración</th>
+                                            <th>Stock</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        @foreach (var detalle in detalles)
+                                        {
+                                            var producto = productos.FirstOrDefault(
+                                                p => p.IdProducto == detalle.IdProducto);
+
+                                            <tr>
+                                                <td>
+                                                    <strong>
+                                                        @(producto?.Nombre ?? "Producto")
+                                                    </strong>
+                                                </td>
+
+                                                <td>@detalle.Cantidad</td>
+
+                                                <td>
+                                                    @(string.IsNullOrWhiteSpace(detalle.Dosis)
+                                                        ? "-"
+                                                        : detalle.Dosis)
+                                                </td>
+
+                                                <td>
+                                                    @(string.IsNullOrWhiteSpace(detalle.Frecuencia)
+                                                        ? "-"
+                                                        : detalle.Frecuencia)
+                                                </td>
+
+                                                <td>
+                                                    @(string.IsNullOrWhiteSpace(detalle.Duracion)
+                                                        ? "-"
+                                                        : detalle.Duracion)
+                                                </td>
+
+                                                <td>
+                                                    @if (producto != null)
+                                                    {
+                                                        <span>@producto.Stock</span>
+                                                    }
+                                                </td>
+
+                                                <td>
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-outline-danger"
+                                                            @onclick="() => QuitarProducto(detalle)">
+                                                        Quitar
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info">
+                                Todavía no agregaste productos a esta receta.
+                            </div>
+                        }
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
                             <button type="button"
                                     class="btn btn-light"
                                     @onclick="Volver">
@@ -127,14 +315,27 @@
 </div>
 
 @code {
-    private RecetaCreateDTO receta = new();
+    private RecetaCreateDTO receta = new()
+    {
+        Fecha = DateTime.Today
+    };
+
+    private DetalleRecetaCreateDTO nuevoDetalle = new()
+    {
+        Cantidad = 1
+    };
+
+    private List<DetalleRecetaCreateDTO> detalles = new();
 
     private List<ConsultaResponseDTO> consultas = new();
     private List<RecetaResponseDTO> recetasExistentes = new();
+    private List<ProductoResponseDTO> productos = new();
 
     private bool cargando = true;
     private bool guardando = false;
+
     private string? error;
+    private string? errorDetalle;
 
     private List<ConsultaResponseDTO> consultasDisponibles =>
         consultas
@@ -156,6 +357,7 @@
 
             consultas = await ConsultaService.GetAll();
             recetasExistentes = await RecetaService.GetAll();
+            productos = await ProductoService.GetAll();
         }
         catch (Exception ex)
         {
@@ -170,29 +372,90 @@
     private void ActualizarDatosConsulta()
     {
         var consultaSeleccionada = consultas
-            .FirstOrDefault(c =>
-                c.IdConsulta == receta.IdConsulta);
+            .FirstOrDefault(c => c.IdConsulta == receta.IdConsulta);
 
         if (consultaSeleccionada != null)
-        {            
+        {
             receta.Fecha = consultaSeleccionada.Fecha;
         }
     }
 
+    private void AgregarProducto()
+    {
+        errorDetalle = null;
+
+        if (nuevoDetalle.IdProducto <= 0)
+        {
+            errorDetalle = "Debe seleccionar un producto.";
+            return;
+        }
+
+        if (nuevoDetalle.Cantidad <= 0)
+        {
+            errorDetalle = "La cantidad debe ser mayor a cero.";
+            return;
+        }
+
+        if (detalles.Any(d => d.IdProducto == nuevoDetalle.IdProducto))
+        {
+            errorDetalle = "Este producto ya fue agregado a la receta.";
+            return;
+        }
+
+        detalles.Add(new DetalleRecetaCreateDTO
+        {
+            IdProducto = nuevoDetalle.IdProducto,
+            Cantidad = nuevoDetalle.Cantidad,
+            Dosis = nuevoDetalle.Dosis?.Trim(),
+            Frecuencia = nuevoDetalle.Frecuencia?.Trim(),
+            Duracion = nuevoDetalle.Duracion?.Trim()
+        });
+
+        nuevoDetalle = new DetalleRecetaCreateDTO
+        {
+            Cantidad = 1
+        };
+    }
+
+    private void QuitarProducto(DetalleRecetaCreateDTO detalle)
+    {
+        detalles.Remove(detalle);
+        errorDetalle = null;
+    }
+
     private async Task GuardarReceta()
     {
+        if (guardando)
+            return;
+
+        if (detalles.Count == 0)
+        {
+            error = "Debe agregar al menos un producto a la receta.";
+            return;
+        }
+
         try
         {
             guardando = true;
             error = null;
+            errorDetalle = null;
 
+            // Primero creamos la receta.
             var recetaCreada = await RecetaService.Crear(receta);
+
+            // Luego registramos todos sus productos.
+            foreach (var detalle in detalles)
+            {
+                detalle.IdReceta = recetaCreada.IdReceta;
+
+                await DetalleRecetaService.Crear(detalle);
+            }
 
             Navigation.NavigateTo("/admin/recetas");
         }
         catch (Exception ex)
         {
-            error = $"No se pudo registrar la receta: {ex.Message}";
+            error = $"No se pudo completar el registro de la receta: {ex.Message}";
         }
         finally
         {

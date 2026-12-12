@@ -1,11 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.DTOs.Vacuna;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories
 {
-    public class VacunaRepository
+    public class VacunaRepository : IVacunaRepository
     {
         private readonly VeterinariaContext _context;
 
@@ -26,6 +28,38 @@ namespace VeterinariaAPI.Repositories
                     Precio = v.Precio
                 })
                 .ToListAsync();
+        }
+
+        public async Task<PaginaResultadoDTO<VacunaResponseDTO>> BuscarAsync(
+            string? nombre,
+            int pagina,
+            int tamano)
+        {
+            IQueryable<Vacuna> query = _context.Vacuna.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(nombre))
+            {
+                var texto = nombre.Trim();
+
+                query = query.Where(v =>
+                    v.Nombre.Contains(texto) ||
+                    (v.Descripcion != null && v.Descripcion.Contains(texto)));
+            }
+
+            return await Paginacion.PaginarAsync(
+                query
+                    .OrderBy(v => v.Nombre)
+                    .ThenBy(v => v.IdVacuna)
+                    .Select(v => new VacunaResponseDTO
+                    {
+                        IdVacuna = v.IdVacuna,
+                        Nombre = v.Nombre,
+                        Descripcion = v.Descripcion,
+                        DuracionMeses = v.DuracionMeses,
+                        Precio = v.Precio
+                    }),
+                pagina,
+                tamano);
         }
 
         public async Task<VacunaResponseDTO?> GetById(int id)

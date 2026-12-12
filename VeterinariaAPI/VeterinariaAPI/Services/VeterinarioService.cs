@@ -1,13 +1,14 @@
 ﻿using VeterinariaAPI.DTOs.Veterinario;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services
 {
-    public class VeterinarioService
+    public class VeterinarioService : IVeterinarioService
     {
-        private readonly VeterinarioRepository _repository;
+        private readonly IVeterinarioRepository _repository;
 
-        public VeterinarioService(VeterinarioRepository repository)
+        public VeterinarioService(IVeterinarioRepository repository)
         {
             _repository = repository;
         }

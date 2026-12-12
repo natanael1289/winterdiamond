@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Vacunacion;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -11,9 +12,9 @@ namespace VeterinariaAPI.Controllers
     [Authorize]
     public class VacunacionController : ControllerBase
     {
-        private readonly VacunacionService _service;
+        private readonly IVacunacionService _service;
 
-        public VacunacionController(VacunacionService service)
+        public VacunacionController(IVacunacionService service)
         {
             _service = service;
         }
@@ -24,6 +25,36 @@ namespace VeterinariaAPI.Controllers
         {
             var vacunaciones = await _service.GetAll();
             return Ok(vacunaciones);
+        }
+
+        [HttpGet("buscar")]
+        [Authorize(Roles = "Veterinario, Administrador, Recepcionista")]
+        public async Task<IActionResult> Buscar(
+            [FromQuery] string? nombre = null,
+            [FromQuery] int? idMascota = null,
+            [FromQuery] int? idVacuna = null,
+            [FromQuery] DateTime? fechaDesde = null,
+            [FromQuery] DateTime? fechaHasta = null,
+            [FromQuery] int pagina = 1,
+            [FromQuery] int tamano = 5)
+        {
+            try
+            {
+                var resultado = await _service.BuscarAsync(
+                    nombre,
+                    idMascota,
+                    idVacuna,
+                    fechaDesde,
+                    fechaHasta,
+                    pagina,
+                    tamano);
+
+                return Ok(resultado);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpGet("{id}")]

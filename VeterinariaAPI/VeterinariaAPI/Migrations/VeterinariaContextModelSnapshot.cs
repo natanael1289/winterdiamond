@@ -663,6 +663,11 @@ namespace VeterinariaAPI.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
 
+                    b.Property<int>("DiasEntregaProveedor")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(3);
+
                     b.Property<int>("IdCategoria")
                         .HasColumnType("int");
 
@@ -685,6 +690,11 @@ namespace VeterinariaAPI.Migrations
 
                     b.Property<int>("Stock")
                         .HasColumnType("int");
+
+                    b.Property<int>("StockMinimo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(5);
 
                     b.HasKey("IdProducto")
                         .HasName("PRIMARY");

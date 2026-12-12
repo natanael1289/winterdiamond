@@ -1,6 +1,7 @@
 ﻿@page "/admin/productos"
 @rendermode InteractiveServer
 @attribute [Authorize(Roles = "Administrador,Recepcionista")]
+@inherits PaginacionPaginaBase
 
 @using VeterinariaWeb.Models.Producto
 @using VeterinariaWeb.Services
@@ -94,7 +95,7 @@
                     <tbody>
                         @if (productosFiltrados.Any())
                         {
-                            @foreach (var producto in productosFiltrados)
+                            @foreach (var producto in PaginaDe(productosFiltrados))
                             {
                                 <tr>
                                     <td>
@@ -163,6 +164,12 @@
                         }
                     </tbody>
                 </table>
+            </div>
+
+            <div class="px-3 pb-3">
+                <Paginador Total="productosFiltrados.Count()"
+                           Pagina="Pagina"
+                           PaginaChanged="CambiarPagina" />
             </div>
         </div>
     }

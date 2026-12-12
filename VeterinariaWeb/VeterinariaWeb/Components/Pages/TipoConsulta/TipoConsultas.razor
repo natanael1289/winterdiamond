@@ -1,6 +1,7 @@
 ﻿@page "/admin/tipos-consulta"
 @rendermode InteractiveServer
 @attribute [Authorize(Roles = "Cliente,Veterinario,Recepcionista,Administrador")]
+@inherits PaginacionPaginaBase
 
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
@@ -80,7 +81,7 @@
                     <tbody>
                         @if (TiposFiltrados.Any())
                         {
-                            @foreach (var tipo in TiposFiltrados)
+                            @foreach (var tipo in PaginaDe(TiposFiltrados))
                             {
                                 <tr>
                                     <td>@tipo.Nombre</td>
@@ -127,8 +128,10 @@
                 </table>
             </div>
 
-            <div class="card-footer text-muted">
-                Total de tipos de consulta: @TiposFiltrados.Count()
+            <div class="card-footer">
+                <Paginador Total="TiposFiltrados.Count()"
+                           Pagina="Pagina"
+                           PaginaChanged="CambiarPagina" />
             </div>
         </div>
     }

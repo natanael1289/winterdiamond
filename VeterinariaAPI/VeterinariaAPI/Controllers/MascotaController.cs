@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using VeterinariaAPI.DTOs.Mascota;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -12,14 +13,14 @@ namespace VeterinariaAPI.Controllers
     [Authorize]
     public class MascotaController : ControllerBase
     {
-        private readonly MascotaService _service;
-        private readonly ClienteService _clienteService;
-        private readonly UploadthingService _uploadService;
+        private readonly IMascotaService _service;
+        private readonly IClienteService _clienteService;
+        private readonly IUploadthingService _uploadService;
 
         public MascotaController(
-            MascotaService service,
-            ClienteService clienteService,
-            UploadthingService uploadService)
+            IMascotaService service,
+            IClienteService clienteService,
+            IUploadthingService uploadService)
         {
             _service = service;
             _clienteService = clienteService;
@@ -32,6 +33,34 @@ namespace VeterinariaAPI.Controllers
         {
             var mascotas = await _service.GetAll();
             return Ok(mascotas);
+        }
+
+        [HttpGet("buscar")]
+        [Authorize(Roles = "Veterinario, Recepcionista, Administrador")]
+        public async Task<IActionResult> Buscar(
+            [FromQuery] string? nombre = null,
+            [FromQuery] string? especie = null,
+            [FromQuery] string? raza = null,
+            [FromQuery] int? idCliente = null,
+            [FromQuery] int pagina = 1,
+            [FromQuery] int tamano = 5)
+        {
+            try
+            {
+                var resultado = await _service.BuscarAsync(
+                    nombre,
+                    especie,
+                    raza,
+                    idCliente,
+                    pagina,
+                    tamano);
+
+                return Ok(resultado);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpGet("{id}")]

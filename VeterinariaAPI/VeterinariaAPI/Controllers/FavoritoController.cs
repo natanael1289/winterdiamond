@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using VeterinariaAPI.DTOs.Favorito;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -12,12 +13,12 @@ namespace VeterinariaAPI.Controllers
     [Authorize]
     public class FavoritoController : ControllerBase
     {
-        private readonly FavoritoService _service;
-        private readonly ClienteService _clienteService;
+        private readonly IFavoritoService _service;
+        private readonly IClienteService _clienteService;
 
         public FavoritoController(
-            FavoritoService service,
-            ClienteService clienteService)
+            IFavoritoService service,
+            IClienteService clienteService)
         {
             _service = service;
             _clienteService = clienteService;

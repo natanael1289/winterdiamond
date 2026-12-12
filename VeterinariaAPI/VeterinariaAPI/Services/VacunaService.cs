@@ -1,13 +1,15 @@
-﻿using VeterinariaAPI.DTOs.Vacuna;
+﻿using VeterinariaAPI.DTOs.Comun;
+using VeterinariaAPI.DTOs.Vacuna;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services
 {
-    public class VacunaService
+    public class VacunaService : IVacunaService
     {
-        private readonly VacunaRepository _repository;
+        private readonly IVacunaRepository _repository;
 
-        public VacunaService(VacunaRepository repository)
+        public VacunaService(IVacunaRepository repository)
         {
             _repository = repository;
         }
@@ -15,6 +17,19 @@ namespace VeterinariaAPI.Services
         public async Task<List<VacunaResponseDTO>> GetAll()
         {
             return await _repository.GetAll();
+        }
+
+        public async Task<PaginaResultadoDTO<VacunaResponseDTO>> BuscarAsync(
+            string? nombre,
+            int pagina,
+            int tamano)
+        {
+            ValidacionFiltros.Validar(pagina, tamano);
+
+            return await _repository.BuscarAsync(
+                nombre?.Trim(),
+                pagina,
+                tamano);
         }
 
         public async Task<VacunaResponseDTO?> GetById(int id)

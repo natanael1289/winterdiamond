@@ -1,6 +1,7 @@
 ﻿@page "/admin/categorias-productos"
 @rendermode InteractiveServer
 @attribute [Authorize(Roles = "Administrador,Recepcionista")]
+@inherits PaginacionPaginaBase
 
 @using Microsoft.AspNetCore.Authorization
 @using VeterinariaWeb.Models.CategoriaProducto
@@ -66,7 +67,7 @@
                     <tbody>
                         @if (CategoriasFiltradas.Any())
                         {
-                            @foreach (var categoria in CategoriasFiltradas)
+                            @foreach (var categoria in PaginaDe(CategoriasFiltradas))
                             {
                                 <tr>
                                     <td class="fw-semibold">
@@ -103,8 +104,10 @@
                 </table>
             </div>
 
-            <div class="card-footer text-secondary">
-                Total de categorías: @CategoriasFiltradas.Count()
+            <div class="card-footer">
+                <Paginador Total="CategoriasFiltradas.Count()"
+                           Pagina="Pagina"
+                           PaginaChanged="CambiarPagina" />
             </div>
         </div>
     }

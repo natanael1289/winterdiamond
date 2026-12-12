@@ -1,12 +1,14 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.DTOs.Turno;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories
 {
-    public class TurnoRepository
+    public class TurnoRepository : ITurnoRepository
     {
         private readonly VeterinariaContext _context;
 
@@ -48,6 +50,101 @@ namespace VeterinariaAPI.Repositories
                         : null
                 })
                 .ToListAsync();
+        }
+
+        public async Task<PaginaResultadoDTO<TurnoResponseDTO>> BuscarAsync(
+            string? nombre,
+            string? estado,
+            string? tipoTurno,
+            DateTime? fecha,
+            int? idVeterinario,
+            int? idMascota,
+            int pagina,
+            int tamano)
+        {
+            IQueryable<Turno> query = _context.Turno.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(nombre))
+            {
+                var texto = nombre.Trim();
+
+                query = query.Where(t =>
+                    t.IdMascotaNavigation.Nombre.Contains(texto) ||
+                    (t.IdMascotaNavigation.IdClienteNavigation.Nombre + " " +
+                        t.IdMascotaNavigation.IdClienteNavigation.Apellido)
+                        .Contains(texto) ||
+                    (t.IdVeterinarioNavigation != null &&
+                        (t.IdVeterinarioNavigation.IdEmpleadoNavigation.Nombre + " " +
+                            t.IdVeterinarioNavigation.IdEmpleadoNavigation.Apellido)
+                            .Contains(texto)) ||
+                    (t.IdServicioNavigation != null &&
+                        t.IdServicioNavigation.Nombre.Contains(texto)));
+            }
+
+            if (!string.IsNullOrWhiteSpace(estado))
+            {
+                var texto = estado.Trim();
+
+                query = query.Where(t => t.Estado == texto);
+            }
+
+            if (!string.IsNullOrWhiteSpace(tipoTurno))
+            {
+                var texto = tipoTurno.Trim();
+
+                query = query.Where(t => t.TipoTurno == texto);
+            }
+
+            if (fecha.HasValue)
+            {
+                var desde = fecha.Value.Date;
+                var hasta = desde.AddDays(1);
+
+                query = query.Where(t => t.Fecha >= desde && t.Fecha < hasta);
+            }
+
+            if (idVeterinario.HasValue)
+            {
+                query = query.Where(t =>
+                    t.IdVeterinario == idVeterinario.Value);
+            }
+
+            if (idMascota.HasValue)
+            {
+                query = query.Where(t => t.IdMascota == idMascota.Value);
+            }
+
+            return await Paginacion.PaginarAsync(
+                query
+                    .OrderBy(t => t.Fecha)
+                    .ThenBy(t => t.Hora)
+                    .ThenBy(t => t.IdTurno)
+                    .Select(t => new TurnoResponseDTO
+                    {
+                        IdTurno = t.IdTurno,
+                        Fecha = t.Fecha,
+                        Hora = t.Hora,
+                        Estado = t.Estado,
+                        TipoTurno = t.TipoTurno,
+                        Motivo = t.Motivo,
+                        IdMascota = t.IdMascota,
+                        NombreMascota = t.IdMascotaNavigation.Nombre,
+                        NombreCliente =
+                            t.IdMascotaNavigation.IdClienteNavigation.Nombre + " " +
+                            t.IdMascotaNavigation.IdClienteNavigation.Apellido,
+                        IdServicio = t.IdServicio,
+                        NombreServicio = t.IdServicioNavigation != null
+                            ? t.IdServicioNavigation.Nombre
+                            : null,
+                        IdVeterinario = t.IdVeterinario,
+                        NombreVeterinario = t.IdVeterinarioNavigation != null
+                            ? t.IdVeterinarioNavigation.IdEmpleadoNavigation.Nombre +
+                                " " +
+                                t.IdVeterinarioNavigation.IdEmpleadoNavigation.Apellido
+                            : null
+                    }),
+                pagina,
+                tamano);
         }
 
         public async Task<TurnoResponseDTO?> GetById(int id)

@@ -1,6 +1,7 @@
 ﻿@page "/admin/servicios-mascotas"
 @rendermode InteractiveServer
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador,Recepcionista,Veterinario")]
+@inherits PaginacionPaginaBase
 
 @using VeterinariaWeb.Models.ServicioMascota
 @using VeterinariaWeb.Services
@@ -85,7 +86,7 @@
                             </thead>
 
                             <tbody>
-                                @foreach (var servicio in ServiciosFiltrados)
+                                @foreach (var servicio in PaginaDe(ServiciosFiltrados))
                                 {
                                     <tr>
                                         <td>
@@ -128,6 +129,10 @@
                             </tbody>
                         </table>
                     </div>
+
+                    <Paginador Total="ServiciosFiltrados.Count"
+                               Pagina="Pagina"
+                               PaginaChanged="CambiarPagina" />
                 }
             </div>
         </div>

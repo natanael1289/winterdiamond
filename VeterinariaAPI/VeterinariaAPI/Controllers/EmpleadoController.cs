@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Empleado;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers;
 
@@ -11,12 +12,36 @@ namespace VeterinariaAPI.Controllers;
 [Authorize]
 public class EmpleadoController : ControllerBase
 {
-    private readonly EmpleadoService _service;
-    public EmpleadoController(EmpleadoService service) => _service = service;
+    private readonly IEmpleadoService _service;
+    public EmpleadoController(IEmpleadoService service) => _service = service;
 
     [HttpGet]
     [Authorize(Roles = "Recepcionista, Administrador")]
     public async Task<IActionResult> GetAll() => Ok(await _service.GetAll());
+
+    [HttpGet("buscar")]
+    [Authorize(Roles = "Recepcionista, Administrador")]
+    public async Task<IActionResult> Buscar(
+        [FromQuery] string? nombre = null,
+        [FromQuery] string? cargo = null,
+        [FromQuery] int pagina = 1,
+        [FromQuery] int tamano = 5)
+    {
+        try
+        {
+            var resultado = await _service.BuscarAsync(
+                nombre,
+                cargo,
+                pagina,
+                tamano);
+
+            return Ok(resultado);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
 
     [HttpGet("{id}")]
     [Authorize(Roles = "Recepcionista, Administrador")]

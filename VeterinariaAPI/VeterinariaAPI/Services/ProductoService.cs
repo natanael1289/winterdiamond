@@ -1,13 +1,15 @@
-﻿using VeterinariaAPI.DTOs.Producto;
+﻿using VeterinariaAPI.DTOs.Comun;
+using VeterinariaAPI.DTOs.Producto;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services
 {
-    public class ProductoService
+    public class ProductoService : IProductoService
     {
-        private readonly ProductoRepository _repository;
+        private readonly IProductoRepository _repository;
 
-        public ProductoService(ProductoRepository repository)
+        public ProductoService(IProductoRepository repository)
         {
             _repository = repository;
         }
@@ -15,6 +17,21 @@ namespace VeterinariaAPI.Services
         public async Task<List<ProductoResponseDTO>> GetAll()
         {
             return await _repository.GetAll();
+        }
+
+        public async Task<PaginaResultadoDTO<ProductoResponseDTO>> BuscarAsync(
+            string? nombre,
+            string? categoria,
+            int pagina,
+            int tamano)
+        {
+            ValidacionFiltros.Validar(pagina, tamano);
+
+            return await _repository.BuscarAsync(
+                nombre?.Trim(),
+                categoria?.Trim(),
+                pagina,
+                tamano);
         }
 
         public async Task<ProductoResponseDTO?> GetById(int id)

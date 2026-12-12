@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories
 {
-    public class ChatRepository
+    public class ChatRepository : IChatRepository
     {
         private readonly VeterinariaContext _context;
 

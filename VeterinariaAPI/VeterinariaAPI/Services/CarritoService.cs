@@ -1,13 +1,14 @@
 ﻿using VeterinariaAPI.DTOs.Carrito;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services
 {
-    public class CarritoService
+    public class CarritoService : ICarritoService
     {
-        private readonly CarritoRepository _repository;
+        private readonly ICarritoRepository _repository;
 
-        public CarritoService(CarritoRepository repository)
+        public CarritoService(ICarritoRepository repository)
         {
             _repository = repository;
         }

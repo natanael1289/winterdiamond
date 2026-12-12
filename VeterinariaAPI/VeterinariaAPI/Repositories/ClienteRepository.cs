@@ -1,11 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
 using VeterinariaAPI.DTOs.Cliente;
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories
 {
-    public class ClienteRepository
+    public class ClienteRepository : IClienteRepository
     {
         private readonly VeterinariaContext _context;
 
@@ -31,6 +33,72 @@ namespace VeterinariaAPI.Repositories
                     Puntos = c.Puntos
                 })
                 .ToListAsync();
+        }
+
+        public async Task<PaginaResultadoDTO<ClienteResponseDTO>> BuscarAsync(
+            string? nombre,
+            string? documento,
+            string? telefono,
+            string? mail,
+            int pagina,
+            int tamano)
+        {
+            IQueryable<Cliente> query = _context.Cliente.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(nombre))
+            {
+                var texto = nombre.Trim();
+
+                query = query.Where(c =>
+                    c.Nombre.Contains(texto) ||
+                    c.Apellido.Contains(texto) ||
+                    (c.SegundoNombre != null && c.SegundoNombre.Contains(texto)) ||
+                    (c.SegundoApellido != null && c.SegundoApellido.Contains(texto)));
+            }
+
+            if (!string.IsNullOrWhiteSpace(documento))
+            {
+                var texto = documento.Trim();
+
+                query = query.Where(c =>
+                    c.Documento != null && c.Documento.Contains(texto));
+            }
+
+            if (!string.IsNullOrWhiteSpace(telefono))
+            {
+                var texto = telefono.Trim();
+
+                query = query.Where(c => c.Telefono.Contains(texto));
+            }
+
+            if (!string.IsNullOrWhiteSpace(mail))
+            {
+                var texto = mail.Trim();
+
+                query = query.Where(c =>
+                    c.Mail != null && c.Mail.Contains(texto));
+            }
+
+            return await Paginacion.PaginarAsync(
+                query
+                    .OrderBy(c => c.Apellido)
+                    .ThenBy(c => c.Nombre)
+                    .ThenBy(c => c.IdCliente)
+                    .Select(c => new ClienteResponseDTO
+                    {
+                        IdCliente = c.IdCliente,
+                        Nombre = c.Nombre,
+                        SegundoNombre = c.SegundoNombre ?? string.Empty,
+                        Apellido = c.Apellido,
+                        SegundoApellido = c.SegundoApellido ?? string.Empty,
+                        Documento = c.Documento,
+                        Telefono = c.Telefono,
+                        Mail = c.Mail,
+                        Direccion = c.Direccion,
+                        Puntos = c.Puntos
+                    }),
+                pagina,
+                tamano);
         }
 
         public async Task<ClienteResponseDTO?> GetById(int id)

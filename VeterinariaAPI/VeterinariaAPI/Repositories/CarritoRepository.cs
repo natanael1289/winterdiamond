@@ -3,10 +3,11 @@ using VeterinariaAPI.Data;
 using VeterinariaAPI.DTOs.Carrito;
 using VeterinariaAPI.DTOs.DetalleCarrito;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories
 {
-    public class CarritoRepository
+    public class CarritoRepository : ICarritoRepository
     {
         private readonly VeterinariaContext _context;
 

@@ -1,10 +1,13 @@
+using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.DTOs.Servicio;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories;
 
-public class ServicioRepository
+public class ServicioRepository : IServicioRepository
 {
     private readonly VeterinariaContext _context;
 
@@ -24,6 +27,44 @@ public class ServicioRepository
                 Precio = s.Precio
             })
             .ToList();
+    }
+
+    public async Task<PaginaResultadoDTO<ServicioResponseDTO>> BuscarAsync(
+        string? nombre,
+        string? descripcion,
+        int pagina,
+        int tamano)
+    {
+        IQueryable<Servicio> query = _context.Servicio.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(nombre))
+        {
+            var texto = nombre.Trim();
+
+            query = query.Where(s => s.Nombre.Contains(texto));
+        }
+
+        if (!string.IsNullOrWhiteSpace(descripcion))
+        {
+            var texto = descripcion.Trim();
+
+            query = query.Where(s =>
+                s.Descripcion != null && s.Descripcion.Contains(texto));
+        }
+
+        return await Paginacion.PaginarAsync(
+            query
+                .OrderBy(s => s.Nombre)
+                .ThenBy(s => s.IdServicio)
+                .Select(s => new ServicioResponseDTO
+                {
+                    IdServicio = s.IdServicio,
+                    Nombre = s.Nombre,
+                    Descripcion = s.Descripcion,
+                    Precio = s.Precio
+                }),
+            pagina,
+            tamano);
     }
 
     public ServicioResponseDTO? GetById(int id)

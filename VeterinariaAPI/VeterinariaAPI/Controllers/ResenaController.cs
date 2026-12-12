@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using VeterinariaAPI.DTOs.Resena;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -12,12 +13,12 @@ namespace VeterinariaAPI.Controllers
     [Authorize]
     public class ResenaController : ControllerBase
     {
-        private readonly ResenaService _service;
-        private readonly ClienteService _clienteService;
+        private readonly IResenaService _service;
+        private readonly IClienteService _clienteService;
 
         public ResenaController(
-            ResenaService service,
-            ClienteService clienteService)
+            IResenaService service,
+            IClienteService clienteService)
         {
             _service = service;
             _clienteService = clienteService;

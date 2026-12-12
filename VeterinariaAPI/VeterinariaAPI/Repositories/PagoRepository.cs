@@ -4,10 +4,11 @@ using System.Text.Json;
 using VeterinariaAPI.Data;
 using VeterinariaAPI.DTOs.Pago;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories
 {
-    public class PagoRepository
+    public class PagoRepository : IPagoRepository
     {
         private readonly VeterinariaContext _context;
 

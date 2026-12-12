@@ -1,13 +1,15 @@
-﻿using VeterinariaAPI.DTOs.Consulta;
+﻿using VeterinariaAPI.DTOs.Comun;
+using VeterinariaAPI.DTOs.Consulta;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services
 {
-    public class ConsultaService
+    public class ConsultaService : IConsultaService
     {
-        private readonly ConsultaRepository _repository;
+        private readonly IConsultaRepository _repository;
 
-        public ConsultaService(ConsultaRepository repository)
+        public ConsultaService(IConsultaRepository repository)
         {
             _repository = repository;
         }
@@ -15,6 +17,27 @@ namespace VeterinariaAPI.Services
         public async Task<List<ConsultaResponseDTO>> GetAll()
         {
             return await _repository.GetAll();
+        }
+
+        public async Task<PaginaResultadoDTO<ConsultaResponseDTO>> BuscarAsync(
+            string? nombre,
+            int? idTipoConsulta,
+            DateTime? fecha,
+            int? idVeterinario,
+            int? idMascota,
+            int pagina,
+            int tamano)
+        {
+            ValidacionFiltros.Validar(pagina, tamano);
+
+            return await _repository.BuscarAsync(
+                nombre?.Trim(),
+                idTipoConsulta,
+                fecha,
+                idVeterinario,
+                idMascota,
+                pagina,
+                tamano);
         }
 
         public async Task<ConsultaResponseDTO?> GetById(int id)

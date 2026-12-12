@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Receta;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -12,9 +13,9 @@ namespace VeterinariaAPI.Controllers
     [Authorize]
     public class RecetaController : ControllerBase
     {
-        private readonly RecetaService _service;
+        private readonly IRecetaService _service;
 
-        public RecetaController(RecetaService service)
+        public RecetaController(IRecetaService service)
         {
             _service = service;
         }
@@ -24,6 +25,34 @@ namespace VeterinariaAPI.Controllers
         public ActionResult<List<RecetaResponseDTO>> GetAll()
         {
             return Ok(_service.GetAll());
+        }
+
+        [HttpGet("buscar")]
+        [Authorize(Roles = "Veterinario, Administrador, Recepcionista")]
+        public async Task<IActionResult> Buscar(
+            [FromQuery] string? nombre = null,
+            [FromQuery] int? idConsulta = null,
+            [FromQuery] DateTime? fechaDesde = null,
+            [FromQuery] DateTime? fechaHasta = null,
+            [FromQuery] int pagina = 1,
+            [FromQuery] int tamano = 5)
+        {
+            try
+            {
+                var resultado = await _service.BuscarAsync(
+                    nombre,
+                    idConsulta,
+                    fechaDesde,
+                    fechaHasta,
+                    pagina,
+                    tamano);
+
+                return Ok(resultado);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpGet("{id}")]

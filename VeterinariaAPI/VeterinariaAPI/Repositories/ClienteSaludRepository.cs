@@ -5,10 +5,11 @@ using VeterinariaAPI.DTOs.Vacunacion;
 using VeterinariaAPI.DTOs.Receta;
 using VeterinariaAPI.DTOs.DetalleReceta;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories;
 
-public class ClienteSaludRepository
+public class ClienteSaludRepository : IClienteSaludRepository
 {
     private readonly VeterinariaContext _context;
 

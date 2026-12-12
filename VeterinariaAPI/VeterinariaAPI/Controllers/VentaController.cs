@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Venta;
 using VeterinariaAPI.Services;
 using System.Security.Claims;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -12,9 +13,9 @@ namespace VeterinariaAPI.Controllers
     [Authorize]
     public class VentaController : ControllerBase
     {
-        private readonly VentaService _service;
+        private readonly IVentaService _service;
 
-        public VentaController(VentaService service)
+        public VentaController(IVentaService service)
         {
             _service = service;
         }
@@ -25,6 +26,32 @@ namespace VeterinariaAPI.Controllers
         {
             var ventas = await _service.GetAll();
             return Ok(ventas);
+        }
+
+        [HttpGet("buscar")]
+        [Authorize(Roles = "Recepcionista, Administrador")]
+        public async Task<IActionResult> Buscar(
+            [FromQuery] string? cliente = null,
+            [FromQuery] DateTime? fechaDesde = null,
+            [FromQuery] DateTime? fechaHasta = null,
+            [FromQuery] int pagina = 1,
+            [FromQuery] int tamano = 5)
+        {
+            try
+            {
+                var resultado = await _service.BuscarAsync(
+                    cliente,
+                    fechaDesde,
+                    fechaHasta,
+                    pagina,
+                    tamano);
+
+                return Ok(resultado);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpGet("{id}")]

@@ -5,10 +5,11 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using VeterinariaAPI.DTOs.Pago;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services
 {
-    public class MercadoPagoService
+    public class MercadoPagoService : IMercadoPagoService
     {
         private const string BaseUrl = "https://api.mercadopago.com";
 

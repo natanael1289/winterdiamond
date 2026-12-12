@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using VeterinariaAPI.DTOs.Turno;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers;
 
@@ -11,10 +12,10 @@ namespace VeterinariaAPI.Controllers;
 [Authorize(Roles = "Cliente")]
 public class ClienteSaludController : ControllerBase
 {
-    private readonly ClienteSaludService _service;
-    private readonly ClienteService _clientes;
+    private readonly IClienteSaludService _service;
+    private readonly IClienteService _clientes;
 
-    public ClienteSaludController(ClienteSaludService service, ClienteService clientes)
+    public ClienteSaludController(IClienteSaludService service, IClienteService clientes)
     {
         _service = service;
         _clientes = clientes;

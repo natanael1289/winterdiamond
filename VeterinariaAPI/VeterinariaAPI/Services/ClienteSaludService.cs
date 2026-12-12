@@ -3,15 +3,16 @@ using VeterinariaAPI.DTOs.Vacunacion;
 using VeterinariaAPI.DTOs.Receta;
 using VeterinariaAPI.DTOs.DetalleReceta;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services;
 
-public class ClienteSaludService
+public class ClienteSaludService : IClienteSaludService
 {
-    private readonly ClienteSaludRepository _repository;
-    private readonly TurnoService _turnos;
+    private readonly IClienteSaludRepository _repository;
+    private readonly ITurnoService _turnos;
 
-    public ClienteSaludService(ClienteSaludRepository repository, TurnoService turnos)
+    public ClienteSaludService(IClienteSaludRepository repository, ITurnoService turnos)
     {
         _repository = repository;
         _turnos = turnos;

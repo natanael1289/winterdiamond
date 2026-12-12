@@ -1,13 +1,14 @@
 ﻿using VeterinariaAPI.DTOs.Favorito;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services
 {
-    public class FavoritoService
+    public class FavoritoService : IFavoritoService
     {
-        private readonly FavoritoRepository _repository;
+        private readonly IFavoritoRepository _repository;
 
-        public FavoritoService(FavoritoRepository repository)
+        public FavoritoService(IFavoritoRepository repository)
         {
             _repository = repository;
         }

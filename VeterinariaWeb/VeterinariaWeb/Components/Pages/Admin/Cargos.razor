@@ -1,6 +1,7 @@
 ﻿@page "/admin/cargos"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
+@inherits PaginacionPaginaBase
 @using VeterinariaWeb.Models.Cargo
 @using VeterinariaWeb.Services
 @using Microsoft.AspNetCore.Components.Forms
@@ -73,7 +74,7 @@
                 <table class="table align-middle mb-0">
                     <thead><tr><th>Cargo</th><th>Descripción</th><th>Empleados</th><th>Estado</th><th>Acciones</th></tr></thead>
                     <tbody>
-                        @foreach (var cargo in Filtrados)
+                        @foreach (var cargo in PaginaDe(Filtrados))
                         {
                             <tr @key="cargo.IdCargo"><td><strong>@cargo.Nombre</strong></td><td>@(cargo.Descripcion ?? "—")</td><td>@cargo.CantidadEmpleados</td><td><span class="tc-badge @(cargo.Activo ? "tc-active" : "tc-inactive")">@(cargo.Activo ? "Activo" : "Inactivo")</span></td><td><button type="button" class="tc-outline" @onclick="() => AbrirEditar(cargo)" disabled="@ocupado">Editar</button></td></tr>
                         }
@@ -81,7 +82,9 @@
                 </table>
             </div>
         }
-        <div class="tc-note">Mostrando @Filtrados.Count de @cargos.Count cargos.</div>
+        <Paginador Total="Filtrados.Count"
+                   Pagina="Pagina"
+                   PaginaChanged="CambiarPagina" />
     </section>
 </div>
 <style>

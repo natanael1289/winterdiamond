@@ -2,10 +2,11 @@
 using VeterinariaAPI.Data;
 using VeterinariaAPI.DTOs.DetalleReceta;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories;
 
-public class DetalleRecetaRepository
+public class DetalleRecetaRepository : IDetalleRecetaRepository
 {
     private readonly VeterinariaContext _context;
 

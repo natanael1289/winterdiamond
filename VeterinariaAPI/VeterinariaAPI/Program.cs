@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using VeterinariaAPI.Data;
+using VeterinariaAPI.Interfaces;
 using VeterinariaAPI.Repositories;
 using VeterinariaAPI.Services;
 
@@ -66,99 +67,99 @@ builder.Services.AddDbContext<VeterinariaContext>(options =>
     }
 });
 
-builder.Services.AddScoped<ClienteRepository>();
-builder.Services.AddScoped<ClienteService>();
+builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
+builder.Services.AddScoped<IClienteService, ClienteService>();
 
-builder.Services.AddScoped<MascotaRepository>();
-builder.Services.AddScoped<MascotaService>();
+builder.Services.AddScoped<IMascotaRepository, MascotaRepository>();
+builder.Services.AddScoped<IMascotaService, MascotaService>();
 
-builder.Services.AddScoped<EmpleadoRepository>();
-builder.Services.AddScoped<EmpleadoService>();
+builder.Services.AddScoped<IEmpleadoRepository, EmpleadoRepository>();
+builder.Services.AddScoped<IEmpleadoService, EmpleadoService>();
 
-builder.Services.AddScoped<VeterinarioRepository>();
-builder.Services.AddScoped<VeterinarioService>();
+builder.Services.AddScoped<IVeterinarioRepository, VeterinarioRepository>();
+builder.Services.AddScoped<IVeterinarioService, VeterinarioService>();
 
-builder.Services.AddScoped<ContratacionRepository>();
-builder.Services.AddScoped<ContratacionService>();
+builder.Services.AddScoped<IContratacionRepository, ContratacionRepository>();
+builder.Services.AddScoped<IContratacionService, ContratacionService>();
 
-builder.Services.AddScoped<TurnoRepository>();
-builder.Services.AddScoped<TurnoService>();
+builder.Services.AddScoped<ITurnoRepository, TurnoRepository>();
+builder.Services.AddScoped<ITurnoService, TurnoService>();
 
-builder.Services.AddScoped<ConsultaRepository>();
-builder.Services.AddScoped<ConsultaService>();
+builder.Services.AddScoped<IConsultaRepository, ConsultaRepository>();
+builder.Services.AddScoped<IConsultaService, ConsultaService>();
 
-builder.Services.AddScoped<TipoConsultaRepository>();
-builder.Services.AddScoped<TipoConsultaService>();
+builder.Services.AddScoped<ITipoConsultaRepository, TipoConsultaRepository>();
+builder.Services.AddScoped<ITipoConsultaService, TipoConsultaService>();
 
-builder.Services.AddScoped<VacunaRepository>();
-builder.Services.AddScoped<VacunaService>();
+builder.Services.AddScoped<IVacunaRepository, VacunaRepository>();
+builder.Services.AddScoped<IVacunaService, VacunaService>();
 
-builder.Services.AddScoped<VacunacionRepository>();
-builder.Services.AddScoped<VacunacionService>();
+builder.Services.AddScoped<IVacunacionRepository, VacunacionRepository>();
+builder.Services.AddScoped<IVacunacionService, VacunacionService>();
 
-builder.Services.AddScoped<CategoriaProductoRepository>();
-builder.Services.AddScoped<CategoriaProductoService>();
+builder.Services.AddScoped<ICategoriaProductoRepository, CategoriaProductoRepository>();
+builder.Services.AddScoped<ICategoriaProductoService, CategoriaProductoService>();
 
-builder.Services.AddScoped<ProveedorRepository>();
-builder.Services.AddScoped<ProveedorService>();
+builder.Services.AddScoped<IProveedorRepository, ProveedorRepository>();
+builder.Services.AddScoped<IProveedorService, ProveedorService>();
 
-builder.Services.AddScoped<ProductoRepository>();
-builder.Services.AddScoped<ProductoService>();
+builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
+builder.Services.AddScoped<IProductoService, ProductoService>();
 
-builder.Services.AddScoped<CarritoRepository>();
-builder.Services.AddScoped<CarritoService>();
+builder.Services.AddScoped<ICarritoRepository, CarritoRepository>();
+builder.Services.AddScoped<ICarritoService, CarritoService>();
 
-builder.Services.AddScoped<DetalleCarritoRepository>();
-builder.Services.AddScoped<DetalleCarritoService>();
+builder.Services.AddScoped<IDetalleCarritoRepository, DetalleCarritoRepository>();
+builder.Services.AddScoped<IDetalleCarritoService, DetalleCarritoService>();
 
-builder.Services.AddScoped<FavoritoRepository>();
-builder.Services.AddScoped<FavoritoService>();
+builder.Services.AddScoped<IFavoritoRepository, FavoritoRepository>();
+builder.Services.AddScoped<IFavoritoService, FavoritoService>();
 
-builder.Services.AddScoped<CompraRepository>();
-builder.Services.AddScoped<CompraService>();
+builder.Services.AddScoped<ICompraRepository, CompraRepository>();
+builder.Services.AddScoped<ICompraService, CompraService>();
 
-builder.Services.AddScoped<DetalleCompraRepository>();
-builder.Services.AddScoped<DetalleCompraService>();
+builder.Services.AddScoped<IDetalleCompraRepository, DetalleCompraRepository>();
+builder.Services.AddScoped<IDetalleCompraService, DetalleCompraService>();
 
-builder.Services.AddScoped<VentaRepository>();
-builder.Services.AddScoped<VentaService>();
+builder.Services.AddScoped<IVentaRepository, VentaRepository>();
+builder.Services.AddScoped<IVentaService, VentaService>();
 
-builder.Services.AddScoped<DetalleVentaRepository>();
-builder.Services.AddScoped<DetalleVentaService>();
+builder.Services.AddScoped<IDetalleVentaRepository, DetalleVentaRepository>();
+builder.Services.AddScoped<IDetalleVentaService, DetalleVentaService>();
 
-builder.Services.AddScoped<ServicioRepository>();
-builder.Services.AddScoped<ServicioService>();
+builder.Services.AddScoped<IServicioRepository, ServicioRepository>();
+builder.Services.AddScoped<IServicioService, ServicioService>();
 
-builder.Services.AddScoped<ServicioMascotaRepository>();
-builder.Services.AddScoped<ServicioMascotaService>();
+builder.Services.AddScoped<IServicioMascotaRepository, ServicioMascotaRepository>();
+builder.Services.AddScoped<IServicioMascotaService, ServicioMascotaService>();
 
-builder.Services.AddScoped<ResenaRepository>();
-builder.Services.AddScoped<ResenaService>();
+builder.Services.AddScoped<IResenaRepository, ResenaRepository>();
+builder.Services.AddScoped<IResenaService, ResenaService>();
 
-builder.Services.AddScoped<RecetaRepository>();
-builder.Services.AddScoped<RecetaService>();
+builder.Services.AddScoped<IRecetaRepository, RecetaRepository>();
+builder.Services.AddScoped<IRecetaService, RecetaService>();
 
-builder.Services.AddScoped<DetalleRecetaRepository>();
-builder.Services.AddScoped<DetalleRecetaService>();
+builder.Services.AddScoped<IDetalleRecetaRepository, DetalleRecetaRepository>();
+builder.Services.AddScoped<IDetalleRecetaService, DetalleRecetaService>();
 
-builder.Services.AddScoped<GastoRepository>();
-builder.Services.AddScoped<GastoService>();
+builder.Services.AddScoped<IGastoRepository, GastoRepository>();
+builder.Services.AddScoped<IGastoService, GastoService>();
 
-builder.Services.AddScoped<UsuarioRepository>();
-builder.Services.AddScoped<UsuarioService>();
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 
-builder.Services.AddHttpClient<UploadthingService>();
+builder.Services.AddHttpClient<IUploadthingService, UploadthingService>();
 
-builder.Services.AddHttpClient<MercadoPagoService>();
-builder.Services.AddScoped<PagoRepository>();
-builder.Services.AddScoped<PagoService>();
+builder.Services.AddHttpClient<IMercadoPagoService, MercadoPagoService>();
+builder.Services.AddScoped<IPagoRepository, PagoRepository>();
+builder.Services.AddScoped<IPagoService, PagoService>();
 
 // Chatbot con IA (Gemini - Google AI Studio)
 builder.Services.AddMemoryCache();
-builder.Services.AddScoped<ChatRepository>();
-builder.Services.AddHttpClient<ChatService>();
+builder.Services.AddScoped<IChatRepository, ChatRepository>();
+builder.Services.AddHttpClient<IChatService, ChatService>();
 // Límites propios: 8 mensajes/minuto por conversación y tope diario (CHATBOT_LIMITE_DIARIO, por defecto 500)
-builder.Services.AddSingleton<ChatLimiteService>();
+builder.Services.AddSingleton<IChatLimiteService, ChatLimiteService>();
 
 // Límite global de mensajes al chatbot para no superar la cuota gratuita de Gemini
 builder.Services.AddRateLimiter(options =>
@@ -173,17 +174,11 @@ builder.Services.AddRateLimiter(options =>
 });
 
 
-builder.Services.AddScoped<ClienteSaludRepository>();
-builder.Services.AddScoped<ClienteSaludService>();
+builder.Services.AddScoped<IClienteSaludRepository, ClienteSaludRepository>();
+builder.Services.AddScoped<IClienteSaludService, ClienteSaludService>();
 
-builder.Services.AddScoped<EmpleadoRepository>();
-builder.Services.AddScoped<EmpleadoService>();
-
-builder.Services.AddScoped<CargoRepository>();
-builder.Services.AddScoped<CargoService>();
-
-builder.Services.AddScoped<VeterinarioRepository>();
-builder.Services.AddScoped<VeterinarioService>();
+builder.Services.AddScoped<ICargoRepository, CargoRepository>();
+builder.Services.AddScoped<ICargoService, CargoService>();
 
 
 

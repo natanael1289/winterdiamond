@@ -1,11 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.DTOs.Compra;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories
 {
-    public class CompraRepository
+    public class CompraRepository : ICompraRepository
     {
         private readonly VeterinariaContext _context;
 
@@ -26,6 +28,53 @@ namespace VeterinariaAPI.Repositories
                     NombreProveedor = c.IdProveedorNavigation.Nombre                    
                 })
                 .ToListAsync();
+        }
+
+        public async Task<PaginaResultadoDTO<CompraResponseDTO>> BuscarAsync(
+            string? proveedor,
+            DateTime? fechaDesde,
+            DateTime? fechaHasta,
+            int pagina,
+            int tamano)
+        {
+            IQueryable<Compra> query = _context.Compra.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(proveedor))
+            {
+                var texto = proveedor.Trim();
+
+                query = query.Where(c =>
+                    c.IdProveedorNavigation.Nombre.Contains(texto));
+            }
+
+            if (fechaDesde.HasValue)
+            {
+                var desde = fechaDesde.Value.Date;
+
+                query = query.Where(c => c.Fecha >= desde);
+            }
+
+            if (fechaHasta.HasValue)
+            {
+                var hasta = fechaHasta.Value.Date.AddDays(1);
+
+                query = query.Where(c => c.Fecha < hasta);
+            }
+
+            return await Paginacion.PaginarAsync(
+                query
+                    .OrderByDescending(c => c.Fecha)
+                    .ThenByDescending(c => c.IdCompra)
+                    .Select(c => new CompraResponseDTO
+                    {
+                        IdCompra = c.IdCompra,
+                        Fecha = c.Fecha,
+                        Total = c.Total,
+                        IdProveedor = c.IdProveedor,
+                        NombreProveedor = c.IdProveedorNavigation.Nombre
+                    }),
+                pagina,
+                tamano);
         }
 
         public async Task<CompraResponseDTO?> GetById(int id)

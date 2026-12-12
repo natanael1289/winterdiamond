@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Gasto;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -11,9 +12,9 @@ namespace VeterinariaAPI.Controllers
     [Authorize]
     public class GastoController : ControllerBase
     {
-        private readonly GastoService _service;
+        private readonly IGastoService _service;
 
-        public GastoController(GastoService service)
+        public GastoController(IGastoService service)
         {
             _service = service;
         }
@@ -23,6 +24,34 @@ namespace VeterinariaAPI.Controllers
         public ActionResult<List<GastoResponseDTO>> GetAll()
         {
             return Ok(_service.GetAll());
+        }
+
+        [HttpGet("buscar")]
+        [Authorize(Roles = "Recepcionista, Administrador")]
+        public async Task<IActionResult> Buscar(
+            [FromQuery] string? concepto = null,
+            [FromQuery] string? tipoGasto = null,
+            [FromQuery] DateTime? fechaDesde = null,
+            [FromQuery] DateTime? fechaHasta = null,
+            [FromQuery] int pagina = 1,
+            [FromQuery] int tamano = 5)
+        {
+            try
+            {
+                var resultado = await _service.BuscarAsync(
+                    concepto,
+                    tipoGasto,
+                    fechaDesde,
+                    fechaHasta,
+                    pagina,
+                    tamano);
+
+                return Ok(resultado);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpGet("{id}")]

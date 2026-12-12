@@ -1,6 +1,7 @@
 ﻿@page "/admin/vacunaciones"
 @rendermode InteractiveServer
 @attribute [Authorize(Roles = "Administrador,Recepcionista,Veterinario")]
+@inherits PaginacionPaginaBase
 
 @using VeterinariaWeb.Models.Vacunacion
 @using VeterinariaWeb.Services
@@ -70,7 +71,7 @@
                     <tbody>
                         @if (vacunacionesFiltradas.Any())
                         {
-                            @foreach (var vacunacion in vacunacionesFiltradas)
+                            @foreach (var vacunacion in PaginaDe(vacunacionesFiltradas))
                             {
                                 <tr>
                                     <td>
@@ -110,6 +111,12 @@
                         }
                     </tbody>
                 </table>
+            </div>
+
+            <div class="card-footer">
+                <Paginador Total="vacunacionesFiltradas.Count"
+                           Pagina="Pagina"
+                           PaginaChanged="CambiarPagina" />
             </div>
         </div>
     }

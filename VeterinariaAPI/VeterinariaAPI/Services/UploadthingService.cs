@@ -3,10 +3,11 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json.Nodes;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services;
 
-public class UploadthingService
+public class UploadthingService : IUploadthingService
 {
     private readonly HttpClient _http;
     private readonly string _apiKey;

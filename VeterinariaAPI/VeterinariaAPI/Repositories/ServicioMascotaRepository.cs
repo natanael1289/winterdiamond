@@ -1,11 +1,14 @@
 ﻿
+using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.DTOs.ServicioMascota;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories;
 
-public class ServicioMascotaRepository
+public class ServicioMascotaRepository : IServicioMascotaRepository
 {
     private readonly VeterinariaContext _context;
 
@@ -32,6 +35,81 @@ public class ServicioMascotaRepository
                     + " " + sm.IdEmpleadoNavigation.Apellido
             })
             .ToList();
+    }
+
+    public async Task<PaginaResultadoDTO<ServicioMascotaResponseDTO>> BuscarAsync(
+        string? nombre,
+        int? idMascota,
+        int? idServicio,
+        int? idEmpleado,
+        DateTime? fechaDesde,
+        DateTime? fechaHasta,
+        int pagina,
+        int tamano)
+    {
+        IQueryable<Serviciomascota> query =
+            _context.Serviciomascota.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(nombre))
+        {
+            var texto = nombre.Trim();
+
+            query = query.Where(sm =>
+                sm.IdMascotaNavigation.Nombre.Contains(texto) ||
+                sm.IdServicioNavigation.Nombre.Contains(texto) ||
+                (sm.IdEmpleadoNavigation.Nombre + " " +
+                    sm.IdEmpleadoNavigation.Apellido).Contains(texto));
+        }
+
+        if (idMascota.HasValue)
+        {
+            query = query.Where(sm => sm.IdMascota == idMascota.Value);
+        }
+
+        if (idServicio.HasValue)
+        {
+            query = query.Where(sm => sm.IdServicio == idServicio.Value);
+        }
+
+        if (idEmpleado.HasValue)
+        {
+            query = query.Where(sm => sm.IdEmpleado == idEmpleado.Value);
+        }
+
+        if (fechaDesde.HasValue)
+        {
+            var desde = fechaDesde.Value.Date;
+
+            query = query.Where(sm => sm.Fecha >= desde);
+        }
+
+        if (fechaHasta.HasValue)
+        {
+            var hasta = fechaHasta.Value.Date.AddDays(1);
+
+            query = query.Where(sm => sm.Fecha < hasta);
+        }
+
+        return await Paginacion.PaginarAsync(
+            query
+                .OrderByDescending(sm => sm.Fecha)
+                .ThenByDescending(sm => sm.IdServicioMascota)
+                .Select(sm => new ServicioMascotaResponseDTO
+                {
+                    IdServicioMascota = sm.IdServicioMascota,
+                    Fecha = sm.Fecha,
+                    Precio = sm.Precio,
+                    Observaciones = sm.Observaciones,
+                    IdMascota = sm.IdMascota,
+                    NombreMascota = sm.IdMascotaNavigation.Nombre,
+                    IdServicio = sm.IdServicio,
+                    NombreServicio = sm.IdServicioNavigation.Nombre,
+                    IdEmpleado = sm.IdEmpleado,
+                    NombreEmpleado = sm.IdEmpleadoNavigation.Nombre +
+                        " " + sm.IdEmpleadoNavigation.Apellido
+                }),
+            pagina,
+            tamano);
     }
 
     public ServicioMascotaResponseDTO? GetById(int id)

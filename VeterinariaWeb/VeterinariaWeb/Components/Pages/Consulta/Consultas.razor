@@ -1,6 +1,7 @@
 ﻿@page "/admin/consultas"
 @rendermode InteractiveServer
 @attribute [Authorize(Roles = "Veterinario,Recepcionista,Administrador")]
+@inherits PaginacionPaginaBase
 
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
@@ -127,7 +128,7 @@
                     <tbody>
                         @if (ConsultasFiltradas.Any())
                         {
-                            @foreach (var consulta in ConsultasFiltradas)
+                            @foreach (var consulta in PaginaDe(ConsultasFiltradas))
                             {
                                 <tr>
                                     <td>
@@ -195,7 +196,9 @@
             </div>
 
             <div class="card-footer text-muted">
-                Total de consultas: @ConsultasFiltradas.Count()
+                <Paginador Total="ConsultasFiltradas.Count()"
+                           Pagina="Pagina"
+                           PaginaChanged="CambiarPagina" />
             </div>
         </div>
     }

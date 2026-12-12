@@ -1,11 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.DTOs.Producto;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories
 {
-    public class ProductoRepository
+    public class ProductoRepository : IProductoRepository
     {
         private readonly VeterinariaContext _context;
 
@@ -32,6 +34,53 @@ namespace VeterinariaAPI.Repositories
                     ImageUrl = p.ImageUrl
                 })
                 .ToListAsync();
+        }
+
+        public async Task<PaginaResultadoDTO<ProductoResponseDTO>> BuscarAsync(
+            string? nombre,
+            string? categoria,
+            int pagina,
+            int tamano)
+        {
+            IQueryable<Producto> query = _context.Producto.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(nombre))
+            {
+                var texto = nombre.Trim();
+
+                query = query.Where(p =>
+                    p.Nombre.Contains(texto) ||
+                    (p.Descripcion != null && p.Descripcion.Contains(texto)));
+            }
+
+            if (!string.IsNullOrWhiteSpace(categoria))
+            {
+                var texto = categoria.Trim();
+
+                query = query.Where(p =>
+                    p.IdCategoriaNavigation.Nombre.Contains(texto));
+            }
+
+            return await Paginacion.PaginarAsync(
+                query
+                    .OrderBy(p => p.Nombre)
+                    .ThenBy(p => p.IdProducto)
+                    .Select(p => new ProductoResponseDTO
+                    {
+                        IdProducto = p.IdProducto,
+                        Nombre = p.Nombre,
+                        Descripcion = p.Descripcion,
+                        CostoCompra = p.CostoCompra,
+                        PrecioVenta = p.PrecioVenta,
+                        Stock = p.Stock,
+                        StockMinimo = p.StockMinimo,
+                        DiasEntregaProveedor = p.DiasEntregaProveedor,
+                        IdCategoria = p.IdCategoria,
+                        NombreCategoria = p.IdCategoriaNavigation.Nombre,
+                        ImageUrl = p.ImageUrl
+                    }),
+                pagina,
+                tamano);
         }
 
         public async Task<ProductoResponseDTO?> GetById(int id)

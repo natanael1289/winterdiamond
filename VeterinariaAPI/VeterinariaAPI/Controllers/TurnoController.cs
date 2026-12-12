@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Turno;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -11,9 +12,9 @@ namespace VeterinariaAPI.Controllers
     [Authorize]
     public class TurnoController : ControllerBase
     {
-        private readonly TurnoService _service;
+        private readonly ITurnoService _service;
 
-        public TurnoController(TurnoService service)
+        public TurnoController(ITurnoService service)
         {
             _service = service;
         }
@@ -24,6 +25,38 @@ namespace VeterinariaAPI.Controllers
         {
             var turnos = await _service.GetAll();
             return Ok(turnos);
+        }
+
+        [HttpGet("buscar")]
+        [Authorize(Roles = "Veterinario, Recepcionista, Administrador")]
+        public async Task<IActionResult> Buscar(
+            [FromQuery] string? nombre = null,
+            [FromQuery] string? estado = null,
+            [FromQuery] string? tipoTurno = null,
+            [FromQuery] DateTime? fecha = null,
+            [FromQuery] int? idVeterinario = null,
+            [FromQuery] int? idMascota = null,
+            [FromQuery] int pagina = 1,
+            [FromQuery] int tamano = 5)
+        {
+            try
+            {
+                var resultado = await _service.BuscarAsync(
+                    nombre,
+                    estado,
+                    tipoTurno,
+                    fecha,
+                    idVeterinario,
+                    idMascota,
+                    pagina,
+                    tamano);
+
+                return Ok(resultado);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpGet("{id}")]

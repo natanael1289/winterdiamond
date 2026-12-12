@@ -1,13 +1,31 @@
 ﻿using VeterinariaAPI.DTOs.Cargo;
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services;
 
-public class CargoService
+public class CargoService : ICargoService
 {
-    private readonly CargoRepository _repository;
-    public CargoService(CargoRepository repository) => _repository = repository;
+    private readonly ICargoRepository _repository;
+    public CargoService(ICargoRepository repository) => _repository = repository;
     public Task<List<CargoResponseDTO>> GetAll() => _repository.GetAll();
+
+    public Task<PaginaResultadoDTO<CargoResponseDTO>> BuscarAsync(
+        string? nombre,
+        bool? activo,
+        int pagina,
+        int tamano)
+    {
+        ValidacionFiltros.Validar(pagina, tamano);
+
+        return _repository.BuscarAsync(
+            nombre?.Trim(),
+            activo,
+            pagina,
+            tamano);
+    }
+
     public Task<CargoResponseDTO?> GetById(int id) => _repository.GetById(id);
 
     public async Task<CargoResponseDTO> Create(CargoCreateDTO dto)

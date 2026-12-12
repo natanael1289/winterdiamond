@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Caching.Memory;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services;
 
@@ -24,7 +25,7 @@ public class ChatLimiteException : Exception
 // - por conversación: N mensajes por minuto por ConversacionId
 // - diario global: CHATBOT_LIMITE_DIARIO mensajes por día (por defecto 500)
 // Se registra como Singleton: los contadores viven en memoria mientras la API está levantada.
-public class ChatLimiteService
+public class ChatLimiteService : IChatLimiteService
 {
     public const int MensajesPorMinutoPorConversacion = 8;
     private const int LimiteDiarioPorDefecto = 500;

@@ -1,11 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
 using VeterinariaAPI.DTOs.Cargo;
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories;
 
-public class CargoRepository
+public class CargoRepository : ICargoRepository
 {
     private readonly VeterinariaContext _context;
     public CargoRepository(VeterinariaContext context) => _context = context;
@@ -21,6 +23,35 @@ public class CargoRepository
         });
 
     public Task<List<CargoResponseDTO>> GetAll() => Consulta().OrderBy(c => c.Nombre).ToListAsync();
+
+    public Task<PaginaResultadoDTO<CargoResponseDTO>> BuscarAsync(
+        string? nombre,
+        bool? activo,
+        int pagina,
+        int tamano)
+    {
+        IQueryable<CargoResponseDTO> query = Consulta();
+
+        if (!string.IsNullOrWhiteSpace(nombre))
+        {
+            var texto = nombre.Trim();
+
+            query = query.Where(c =>
+                c.Nombre.Contains(texto) ||
+                (c.Descripcion != null && c.Descripcion.Contains(texto)));
+        }
+
+        if (activo.HasValue)
+        {
+            query = query.Where(c => c.Activo == activo.Value);
+        }
+
+        return Paginacion.PaginarAsync(
+            query.OrderBy(c => c.Nombre).ThenBy(c => c.IdCargo),
+            pagina,
+            tamano);
+    }
+
     public Task<CargoResponseDTO?> GetById(int id) => Consulta().FirstOrDefaultAsync(c => c.IdCargo == id);
     public Task<bool> Existe(string nombre) => _context.Cargo.AnyAsync(c => c.Nombre == nombre);
 

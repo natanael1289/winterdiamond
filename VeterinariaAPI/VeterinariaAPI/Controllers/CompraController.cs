@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Compra;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -11,9 +12,9 @@ namespace VeterinariaAPI.Controllers
     [Authorize]
     public class CompraController : ControllerBase
     {
-        private readonly CompraService _service;
+        private readonly ICompraService _service;
 
-        public CompraController(CompraService service)
+        public CompraController(ICompraService service)
         {
             _service = service;
         }
@@ -24,6 +25,32 @@ namespace VeterinariaAPI.Controllers
         {
             var compras = await _service.GetAll();
             return Ok(compras);
+        }
+
+        [HttpGet("buscar")]
+        [Authorize(Roles = "Recepcionista, Administrador")]
+        public async Task<IActionResult> Buscar(
+            [FromQuery] string? proveedor = null,
+            [FromQuery] DateTime? fechaDesde = null,
+            [FromQuery] DateTime? fechaHasta = null,
+            [FromQuery] int pagina = 1,
+            [FromQuery] int tamano = 5)
+        {
+            try
+            {
+                var resultado = await _service.BuscarAsync(
+                    proveedor,
+                    fechaDesde,
+                    fechaHasta,
+                    pagina,
+                    tamano);
+
+                return Ok(resultado);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpGet("{id}")]

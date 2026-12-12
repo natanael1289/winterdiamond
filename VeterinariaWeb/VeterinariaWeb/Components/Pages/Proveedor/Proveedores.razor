@@ -1,6 +1,7 @@
 ﻿@page "/admin/proveedores"
 @rendermode InteractiveServer
 @attribute [Authorize(Roles = "Administrador,Recepcionista")]
+@inherits PaginacionPaginaBase
 
 @using Microsoft.AspNetCore.Authorization
 @using VeterinariaWeb.Models.Proveedor
@@ -67,7 +68,7 @@
                     <tbody>
                         @if (ProveedoresFiltrados.Any())
                         {
-                            @foreach (var proveedor in ProveedoresFiltrados)
+                            @foreach (var proveedor in PaginaDe(ProveedoresFiltrados))
                             {
                                 <tr>
                                     <td class="fw-semibold">
@@ -114,8 +115,10 @@
                 </table>
             </div>
 
-            <div class="card-footer text-secondary">
-                Total de proveedores: @ProveedoresFiltrados.Count()
+            <div class="card-footer">
+                <Paginador Total="ProveedoresFiltrados.Count()"
+                           Pagina="Pagina"
+                           PaginaChanged="CambiarPagina" />
             </div>
         </div>
     }

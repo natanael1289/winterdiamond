@@ -1,11 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.DTOs.Empleado;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories;
 
-public class EmpleadoRepository
+public class EmpleadoRepository : IEmpleadoRepository
 {
     private readonly VeterinariaContext _context;
     public EmpleadoRepository(VeterinariaContext context) => _context = context;
@@ -23,6 +25,51 @@ public class EmpleadoRepository
         });
 
     public Task<List<EmpleadoResponseDTO>> GetAll() => Consulta().ToListAsync();
+
+    public Task<PaginaResultadoDTO<EmpleadoResponseDTO>> BuscarAsync(
+        string? nombre,
+        string? cargo,
+        int pagina,
+        int tamano)
+    {
+        IQueryable<Empleado> query = _context.Empleado.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(nombre))
+        {
+            var texto = nombre.Trim();
+
+            query = query.Where(e =>
+                e.Nombre.Contains(texto) ||
+                e.Apellido.Contains(texto) ||
+                (e.Documento != null && e.Documento.Contains(texto)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(cargo))
+        {
+            var texto = cargo.Trim();
+
+            query = query.Where(e => e.Cargo == texto);
+        }
+
+        return Paginacion.PaginarAsync(
+            query
+                .OrderBy(e => e.Apellido)
+                .ThenBy(e => e.Nombre)
+                .ThenBy(e => e.IdEmpleado)
+                .Select(e => new EmpleadoResponseDTO
+                {
+                    IdEmpleado = e.IdEmpleado,
+                    Nombre = e.Nombre,
+                    Apellido = e.Apellido,
+                    Documento = e.Documento,
+                    Telefono = e.Telefono,
+                    Mail = e.Mail,
+                    Cargo = e.Cargo
+                }),
+            pagina,
+            tamano);
+    }
+
     public Task<EmpleadoResponseDTO?> GetById(int id) => Consulta().FirstOrDefaultAsync(e => e.IdEmpleado == id);
 
     private async Task<string> CargoActivo(string nombre)

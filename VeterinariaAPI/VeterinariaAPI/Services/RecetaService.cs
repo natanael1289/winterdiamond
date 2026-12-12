@@ -1,14 +1,16 @@
 ﻿
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.DTOs.Receta;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services;
 
-public class RecetaService
+public class RecetaService : IRecetaService
 {
-    private readonly RecetaRepository _repository;
+    private readonly IRecetaRepository _repository;
 
-    public RecetaService(RecetaRepository repository)
+    public RecetaService(IRecetaRepository repository)
     {
         _repository = repository;
     }
@@ -16,6 +18,25 @@ public class RecetaService
     public List<RecetaResponseDTO> GetAll()
     {
         return _repository.GetAll();
+    }
+
+    public async Task<PaginaResultadoDTO<RecetaResponseDTO>> BuscarAsync(
+        string? nombre,
+        int? idConsulta,
+        DateTime? fechaDesde,
+        DateTime? fechaHasta,
+        int pagina,
+        int tamano)
+    {
+        ValidacionFiltros.Validar(pagina, tamano);
+
+        return await _repository.BuscarAsync(
+            nombre?.Trim(),
+            idConsulta,
+            fechaDesde,
+            fechaHasta,
+            pagina,
+            tamano);
     }
 
     public RecetaResponseDTO? GetById(int id)

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using VeterinariaAPI.DTOs.Usuario;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -12,9 +13,9 @@ namespace VeterinariaAPI.Controllers
     [Authorize]
     public class UsuarioController : ControllerBase
     {
-        private readonly UsuarioService _service;
+        private readonly IUsuarioService _service;
 
-        public UsuarioController(UsuarioService service)
+        public UsuarioController(IUsuarioService service)
         {
             _service = service;
         }

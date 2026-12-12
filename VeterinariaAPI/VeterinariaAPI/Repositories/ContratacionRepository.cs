@@ -2,10 +2,11 @@
 using VeterinariaAPI.Data;
 using VeterinariaAPI.DTOs.Contratacion;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories
 {
-    public class ContratacionRepository
+    public class ContratacionRepository : IContratacionRepository
     {
         private readonly VeterinariaContext _context;
 

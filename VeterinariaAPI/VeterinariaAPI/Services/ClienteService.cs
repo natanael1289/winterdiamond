@@ -1,13 +1,15 @@
 ﻿using VeterinariaAPI.DTOs.Cliente;
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services
 {
-    public class ClienteService
+    public class ClienteService : IClienteService
     {
-        private readonly ClienteRepository _repository;
+        private readonly IClienteRepository _repository;
 
-        public ClienteService(ClienteRepository repository)
+        public ClienteService(IClienteRepository repository)
         {
             _repository = repository;
         }
@@ -15,6 +17,25 @@ namespace VeterinariaAPI.Services
         public async Task<List<ClienteResponseDTO>> GetAll()
         {
             return await _repository.GetAll();
+        }
+
+        public async Task<PaginaResultadoDTO<ClienteResponseDTO>> BuscarAsync(
+            string? nombre,
+            string? documento,
+            string? telefono,
+            string? mail,
+            int pagina,
+            int tamano)
+        {
+            ValidacionFiltros.Validar(pagina, tamano);
+
+            return await _repository.BuscarAsync(
+                nombre?.Trim(),
+                documento?.Trim(),
+                telefono?.Trim(),
+                mail?.Trim(),
+                pagina,
+                tamano);
         }
 
         public async Task<ClienteResponseDTO?> GetById(int id)

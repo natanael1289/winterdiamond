@@ -6,6 +6,7 @@ using System.Security.Claims;
 using VeterinariaAPI.DTOs.Carrito;
 using VeterinariaAPI.DTOs.DetalleCarrito;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -14,12 +15,12 @@ namespace VeterinariaAPI.Controllers
     [Authorize]
     public class CarritoController : ControllerBase
     {
-        private readonly CarritoService _service;
-        private readonly DetalleCarritoService _detalleService;
+        private readonly ICarritoService _service;
+        private readonly IDetalleCarritoService _detalleService;
 
         public CarritoController(
-            CarritoService service,
-            DetalleCarritoService detalleService)
+            ICarritoService service,
+            IDetalleCarritoService detalleService)
         {
             _service = service;
             _detalleService = detalleService;

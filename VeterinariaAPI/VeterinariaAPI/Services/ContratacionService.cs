@@ -1,13 +1,14 @@
 ﻿using VeterinariaAPI.DTOs.Contratacion;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services
 {
-    public class ContratacionService
+    public class ContratacionService : IContratacionService
     {
-        private readonly ContratacionRepository _repository;
+        private readonly IContratacionRepository _repository;
 
-        public ContratacionService(ContratacionRepository repository)
+        public ContratacionService(IContratacionRepository repository)
         {
             _repository = repository;
         }

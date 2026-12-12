@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using VeterinariaAPI.DTOs.ServicioMascota;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers;
 
@@ -12,12 +13,12 @@ namespace VeterinariaAPI.Controllers;
 [Route("api/[controller]")]
 public class ServicioMascotaController : ControllerBase
 {
-    private readonly ServicioMascotaService _service;
-    private readonly ClienteService _clienteService;
+    private readonly IServicioMascotaService _service;
+    private readonly IClienteService _clienteService;
 
     public ServicioMascotaController(
-        ServicioMascotaService service,
-        ClienteService clienteService)
+        IServicioMascotaService service,
+        IClienteService clienteService)
     {
         _service = service;
         _clienteService = clienteService;
@@ -27,6 +28,37 @@ public class ServicioMascotaController : ControllerBase
     public ActionResult<List<ServicioMascotaResponseDTO>> GetAll()
     {
         return Ok(_service.GetAll());
+    }
+
+    [HttpGet("buscar")]
+    public async Task<IActionResult> Buscar(
+        [FromQuery] string? nombre = null,
+        [FromQuery] int? idMascota = null,
+        [FromQuery] int? idServicio = null,
+        [FromQuery] int? idEmpleado = null,
+        [FromQuery] DateTime? fechaDesde = null,
+        [FromQuery] DateTime? fechaHasta = null,
+        [FromQuery] int pagina = 1,
+        [FromQuery] int tamano = 5)
+    {
+        try
+        {
+            var resultado = await _service.BuscarAsync(
+                nombre,
+                idMascota,
+                idServicio,
+                idEmpleado,
+                fechaDesde,
+                fechaHasta,
+                pagina,
+                tamano);
+
+            return Ok(resultado);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
 
     [HttpGet("mis-servicios")]

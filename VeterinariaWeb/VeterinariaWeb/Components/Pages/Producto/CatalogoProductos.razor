@@ -1,5 +1,6 @@
 ﻿@page "/productos"
 @rendermode InteractiveServer
+@inherits PaginacionPaginaBase
 
 @layout Layout.PublicLayout
 
@@ -89,7 +90,7 @@
     else
     {
         <div class="row g-4 justify-content-center">
-            @foreach (var producto in productos)
+            @foreach (var producto in PaginaDe(productos))
             {
                 <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
                     <div class="card h-100 shadow-sm catalogo-producto">
@@ -193,6 +194,10 @@
                 </div>
             }
         </div>
+
+        <Paginador Total="productos.Count"
+                   Pagina="Pagina"
+                   PaginaChanged="CambiarPagina" />
     }
 
 </div>

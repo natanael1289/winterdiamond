@@ -3,10 +3,11 @@ using System.Linq.Expressions;
 using VeterinariaAPI.Data;
 using VeterinariaAPI.DTOs.Favorito;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories
 {
-    public class FavoritoRepository
+    public class FavoritoRepository : IFavoritoRepository
     {
         private readonly VeterinariaContext _context;
 

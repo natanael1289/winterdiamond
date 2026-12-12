@@ -1,12 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.DTOs.Mascota;
 using VeterinariaAPI.Models;
-
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories
 {
-    public class MascotaRepository
+    public class MascotaRepository : IMascotaRepository
     {
         private readonly VeterinariaContext _context;
 
@@ -37,6 +38,67 @@ namespace VeterinariaAPI.Repositories
                 })
                 .ToListAsync();
         }
+        public async Task<PaginaResultadoDTO<MascotaResponseDTO>> BuscarAsync(
+            string? nombre,
+            string? especie,
+            string? raza,
+            int? idCliente,
+            int pagina,
+            int tamano)
+        {
+            IQueryable<Mascota> query = _context.Mascota.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(nombre))
+            {
+                var texto = nombre.Trim();
+
+                query = query.Where(m => m.Nombre.Contains(texto));
+            }
+
+            if (!string.IsNullOrWhiteSpace(especie))
+            {
+                var texto = especie.Trim();
+
+                query = query.Where(m => m.Especie.Contains(texto));
+            }
+
+            if (!string.IsNullOrWhiteSpace(raza))
+            {
+                var texto = raza.Trim();
+
+                query = query.Where(m =>
+                    m.Raza != null && m.Raza.Contains(texto));
+            }
+
+            if (idCliente.HasValue)
+            {
+                query = query.Where(m => m.IdCliente == idCliente.Value);
+            }
+
+            return await Paginacion.PaginarAsync(
+                query
+                    .OrderBy(m => m.Nombre)
+                    .ThenBy(m => m.IdMascota)
+                    .Select(m => new MascotaResponseDTO
+                    {
+                        IdMascota = m.IdMascota,
+                        Nombre = m.Nombre,
+                        Especie = m.Especie,
+                        Raza = m.Raza,
+                        Sexo = m.Sexo,
+                        FechaNacimiento = m.FechaNacimiento,
+                        Peso = m.Peso,
+                        Observaciones = m.Observaciones,
+                        IdCliente = m.IdCliente,
+                        NombreCliente = m.IdClienteNavigation.Nombre + " " +
+                            m.IdClienteNavigation.Apellido,
+                        ImageUrl = m.ImageUrl,
+                        ImageKey = m.ImageKey
+                    }),
+                pagina,
+                tamano);
+        }
+
         public async Task<List<MascotaResponseDTO>> GetByCliente(int idCliente)
         {
             return await _context.Mascota

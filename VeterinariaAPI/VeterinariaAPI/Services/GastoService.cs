@@ -1,14 +1,16 @@
 ﻿
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.DTOs.Gasto;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services;
 
-public class GastoService
+public class GastoService : IGastoService
 {
-    private readonly GastoRepository _repository;
+    private readonly IGastoRepository _repository;
 
-    public GastoService(GastoRepository repository)
+    public GastoService(IGastoRepository repository)
     {
         _repository = repository;
     }
@@ -16,6 +18,25 @@ public class GastoService
     public List<GastoResponseDTO> GetAll()
     {
         return _repository.GetAll();
+    }
+
+    public async Task<PaginaResultadoDTO<GastoResponseDTO>> BuscarAsync(
+        string? concepto,
+        string? tipoGasto,
+        DateTime? fechaDesde,
+        DateTime? fechaHasta,
+        int pagina,
+        int tamano)
+    {
+        ValidacionFiltros.Validar(pagina, tamano);
+
+        return await _repository.BuscarAsync(
+            concepto?.Trim(),
+            tipoGasto?.Trim(),
+            fechaDesde,
+            fechaHasta,
+            pagina,
+            tamano);
     }
 
     public GastoResponseDTO? GetById(int id)

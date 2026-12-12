@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.DetalleCarrito;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -12,9 +13,9 @@ namespace VeterinariaAPI.Controllers
     [Authorize]
     public class DetalleCarritoController : ControllerBase
     {
-        private readonly DetalleCarritoService _service;
+        private readonly IDetalleCarritoService _service;
 
-        public DetalleCarritoController(DetalleCarritoService service)
+        public DetalleCarritoController(IDetalleCarritoService service)
         {
             _service = service;
         }

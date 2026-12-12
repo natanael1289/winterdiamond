@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Cargo;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers;
 
@@ -11,10 +12,32 @@ namespace VeterinariaAPI.Controllers;
 [Authorize(Roles = "Administrador")]
 public class CargoController : ControllerBase
 {
-    private readonly CargoService _service;
-    public CargoController(CargoService service) => _service = service;
+    private readonly ICargoService _service;
+    public CargoController(ICargoService service) => _service = service;
     [HttpGet]
     public async Task<IActionResult> GetAll() => Ok(await _service.GetAll());
+    [HttpGet("buscar")]
+    public async Task<IActionResult> Buscar(
+        [FromQuery] string? nombre = null,
+        [FromQuery] bool? activo = null,
+        [FromQuery] int pagina = 1,
+        [FromQuery] int tamano = 5)
+    {
+        try
+        {
+            var resultado = await _service.BuscarAsync(
+                nombre,
+                activo,
+                pagina,
+                tamano);
+
+            return Ok(resultado);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {

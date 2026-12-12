@@ -1,6 +1,7 @@
 ﻿@page "/admin/turnos"
 @rendermode InteractiveServer
 @attribute [Authorize(Roles = "Veterinario,Recepcionista,Administrador")]
+@inherits PaginacionPaginaBase
 
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
@@ -160,7 +161,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var turno in TurnosFiltrados)
+                        @foreach (var turno in PaginaDe(TurnosFiltrados))
                         {
                             <tr>
                                 <td>
@@ -232,6 +233,12 @@
                         }
                     </tbody>
                 </table>
+            </div>
+
+            <div class="card-footer">
+                <Paginador Total="TurnosFiltrados.Count"
+                           Pagina="Pagina"
+                           PaginaChanged="CambiarPagina" />
             </div>
         }
     </div>

@@ -1,11 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.DTOs.Consulta;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories
 {
-    public class ConsultaRepository
+    public class ConsultaRepository : IConsultaRepository
     {
         private readonly VeterinariaContext _context;
 
@@ -32,6 +34,78 @@ namespace VeterinariaAPI.Repositories
                     IdTurno = c.IdTurno
                 })
                 .ToListAsync();
+        }
+
+        public async Task<PaginaResultadoDTO<ConsultaResponseDTO>> BuscarAsync(
+            string? nombre,
+            int? idTipoConsulta,
+            DateTime? fecha,
+            int? idVeterinario,
+            int? idMascota,
+            int pagina,
+            int tamano)
+        {
+            IQueryable<Consulta> query = _context.Consulta.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(nombre))
+            {
+                var texto = nombre.Trim();
+
+                query = query.Where(c =>
+                    c.IdMascotaNavigation.Nombre.Contains(texto) ||
+                    (c.IdMascotaNavigation.IdClienteNavigation.Nombre + " " +
+                        c.IdMascotaNavigation.IdClienteNavigation.Apellido)
+                        .Contains(texto) ||
+                    (c.IdVeterinarioNavigation.IdEmpleadoNavigation.Nombre + " " +
+                        c.IdVeterinarioNavigation.IdEmpleadoNavigation.Apellido)
+                        .Contains(texto));
+            }
+
+            if (idTipoConsulta.HasValue)
+            {
+                query = query.Where(c =>
+                    c.IdTipoConsulta == idTipoConsulta.Value);
+            }
+
+            if (fecha.HasValue)
+            {
+                var desde = fecha.Value.Date;
+                var hasta = desde.AddDays(1);
+
+                query = query.Where(c => c.Fecha >= desde && c.Fecha < hasta);
+            }
+
+            if (idVeterinario.HasValue)
+            {
+                query = query.Where(c =>
+                    c.IdVeterinario == idVeterinario.Value);
+            }
+
+            if (idMascota.HasValue)
+            {
+                query = query.Where(c => c.IdMascota == idMascota.Value);
+            }
+
+            return await Paginacion.PaginarAsync(
+                query
+                    .OrderByDescending(c => c.Fecha)
+                    .ThenByDescending(c => c.IdConsulta)
+                    .Select(c => new ConsultaResponseDTO
+                    {
+                        IdConsulta = c.IdConsulta,
+                        Fecha = c.Fecha,
+                        Motivo = c.Motivo,
+                        Diagnostico = c.Diagnostico,
+                        Tratamiento = c.Tratamiento,
+                        Observaciones = c.Observaciones,
+                        Precio = c.Precio,
+                        IdMascota = c.IdMascota,
+                        IdVeterinario = c.IdVeterinario,
+                        IdTipoConsulta = c.IdTipoConsulta,
+                        IdTurno = c.IdTurno
+                    }),
+                pagina,
+                tamano);
         }
 
         public async Task<ConsultaResponseDTO?> GetById(int id)

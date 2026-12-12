@@ -1,6 +1,7 @@
 ﻿@page "/admin/clientes"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @attribute [Authorize(Roles = "Recepcionista, Empleado, Administrador")]
+@inherits PaginacionPaginaBase
 @using VeterinariaWeb.Models.Cliente
 @using VeterinariaWeb.Services
 @using Microsoft.AspNetCore.Components.Authorization
@@ -74,8 +75,7 @@ else
                         <th>Cliente</th>
                         <th>Documento</th>
                         <th>Teléfono</th>
-                        <th>Correo</th>
-                        <th>Puntos</th>
+                        <th>Correo</th>                        
                         <AuthorizeView Roles="Administrador">
                             <th>Cuenta web</th>
                         </AuthorizeView>
@@ -93,7 +93,7 @@ else
                     }
                     else
                     {
-                        @foreach (var cliente in ClientesFiltrados)
+                        @foreach (var cliente in PaginaDe(ClientesFiltrados))
                         {
                             <tr @key="cliente.IdCliente">
                                 <td>
@@ -106,12 +106,7 @@ else
                                 </td>
                                 <td>@(cliente.Documento ?? "—")</td>
                                 <td>@cliente.Telefono</td>
-                                <td>@(cliente.Mail ?? "—")</td>
-                                <td>
-                                    <span class="vet-points">
-                                        ♡ @cliente.Puntos
-                                    </span>
-                                </td>
+                                <td>@(cliente.Mail ?? "—")</td>                                
                                 <AuthorizeView Roles="Administrador">
                                     <td>
                                         @if (!usuariosCargados)
@@ -157,6 +152,12 @@ else
                     }
                 </tbody>
             </table>
+        </div>
+
+        <div class="px-3 pb-3">
+            <Paginador Total="ClientesFiltrados.Count()"
+                       Pagina="Pagina"
+                       PaginaChanged="CambiarPagina" />
         </div>
     </div>
 }

@@ -1,12 +1,14 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.DTOs.Venta;
 using VeterinariaAPI.Models;
 using System.Data;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories
 {
-    public class VentaRepository
+    public class VentaRepository : IVentaRepository
     {
         private readonly VeterinariaContext _context;
 
@@ -30,6 +32,58 @@ namespace VeterinariaAPI.Repositories
                             + v.IdClienteNavigation.Apellido
                 })
                 .ToListAsync();
+        }
+
+        public async Task<PaginaResultadoDTO<VentaResponseDTO>> BuscarAsync(
+            string? cliente,
+            DateTime? fechaDesde,
+            DateTime? fechaHasta,
+            int pagina,
+            int tamano)
+        {
+            IQueryable<Venta> query = _context.Venta.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(cliente))
+            {
+                var texto = cliente.Trim();
+
+                query = query.Where(v =>
+                    v.IdClienteNavigation != null &&
+                    (v.IdClienteNavigation.Nombre + " " +
+                        v.IdClienteNavigation.Apellido).Contains(texto));
+            }
+
+            if (fechaDesde.HasValue)
+            {
+                var desde = fechaDesde.Value.Date;
+
+                query = query.Where(v => v.Fecha >= desde);
+            }
+
+            if (fechaHasta.HasValue)
+            {
+                var hasta = fechaHasta.Value.Date.AddDays(1);
+
+                query = query.Where(v => v.Fecha < hasta);
+            }
+
+            return await Paginacion.PaginarAsync(
+                query
+                    .OrderByDescending(v => v.Fecha)
+                    .ThenByDescending(v => v.IdVenta)
+                    .Select(v => new VentaResponseDTO
+                    {
+                        IdVenta = v.IdVenta,
+                        Fecha = v.Fecha,
+                        Total = v.Total,
+                        IdCliente = v.IdCliente,
+                        NombreCliente = v.IdClienteNavigation == null
+                            ? null
+                            : v.IdClienteNavigation.Nombre + " " +
+                                v.IdClienteNavigation.Apellido
+                    }),
+                pagina,
+                tamano);
         }
 
         public async Task<VentaResponseDTO?> GetById(int id)

@@ -3,10 +3,11 @@ using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
 using VeterinariaAPI.DTOs.DetalleCarrito;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories
 {
-    public class DetalleCarritoRepository
+    public class DetalleCarritoRepository : IDetalleCarritoRepository
     {
         private readonly VeterinariaContext _context;
 

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.Contratacion;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -11,9 +12,9 @@ namespace VeterinariaAPI.Controllers
     [Authorize(Roles = "Administrador")]
     public class ContratacionController : ControllerBase
     {
-        private readonly ContratacionService _service;
+        private readonly IContratacionService _service;
 
-        public ContratacionController(ContratacionService service)
+        public ContratacionController(IContratacionService service)
         {
             _service = service;
         }

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.CategoriaProducto;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -11,10 +12,10 @@ namespace VeterinariaAPI.Controllers
     [Authorize]
     public class CategoriaProductoController : ControllerBase
     {
-        private readonly CategoriaProductoService _service;
+        private readonly ICategoriaProductoService _service;
 
         public CategoriaProductoController(
-            CategoriaProductoService service)
+            ICategoriaProductoService service)
         {
             _service = service;
         }

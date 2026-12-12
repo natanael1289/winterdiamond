@@ -1,13 +1,14 @@
 ﻿using VeterinariaAPI.DTOs.DetalleCompra;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services
 {
-    public class DetalleCompraService
+    public class DetalleCompraService : IDetalleCompraService
     {
-        private readonly DetalleCompraRepository _repository;
+        private readonly IDetalleCompraRepository _repository;
 
-        public DetalleCompraService(DetalleCompraRepository repository)
+        public DetalleCompraService(IDetalleCompraRepository repository)
         {
             _repository = repository;
         }

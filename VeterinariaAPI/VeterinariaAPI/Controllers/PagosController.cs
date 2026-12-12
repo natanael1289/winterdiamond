@@ -4,6 +4,7 @@ using System.Security.Claims;
 using System.Text.Json;
 using VeterinariaAPI.DTOs.Pago;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -11,13 +12,13 @@ namespace VeterinariaAPI.Controllers
     [Route("api/[controller]")]
     public class PagosController : ControllerBase
     {
-        private readonly PagoService _service;
-        private readonly MercadoPagoService _mercadoPago;
+        private readonly IPagoService _service;
+        private readonly IMercadoPagoService _mercadoPago;
         private readonly ILogger<PagosController> _logger;
 
         public PagosController(
-            PagoService service,
-            MercadoPagoService mercadoPago,
+            IPagoService service,
+            IMercadoPagoService mercadoPago,
             ILogger<PagosController> logger)
         {
             _service = service;

@@ -1,0 +1,120 @@
+@if (Total > 0)
+{
+    var paginaActual = Math.Clamp(Pagina, 1, TotalPaginas);
+    var desde = ((paginaActual - 1) * TamanoPagina) + 1;
+    var hasta = Math.Min(paginaActual * TamanoPagina, Total);
+    var inicio = Math.Max(1, paginaActual - 2);
+    var fin = Math.Min(TotalPaginas, inicio + 4);
+    inicio = Math.Max(1, fin - 4);
+
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-3">
+        <small class="text-secondary">
+            Mostrando @desde–@hasta de @Total
+        </small>
+
+        <nav aria-label="Paginación de resultados">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(paginaActual <= 1 ? "disabled" : null)">
+                    <button type="button"
+                            class="page-link"
+                            disabled="@(paginaActual <= 1)"
+                            @onclick="() => IrA(paginaActual - 1)">
+                        Anterior
+                    </button>
+                </li>
+
+                @if (inicio > 1)
+                {
+                    <li class="page-item">
+                        <button type="button" class="page-link" @onclick="() => IrA(1)">1</button>
+                    </li>
+
+                    @if (inicio > 2)
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">…</span>
+                        </li>
+                    }
+                }
+
+                @for (var numero = inicio; numero <= fin; numero++)
+                {
+                    var paginaNumero = numero;
+
+                    <li class="page-item @(paginaNumero == paginaActual ? "active" : null)">
+                        <button type="button"
+                                class="page-link"
+                                @onclick="() => IrA(paginaNumero)">
+                            @paginaNumero
+                        </button>
+                    </li>
+                }
+
+                @if (fin < TotalPaginas)
+                {
+                    @if (fin < TotalPaginas - 1)
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">…</span>
+                        </li>
+                    }
+
+                    <li class="page-item">
+                        <button type="button" class="page-link" @onclick="() => IrA(TotalPaginas)">
+                            @TotalPaginas
+                        </button>
+                    </li>
+                }
+
+                <li class="page-item @(paginaActual >= TotalPaginas ? "disabled" : null)">
+                    <button type="button"
+                            class="page-link"
+                            disabled="@(paginaActual >= TotalPaginas)"
+                            @onclick="() => IrA(paginaActual + 1)">
+                        Siguiente
+                    </button>
+                </li>
+            </ul>
+        </nav>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int Total { get; set; }
+
+    [Parameter]
+    public int Pagina { get; set; } = 1;
+
+    [Parameter]
+    public int TamanoPagina { get; set; } = 10;
+
+    [Parameter]
+    public EventCallback<int> PaginaChanged { get; set; }
+
+    private int TotalPaginas =>
+        Math.Max(1, (int)Math.Ceiling(Total / (double)Math.Max(1, TamanoPagina)));
+
+    protected override void OnParametersSet()
+    {
+        if (Total <= 0)
+            return;
+
+        var paginaValida = Math.Clamp(Pagina, 1, TotalPaginas);
+
+        if (paginaValida != Pagina)
+        {
+            _ = PaginaChanged.InvokeAsync(paginaValida);
+        }
+    }
+
+    private Task IrA(int pagina)
+    {
+        var paginaValida = Math.Clamp(pagina, 1, TotalPaginas);
+
+        if (paginaValida == Pagina)
+            return Task.CompletedTask;
+
+        return PaginaChanged.InvokeAsync(paginaValida);
+    }
+}

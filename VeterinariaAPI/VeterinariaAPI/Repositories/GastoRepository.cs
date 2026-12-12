@@ -1,11 +1,14 @@
 ﻿
+using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.DTOs.Gasto;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories;
 
-public class GastoRepository
+public class GastoRepository : IGastoRepository
 {
     private readonly VeterinariaContext _context;
 
@@ -26,6 +29,60 @@ public class GastoRepository
                 TipoGasto = g.TipoGasto
             })
             .ToList();
+    }
+
+    public async Task<PaginaResultadoDTO<GastoResponseDTO>> BuscarAsync(
+        string? concepto,
+        string? tipoGasto,
+        DateTime? fechaDesde,
+        DateTime? fechaHasta,
+        int pagina,
+        int tamano)
+    {
+        IQueryable<Gasto> query = _context.Gasto.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(concepto))
+        {
+            var texto = concepto.Trim();
+
+            query = query.Where(g => g.Concepto.Contains(texto));
+        }
+
+        if (!string.IsNullOrWhiteSpace(tipoGasto))
+        {
+            var texto = tipoGasto.Trim();
+
+            query = query.Where(g => g.TipoGasto == texto);
+        }
+
+        if (fechaDesde.HasValue)
+        {
+            var desde = fechaDesde.Value.Date;
+
+            query = query.Where(g => g.Fecha >= desde);
+        }
+
+        if (fechaHasta.HasValue)
+        {
+            var hasta = fechaHasta.Value.Date.AddDays(1);
+
+            query = query.Where(g => g.Fecha < hasta);
+        }
+
+        return await Paginacion.PaginarAsync(
+            query
+                .OrderByDescending(g => g.Fecha)
+                .ThenByDescending(g => g.IdGasto)
+                .Select(g => new GastoResponseDTO
+                {
+                    IdGasto = g.IdGasto,
+                    Fecha = g.Fecha,
+                    Concepto = g.Concepto,
+                    Importe = g.Importe,
+                    TipoGasto = g.TipoGasto
+                }),
+            pagina,
+            tamano);
     }
 
     public GastoResponseDTO? GetById(int id)

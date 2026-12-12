@@ -4,10 +4,11 @@ using System.Linq.Expressions;
 using VeterinariaAPI.Data;
 using VeterinariaAPI.DTOs.Resena;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories;
 
-public class ResenaRepository
+public class ResenaRepository : IResenaRepository
 {
     private readonly VeterinariaContext _context;
 

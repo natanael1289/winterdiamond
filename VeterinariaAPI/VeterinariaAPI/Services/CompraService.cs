@@ -1,13 +1,15 @@
-﻿using VeterinariaAPI.DTOs.Compra;
+﻿using VeterinariaAPI.DTOs.Comun;
+using VeterinariaAPI.DTOs.Compra;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services
 {
-    public class CompraService
+    public class CompraService : ICompraService
     {
-        private readonly CompraRepository _repository;
+        private readonly ICompraRepository _repository;
 
-        public CompraService(CompraRepository repository)
+        public CompraService(ICompraRepository repository)
         {
             _repository = repository;
         }
@@ -15,6 +17,23 @@ namespace VeterinariaAPI.Services
         public async Task<List<CompraResponseDTO>> GetAll()
         {
             return await _repository.GetAll();
+        }
+
+        public async Task<PaginaResultadoDTO<CompraResponseDTO>> BuscarAsync(
+            string? proveedor,
+            DateTime? fechaDesde,
+            DateTime? fechaHasta,
+            int pagina,
+            int tamano)
+        {
+            ValidacionFiltros.Validar(pagina, tamano);
+
+            return await _repository.BuscarAsync(
+                proveedor?.Trim(),
+                fechaDesde,
+                fechaHasta,
+                pagina,
+                tamano);
         }
 
         public async Task<CompraResponseDTO?> GetById(int id)

@@ -1,13 +1,14 @@
 ﻿using VeterinariaAPI.DTOs.TipoConsulta;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services
 {
-    public class TipoConsultaService
+    public class TipoConsultaService : ITipoConsultaService
     {
-        private readonly TipoConsultaRepository _repository;
+        private readonly ITipoConsultaRepository _repository;
 
-        public TipoConsultaService(TipoConsultaRepository repository)
+        public TipoConsultaService(ITipoConsultaRepository repository)
         {
             _repository = repository;
         }

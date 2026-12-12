@@ -1,14 +1,15 @@
 ﻿using VeterinariaAPI.DTOs.CategoriaProducto;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services
 {
-    public class CategoriaProductoService
+    public class CategoriaProductoService : ICategoriaProductoService
     {
-        private readonly CategoriaProductoRepository _repository;
+        private readonly ICategoriaProductoRepository _repository;
 
         public CategoriaProductoService(
-            CategoriaProductoRepository repository)
+            ICategoriaProductoRepository repository)
         {
             _repository = repository;
         }

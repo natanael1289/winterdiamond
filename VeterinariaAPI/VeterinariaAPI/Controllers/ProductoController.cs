@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.IO;
 using VeterinariaAPI.DTOs.Producto;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -11,12 +12,12 @@ namespace VeterinariaAPI.Controllers
     [Route("api/[controller]")]
     public class ProductoController : ControllerBase
     {
-        private readonly ProductoService _service;
-        private readonly UploadthingService _uploadthingService;
+        private readonly IProductoService _service;
+        private readonly IUploadthingService _uploadthingService;
 
         public ProductoController(
-            ProductoService service,
-            UploadthingService uploadthingService)
+            IProductoService service,
+            IUploadthingService uploadthingService)
         {
             _service = service;
             _uploadthingService = uploadthingService;
@@ -30,6 +31,30 @@ namespace VeterinariaAPI.Controllers
             var productos = await _service.GetAll();
 
             return Ok(productos);
+        }
+
+        [HttpGet("buscar")]
+        [Authorize(Roles = "Recepcionista, Veterinario, Administrador")]
+        public async Task<IActionResult> Buscar(
+            [FromQuery] string? nombre = null,
+            [FromQuery] string? categoria = null,
+            [FromQuery] int pagina = 1,
+            [FromQuery] int tamano = 5)
+        {
+            try
+            {
+                var resultado = await _service.BuscarAsync(
+                    nombre,
+                    categoria,
+                    pagina,
+                    tamano);
+
+                return Ok(resultado);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpGet("{id:int}")]

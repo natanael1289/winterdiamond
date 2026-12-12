@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.DTOs.TipoConsulta;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers
 {
@@ -11,9 +12,9 @@ namespace VeterinariaAPI.Controllers
     [Authorize]
     public class TipoConsultaController : ControllerBase
     {
-        private readonly TipoConsultaService _service;
+        private readonly ITipoConsultaService _service;
 
-        public TipoConsultaController(TipoConsultaService service)
+        public TipoConsultaController(ITipoConsultaService service)
         {
             _service = service;
         }

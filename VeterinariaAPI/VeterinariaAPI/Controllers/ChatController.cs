@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using VeterinariaAPI.DTOs.Chat;
 using VeterinariaAPI.Services;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Controllers;
 
@@ -12,10 +13,10 @@ namespace VeterinariaAPI.Controllers;
 [EnableRateLimiting("chat")]
 public class ChatController : ControllerBase
 {
-    private readonly ChatService _service;
+    private readonly IChatService _service;
     private readonly ILogger<ChatController> _logger;
 
-    public ChatController(ChatService service, ILogger<ChatController> logger)
+    public ChatController(IChatService service, ILogger<ChatController> logger)
     {
         _service = service;
         _logger = logger;

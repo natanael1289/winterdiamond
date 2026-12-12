@@ -1,12 +1,14 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.DTOs.Vacunacion;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories
 {
-    public class VacunacionRepository
+    public class VacunacionRepository : IVacunacionRepository
     {
         private readonly VeterinariaContext _context;
 
@@ -34,6 +36,71 @@ namespace VeterinariaAPI.Repositories
                     NombreVacuna = v.IdVacunaNavigation.Nombre
                 })
                 .ToListAsync();
+        }
+
+        public async Task<PaginaResultadoDTO<VacunacionResponseDTO>> BuscarAsync(
+            string? nombre,
+            int? idMascota,
+            int? idVacuna,
+            DateTime? fechaDesde,
+            DateTime? fechaHasta,
+            int pagina,
+            int tamano)
+        {
+            IQueryable<Vacunacion> query = _context.Vacunacion.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(nombre))
+            {
+                var texto = nombre.Trim();
+
+                query = query.Where(v =>
+                    v.IdMascotaNavigation.Nombre.Contains(texto) ||
+                    v.IdVacunaNavigation.Nombre.Contains(texto));
+            }
+
+            if (idMascota.HasValue)
+            {
+                query = query.Where(v => v.IdMascota == idMascota.Value);
+            }
+
+            if (idVacuna.HasValue)
+            {
+                query = query.Where(v => v.IdVacuna == idVacuna.Value);
+            }
+
+            if (fechaDesde.HasValue)
+            {
+                var desde = fechaDesde.Value.Date;
+
+                query = query.Where(v => v.Fecha >= desde);
+            }
+
+            if (fechaHasta.HasValue)
+            {
+                var hasta = fechaHasta.Value.Date.AddDays(1);
+
+                query = query.Where(v => v.Fecha < hasta);
+            }
+
+            return await Paginacion.PaginarAsync(
+                query
+                    .OrderByDescending(v => v.Fecha)
+                    .ThenByDescending(v => v.IdVacunacion)
+                    .Select(v => new VacunacionResponseDTO
+                    {
+                        IdVacunacion = v.IdVacunacion,
+                        Fecha = v.Fecha,
+                        ProximaFecha = v.ProximaFecha,
+                        Precio = v.Precio,
+                        Observaciones = v.Observaciones,
+                        IdMascota = v.IdMascota,
+                        NombreMascota = v.IdMascotaNavigation.Nombre,
+                        EspecieMascota = v.IdMascotaNavigation.Especie,
+                        IdVacuna = v.IdVacuna,
+                        NombreVacuna = v.IdVacunaNavigation.Nombre
+                    }),
+                pagina,
+                tamano);
         }
 
         public async Task<VacunacionResponseDTO?> GetById(int id)

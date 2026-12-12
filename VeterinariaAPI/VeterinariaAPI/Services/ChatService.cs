@@ -9,12 +9,13 @@ using VeterinariaAPI.Data;
 using VeterinariaAPI.DTOs.Chat;
 using VeterinariaAPI.Models;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services;
 
 // Asistente virtual de la clínica usando Gemini de Google AI Studio
 // (endpoint compatible con OpenAI). La API key se lee de GEMINI_API_KEY (archivo .env), nunca del código.
-public class ChatService
+public class ChatService : IChatService
 {
     private const string UrlGemini = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
     private const string ModeloPorDefecto = "gemini-3.5-flash";
@@ -29,8 +30,8 @@ public class ChatService
     private readonly IConfiguration _config;
     private readonly IMemoryCache _cache;
     private readonly VeterinariaContext _context;
-    private readonly ChatRepository _repository;
-    private readonly ChatLimiteService _limites;
+    private readonly IChatRepository _repository;
+    private readonly IChatLimiteService _limites;
     private readonly ILogger<ChatService> _logger;
 
     public ChatService(
@@ -38,8 +39,8 @@ public class ChatService
         IConfiguration config,
         IMemoryCache cache,
         VeterinariaContext context,
-        ChatRepository repository,
-        ChatLimiteService limites,
+        IChatRepository repository,
+        IChatLimiteService limites,
         ILogger<ChatService> logger)
     {
         _http = http;

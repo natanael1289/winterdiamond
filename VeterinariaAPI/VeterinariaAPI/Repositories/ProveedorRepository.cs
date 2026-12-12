@@ -1,11 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using VeterinariaAPI.Data;
+using VeterinariaAPI.DTOs.Comun;
 using VeterinariaAPI.DTOs.Proveedor;
 using VeterinariaAPI.Models;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Repositories
 {
-    public class ProveedorRepository
+    public class ProveedorRepository : IProveedorRepository
     {
         private readonly VeterinariaContext _context;
 
@@ -26,6 +28,54 @@ namespace VeterinariaAPI.Repositories
                     Direccion = p.Direccion
                 })
                 .ToListAsync();
+        }
+
+        public async Task<PaginaResultadoDTO<ProveedorResponseDTO>> BuscarAsync(
+            string? nombre,
+            string? telefono,
+            string? mail,
+            int pagina,
+            int tamano)
+        {
+            IQueryable<Proveedor> query = _context.Proveedor.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(nombre))
+            {
+                var texto = nombre.Trim();
+
+                query = query.Where(p => p.Nombre.Contains(texto));
+            }
+
+            if (!string.IsNullOrWhiteSpace(telefono))
+            {
+                var texto = telefono.Trim();
+
+                query = query.Where(p =>
+                    p.Telefono != null && p.Telefono.Contains(texto));
+            }
+
+            if (!string.IsNullOrWhiteSpace(mail))
+            {
+                var texto = mail.Trim();
+
+                query = query.Where(p =>
+                    p.Mail != null && p.Mail.Contains(texto));
+            }
+
+            return await Paginacion.PaginarAsync(
+                query
+                    .OrderBy(p => p.Nombre)
+                    .ThenBy(p => p.IdProveedor)
+                    .Select(p => new ProveedorResponseDTO
+                    {
+                        IdProveedor = p.IdProveedor,
+                        Nombre = p.Nombre,
+                        Telefono = p.Telefono,
+                        Mail = p.Mail,
+                        Direccion = p.Direccion
+                    }),
+                pagina,
+                tamano);
         }
 
         public async Task<ProveedorResponseDTO?> GetById(int id)

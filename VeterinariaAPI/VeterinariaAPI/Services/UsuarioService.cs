@@ -6,16 +6,17 @@ using System.Text;
 using VeterinariaAPI.DTOs.Usuario;
 using VeterinariaAPI.Models;
 using VeterinariaAPI.Repositories;
+using VeterinariaAPI.Interfaces;
 
 namespace VeterinariaAPI.Services;
 
-public class UsuarioService
+public class UsuarioService : IUsuarioService
 {
     private readonly IConfiguration _configuration;
-    private readonly UsuarioRepository _repository;
+    private readonly IUsuarioRepository _repository;
     private readonly PasswordHasher<Usuario> _passwordHasher = new();
 
-    public UsuarioService(UsuarioRepository repository, IConfiguration configuration)
+    public UsuarioService(IUsuarioRepository repository, IConfiguration configuration)
     {
         _repository = repository;
         _configuration = configuration;
