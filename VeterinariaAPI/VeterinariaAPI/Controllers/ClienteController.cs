@@ -66,22 +66,12 @@ namespace VeterinariaAPI.Controllers
         public async Task<IActionResult> Create(
             [FromBody] ClienteCreateDTO dto)
         {
-            try
-            {
-                var nuevoCliente = await _service.Create(dto);
+            var nuevoCliente = await _service.Create(dto);
 
-                return CreatedAtAction(
-                    nameof(GetById),
-                    new { id = nuevoCliente.IdCliente },
-                    nuevoCliente);
-            }
-            catch (DbUpdateException ex) when (EsDocumentoDuplicado(ex))
-            {
-                return Conflict(new
-                {
-                    mensaje = "Ya existe un cliente con ese documento."
-                });
-            }
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = nuevoCliente.IdCliente },
+                nuevoCliente);
         }
 
         [HttpPost("mi-registro")]
@@ -107,13 +97,6 @@ namespace VeterinariaAPI.Controllers
             {
                 return Conflict(new { mensaje = ex.Message });
             }
-            catch (DbUpdateException ex) when (EsDocumentoDuplicado(ex))
-            {
-                return Conflict(new
-                {
-                    mensaje = "Ya existe un cliente con ese documento."
-                });
-            }
         }
 
 
@@ -138,24 +121,14 @@ namespace VeterinariaAPI.Controllers
                 });
             }
 
-            try
-            {
-                var clienteActualizado = await _service.Update(
-                    clienteActual.IdCliente,
-                    dto);
+            var clienteActualizado = await _service.Update(
+                clienteActual.IdCliente,
+                dto);
 
-                if (clienteActualizado == null)
-                    return NotFound();
+            if (clienteActualizado == null)
+                return NotFound();
 
-                return Ok(clienteActualizado);
-            }
-            catch (DbUpdateException ex) when (EsDocumentoDuplicado(ex))
-            {
-                return Conflict(new
-                {
-                    mensaje = "Ya existe un cliente con ese documento."
-                });
-            }
+            return Ok(clienteActualizado);
         }
 
 
@@ -165,30 +138,12 @@ namespace VeterinariaAPI.Controllers
             int id,
             [FromBody] ClienteUpdateDTO dto)
         {
-            try
-            {
-                var cliente = await _service.Update(id, dto);
+            var cliente = await _service.Update(id, dto);
 
-                if (cliente == null)
-                    return NotFound();
+            if (cliente == null)
+                return NotFound();
 
-                return Ok(cliente);
-            }
-            catch (DbUpdateException ex) when (EsDocumentoDuplicado(ex))
-            {
-                return Conflict(new
-                {
-                    mensaje = "Ya existe un cliente con ese documento."
-                });
-            }
-        }
-
-        private static bool EsDocumentoDuplicado(DbUpdateException ex)
-        {
-            var detalle = ex.InnerException?.Message ?? ex.Message;
-
-            return detalle.Contains("Duplicate entry", StringComparison.OrdinalIgnoreCase)
-                || detalle.Contains("1062", StringComparison.Ordinal);
+            return Ok(cliente);
         }
 
         [HttpDelete("{id}")]

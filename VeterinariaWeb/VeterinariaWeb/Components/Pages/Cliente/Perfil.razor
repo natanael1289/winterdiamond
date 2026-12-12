@@ -131,19 +131,6 @@
                         </div>
 
                         <div class="perfil-field">
-                            <label for="tipoDocumento">Tipo de documento</label>
-                            <InputSelect id="tipoDocumento"
-                                         class="form-control perfil-input"
-                                         @bind-Value="formulario.TipoDocumento">
-                                <option value="">Sin especificar</option>
-                                <option value="CI">Cédula de identidad</option>
-                                <option value="Pasaporte">Pasaporte</option>
-                                <option value="DNI">DNI</option>
-                                <option value="Otro">Otro</option>
-                            </InputSelect>
-                        </div>
-
-                        <div class="perfil-field">
                             <label for="documento">Documento de identidad</label>
                             <InputText id="documento"
                                        class="form-control perfil-input"
@@ -285,7 +272,6 @@
                 Apellido = cliente.Apellido,
                 SegundoApellido = cliente.SegundoApellido,
                 Documento = cliente.Documento,
-                TipoDocumento = cliente.TipoDocumento,
                 Telefono = cliente.Telefono,
                 Mail = cliente.Mail,
                 Direccion = cliente.Direccion

@@ -20,9 +20,7 @@ public class EmpleadoUpdateDTO
     public string Telefono { get; set; } = string.Empty;
 
     [StringLength(150)]
-    [RegularExpression(
-        @"\A(?:[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*@[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*\.[A-Za-z]{2,})?\z",
-        ErrorMessage = "El correo no es válido. Usá el formato nombre@dominio.com, sin espacios ni caracteres especiales.")]
+    [EmailAddress(ErrorMessage = "El correo electrónico no es válido")]
     public string? Mail { get; set; }
 
     [Required(ErrorMessage = "El cargo es obligatorio")]

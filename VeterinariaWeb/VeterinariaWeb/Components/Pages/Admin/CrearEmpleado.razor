@@ -41,7 +41,7 @@
                         </InputSelect>
                         <ValidationMessage For="@(() => nuevoEmpleado.Cargo)" />
                         <div class="d-flex gap-3 mt-2 align-items-center flex-wrap">
-                            <a href="/admin/cargos" target="_blank" rel="noopener noreferrer">Administrar cargos</a>
+                            <a href="/admin/cargos">Administrar cargos</a>
                             <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@(guardando || cargandoCargos)" @onclick="CargarCargos">Actualizar cargos</button>
                         </div>
                         @if (cargandoCargos)

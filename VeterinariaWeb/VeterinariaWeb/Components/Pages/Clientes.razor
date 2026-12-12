@@ -270,17 +270,6 @@ else
                                        @bind-Value="formEditar.SegundoApellido" />
                         </div>
                         <div>
-                            <label class="form-label">Tipo de documento</label>
-                            <InputSelect class="form-select"
-                                         @bind-Value="formEditar.TipoDocumento">
-                                <option value="">Sin especificar</option>
-                                <option value="CI">Cédula de identidad</option>
-                                <option value="Pasaporte">Pasaporte</option>
-                                <option value="DNI">DNI</option>
-                                <option value="Otro">Otro</option>
-                            </InputSelect>
-                        </div>
-                        <div>
                             <label class="form-label">Documento</label>
                             <InputText class="form-control"
                                        @bind-Value="formEditar.Documento" />
@@ -348,17 +337,6 @@ else
                             <label class="form-label">Segundo apellido</label>
                             <InputText class="form-control"
                                        @bind-Value="formCrear.SegundoApellido" />
-                        </div>
-                        <div>
-                            <label class="form-label">Tipo de documento</label>
-                            <InputSelect class="form-select"
-                                         @bind-Value="formCrear.TipoDocumento">
-                                <option value="">Sin especificar</option>
-                                <option value="CI">Cédula de identidad</option>
-                                <option value="Pasaporte">Pasaporte</option>
-                                <option value="DNI">DNI</option>
-                                <option value="Otro">Otro</option>
-                            </InputSelect>
                         </div>
                         <div>
                             <label class="form-label">Documento</label>
@@ -435,7 +413,7 @@ else
                     <div class="tram-modal-avatar" aria-hidden="true">@Iniciales(clienteVinculacion.Nombre, clienteVinculacion.Apellido)</div>
                     <dl class="tram-modal-person-data">
                         <div><dt>Cliente</dt><dd>@clienteVinculacion.Nombre @clienteVinculacion.Apellido</dd></div>
-                        <div><dt>Documento</dt><dd>@DocumentoParaMostrar(clienteVinculacion)</dd></div>
+                        <div><dt>Documento</dt><dd>@(string.IsNullOrWhiteSpace(clienteVinculacion.Documento) ? "No especificado" : clienteVinculacion.Documento)</dd></div>
                         <div><dt>Correo</dt><dd>@(string.IsNullOrWhiteSpace(clienteVinculacion.Mail) ? "No especificado" : clienteVinculacion.Mail)</dd></div>
                     </dl>
                 </div>
@@ -627,26 +605,6 @@ else
         return iniciales.Length == 0 ? "CL" : iniciales;
     }
 
-    private static string DocumentoParaMostrar(ClienteResponseDTO cliente)
-    {
-        if (string.IsNullOrWhiteSpace(cliente.Documento))
-            return "No especificado";
-
-        if (string.IsNullOrWhiteSpace(cliente.TipoDocumento))
-            return cliente.Documento;
-
-        var tipo = cliente.TipoDocumento switch
-        {
-            "CI" => "Cédula de identidad",
-            "Pasaporte" => "Pasaporte",
-            "DNI" => "DNI",
-            "Otro" => "Otro",
-            _ => cliente.TipoDocumento
-        };
-
-        return $"{tipo}: {cliente.Documento}";
-    }
-
     private void SeleccionarUsuario(int id)
     {
         if (!vinculando && UsuariosFiltrados.Any(u => u.IdUsuario == id))
@@ -808,7 +766,6 @@ else
             Apellido = cliente.Apellido,
             SegundoApellido = cliente.SegundoApellido,
             Documento = cliente.Documento,
-            TipoDocumento = cliente.TipoDocumento,
             Telefono = cliente.Telefono,
             Mail = cliente.Mail,
             Direccion = cliente.Direccion
